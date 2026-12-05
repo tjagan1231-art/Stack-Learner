@@ -1,0 +1,1883 @@
+{
+  "generatedAt": "2026-11-12T03:33:59.107Z",
+  "results": [
+    {
+      "id": "python",
+      "url": "https://docs.python.org/3/",
+      "finalUrl": "https://docs.python.org/3/",
+      "status": 200,
+      "title": "Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:15.210Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "sql",
+      "url": "https://www.postgresql.org/docs/current/",
+      "finalUrl": "https://www.postgresql.org/docs/current/",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: PostgreSQL 18.6 Documentation",
+      "checkedAt": "2026-11-12T03:31:16.660Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "model",
+      "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+      "finalUrl": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+      "status": 200,
+      "title": "Understand star schema and the importance for Power BI - Power BI | Microsoft Learn",
+      "checkedAt": "2026-11-12T03:31:17.569Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "formats",
+      "url": "https://parquet.apache.org/docs/",
+      "finalUrl": "https://parquet.apache.org/docs/",
+      "status": 200,
+      "title": "Documentation | Parquet",
+      "checkedAt": "2026-11-12T03:31:18.503Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "spark",
+      "url": "https://spark.apache.org/docs/latest/",
+      "finalUrl": "https://spark.apache.org/docs/latest/",
+      "status": 200,
+      "title": "Overview - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:31:19.759Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "delta",
+      "url": "https://docs.delta.io/",
+      "finalUrl": "https://docs.delta.io/",
+      "status": 200,
+      "title": "Welcome to the Delta Lake documentation | Delta Lake",
+      "checkedAt": "2026-11-12T03:31:20.291Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "databricks",
+      "url": "https://docs.databricks.com/aws/en/",
+      "finalUrl": "https://docs.databricks.com/aws/en/",
+      "status": 200,
+      "title": "Databricks documentation | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:31:20.542Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "lakeflow",
+      "url": "https://docs.databricks.com/aws/en/ldp/",
+      "finalUrl": "https://docs.databricks.com/aws/en/ldp/",
+      "status": 200,
+      "title": "Spark Declarative Pipelines on Lakeflow | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:31:20.590Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "bundles",
+      "url": "https://docs.databricks.com/aws/en/dev-tools/bundles/",
+      "finalUrl": "https://docs.databricks.com/aws/en/dev-tools/bundles/",
+      "status": 200,
+      "title": "What are Declarative Automation Bundles? | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:31:20.624Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "snowflake",
+      "url": "https://docs.snowflake.com/en/",
+      "finalUrl": "https://docs.snowflake.com/en/",
+      "status": 200,
+      "title": "Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:31:23.740Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "monitors",
+      "url": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+      "status": 200,
+      "title": "Working with resource monitors | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:31:24.952Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "dbt",
+      "url": "https://docs.getdbt.com/docs/introduction",
+      "finalUrl": "https://docs.getdbt.com/docs/introduction",
+      "status": 200,
+      "title": "What is dbt? | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:31:25.355Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "incremental",
+      "url": "https://docs.getdbt.com/docs/build/incremental-strategy",
+      "finalUrl": "https://docs.getdbt.com/docs/build/incremental-strategy",
+      "status": 200,
+      "title": "About incremental strategy | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:31:25.407Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "airflow",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/",
+      "status": 200,
+      "title": "What is Airflow®? &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:31:26.106Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "aws",
+      "url": "https://docs.aws.amazon.com/",
+      "finalUrl": "https://docs.aws.amazon.com/",
+      "status": 200,
+      "title": "",
+      "checkedAt": "2026-11-12T03:31:26.600Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "git",
+      "url": "https://git-scm.com/book/en/v2",
+      "finalUrl": "https://git-scm.com/book/en/v2",
+      "status": 200,
+      "title": "Git",
+      "checkedAt": "2026-11-12T03:31:27.501Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "ci",
+      "url": "https://docs.github.com/en/actions",
+      "finalUrl": "https://docs.github.com/en/actions",
+      "status": 200,
+      "title": "GitHub Actions documentation - GitHub Docs",
+      "checkedAt": "2026-11-12T03:31:28.051Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "docker",
+      "url": "https://docs.docker.com/get-started/",
+      "finalUrl": "https://docs.docker.com/get-started/",
+      "status": 200,
+      "title": "Get started | Docker Docs",
+      "checkedAt": "2026-11-12T03:31:28.399Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "kafka",
+      "url": "https://kafka.apache.org/",
+      "finalUrl": "https://kafka.apache.org/",
+      "status": 200,
+      "title": "Apache Kafka",
+      "checkedAt": "2026-11-12T03:31:28.960Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "system",
+      "url": "https://aws.amazon.com/builders-library/",
+      "finalUrl": "https://builder.aws.com/learn/topics/builders-library",
+      "status": 200,
+      "title": "Builders Library | Topics | Learn | AWS Builder Center",
+      "checkedAt": "2026-11-12T03:31:30.115Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "dsa",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "finalUrl": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "status": 200,
+      "title": "Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+      "checkedAt": "2026-11-12T03:31:30.552Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "iceberg",
+      "url": "https://iceberg.apache.org/docs/latest/",
+      "finalUrl": "https://iceberg.apache.org/docs/latest/",
+      "status": 200,
+      "title": "Introduction - Apache Iceberg™",
+      "checkedAt": "2026-11-12T03:31:31.235Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "mlflow",
+      "url": "https://mlflow.org/docs/latest/",
+      "finalUrl": "https://mlflow.org/docs/latest/",
+      "status": 200,
+      "title": "MLflow Documentation | MLflow AI Platform",
+      "checkedAt": "2026-11-12T03:31:35.930Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "teradata",
+      "url": "https://docs.teradata.com/",
+      "finalUrl": "https://docs.teradata.com/",
+      "status": 200,
+      "title": "Teradata Online Documentation | Quick access to technical manuals",
+      "checkedAt": "2026-11-12T03:31:37.060Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "finalUrl": "https://docs.python.org/3/tutorial/index.html",
+      "status": 200,
+      "title": "The Python Tutorial &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.251Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-control",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html",
+      "finalUrl": "https://docs.python.org/3/tutorial/controlflow.html",
+      "status": 200,
+      "title": "4. More Control Flow Tools &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.337Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-ds",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "finalUrl": "https://docs.python.org/3/tutorial/datastructures.html",
+      "status": 200,
+      "title": "5. Data Structures &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.412Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-stdtypes",
+      "url": "https://docs.python.org/3/builtins/stdtypes.html",
+      "finalUrl": "https://docs.python.org/3/builtins/stdtypes.html",
+      "status": 200,
+      "title": "Built-in Types &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.672Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-collections",
+      "url": "https://docs.python.org/3/library/collections.html",
+      "finalUrl": "https://docs.python.org/3/library/collections.html",
+      "status": 200,
+      "title": "collections — Container datatypes &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.767Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html",
+      "finalUrl": "https://docs.python.org/3/tutorial/classes.html",
+      "status": 200,
+      "title": "9. Classes &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.846Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-errors",
+      "url": "https://docs.python.org/3/tutorial/errors.html",
+      "finalUrl": "https://docs.python.org/3/tutorial/errors.html",
+      "status": 200,
+      "title": "8. Errors and Exceptions &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.910Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-functional",
+      "url": "https://docs.python.org/3/howto/functional.html",
+      "finalUrl": "https://docs.python.org/3/howto/functional.html",
+      "status": 200,
+      "title": "Functional Programming HOWTO &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:37.980Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-itertools",
+      "url": "https://docs.python.org/3/library/itertools.html",
+      "finalUrl": "https://docs.python.org/3/library/itertools.html",
+      "status": 200,
+      "title": "itertools — Functions creating iterators for efficient looping &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.070Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-functools",
+      "url": "https://docs.python.org/3/library/functools.html",
+      "finalUrl": "https://docs.python.org/3/library/functools.html",
+      "status": 200,
+      "title": "functools — Higher-order functions and operations on callable objects &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.351Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-heapq",
+      "url": "https://docs.python.org/3/library/heapq.html",
+      "finalUrl": "https://docs.python.org/3/library/heapq.html",
+      "status": 200,
+      "title": "heapq — Heap queue algorithm &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.504Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-json",
+      "url": "https://docs.python.org/3/library/json.html",
+      "finalUrl": "https://docs.python.org/3/library/json.html",
+      "status": 200,
+      "title": "json — JSON encoder and decoder &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.573Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-csv",
+      "url": "https://docs.python.org/3/library/csv.html",
+      "finalUrl": "https://docs.python.org/3/library/csv.html",
+      "status": 200,
+      "title": "csv — CSV file reading and writing &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.663Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-io",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html",
+      "finalUrl": "https://docs.python.org/3/tutorial/inputoutput.html",
+      "status": 200,
+      "title": "7. Input and output &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.737Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-datetime",
+      "url": "https://docs.python.org/3/library/datetime.html",
+      "finalUrl": "https://docs.python.org/3/library/datetime.html",
+      "status": 200,
+      "title": "datetime — Basic date and time types &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.881Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-logging",
+      "url": "https://docs.python.org/3/library/logging.html",
+      "finalUrl": "https://docs.python.org/3/library/logging.html",
+      "status": 200,
+      "title": "logging — Logging facility for Python &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:38.969Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-sorting",
+      "url": "https://docs.python.org/3/howto/sorting.html",
+      "finalUrl": "https://docs.python.org/3/howto/sorting.html",
+      "status": 200,
+      "title": "Sorting Techniques &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:39.227Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-regex",
+      "url": "https://docs.python.org/3/howto/regex.html",
+      "finalUrl": "https://docs.python.org/3/howto/regex.html",
+      "status": 200,
+      "title": "Regular expression HOWTO &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:39.304Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-typing",
+      "url": "https://docs.python.org/3/library/typing.html",
+      "finalUrl": "https://docs.python.org/3/library/typing.html",
+      "status": 200,
+      "title": "typing — Support for type hints &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:39.411Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:py-futures",
+      "url": "https://docs.python.org/3/library/concurrent.futures.html",
+      "finalUrl": "https://docs.python.org/3/library/concurrent.futures.html",
+      "status": 200,
+      "title": "concurrent.futures — Launching parallel tasks &#8212; Python 3.15.2 documentation",
+      "checkedAt": "2026-11-12T03:31:39.485Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pytest",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html",
+      "finalUrl": "https://docs.pytest.org/en/stable/getting-started.html",
+      "status": 200,
+      "title": "Get Started - pytest documentation",
+      "checkedAt": "2026-11-12T03:31:40.281Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pandas-10min",
+      "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+      "finalUrl": "https://pandas.pydata.org/docs/user_guide/10min.html",
+      "status": 200,
+      "title": "10 minutes to pandas &#8212; pandas 3.1.1 documentation",
+      "checkedAt": "2026-11-12T03:31:40.847Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:boto3",
+      "url": "https://docs.aws.amazon.com/boto3/latest/guide/quickstart.html",
+      "finalUrl": "https://docs.aws.amazon.com/boto3/latest/guide/quickstart.html",
+      "status": 200,
+      "title": "Quickstart - Boto3 1.44.1 documentation",
+      "checkedAt": "2026-11-12T03:31:40.988Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:exercism-py",
+      "url": "https://exercism.org/tracks/python/exercises",
+      "finalUrl": "https://exercism.org/tracks/python/exercises",
+      "status": 200,
+      "title": "Python exercises on Exercism",
+      "checkedAt": "2026-11-12T03:31:41.533Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-join",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/tutorial-join.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 2.6. Joins Between Tables",
+      "checkedAt": "2026-11-12T03:31:42.132Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-agg",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 2.7. Aggregate Functions",
+      "checkedAt": "2026-11-12T03:31:42.328Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-window-tut",
+      "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/tutorial-window.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 3.5. Window Functions",
+      "checkedAt": "2026-11-12T03:31:42.519Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-window",
+      "url": "https://www.postgresql.org/docs/current/functions-window.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/functions-window.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 9.22. Window Functions",
+      "checkedAt": "2026-11-12T03:31:42.712Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-cte",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/queries-with.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 7.8. WITH Queries (Common Table Expressions)",
+      "checkedAt": "2026-11-12T03:31:42.948Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-explain",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/using-explain.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 14.1. Using EXPLAIN",
+      "checkedAt": "2026-11-12T03:31:43.199Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/indexes.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: Chapter 11. Indexes",
+      "checkedAt": "2026-11-12T03:31:43.494Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-conditional",
+      "url": "https://www.postgresql.org/docs/current/functions-conditional.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/functions-conditional.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 9.18. Conditional Expressions",
+      "checkedAt": "2026-11-12T03:31:43.699Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-datetime",
+      "url": "https://www.postgresql.org/docs/current/functions-datetime.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/functions-datetime.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 9.9. Date/Time Functions and Operators",
+      "checkedAt": "2026-11-12T03:31:43.907Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pg-string",
+      "url": "https://www.postgresql.org/docs/current/functions-string.html",
+      "finalUrl": "https://www.postgresql.org/docs/current/functions-string.html",
+      "status": 200,
+      "title": "PostgreSQL: Documentation: 18: 9.4. String Functions and Operators",
+      "checkedAt": "2026-11-12T03:31:44.120Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-window",
+      "url": "https://docs.snowflake.com/en/sql-reference/functions-window-syntax",
+      "finalUrl": "https://docs.snowflake.com/en/sql-reference/functions-window-syntax",
+      "status": 200,
+      "title": "Window function syntax and usage | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:31:46.097Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-qualify",
+      "url": "https://docs.snowflake.com/en/sql-reference/constructs/qualify",
+      "finalUrl": "https://docs.snowflake.com/en/sql-reference/constructs/qualify",
+      "status": 200,
+      "title": "QUALIFY | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:31:47.209Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-merge",
+      "url": "https://docs.snowflake.com/en/sql-reference/sql/merge",
+      "finalUrl": "https://docs.snowflake.com/en/sql-reference/sql/merge",
+      "status": 200,
+      "title": "MERGE | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:31:48.053Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sqlbolt",
+      "url": "https://sqlbolt.com/",
+      "finalUrl": "https://sqlbolt.com/",
+      "status": 200,
+      "title": "SQLBolt - Learn SQL - Introduction to SQL",
+      "checkedAt": "2026-11-12T03:31:49.735Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:lc-sql50",
+      "url": "https://leetcode.com/studyplan/top-sql-50/",
+      "finalUrl": "https://leetcode.com/studyplan/top-sql-50/",
+      "status": 403,
+      "title": "Just a moment...",
+      "checkedAt": "2026-11-12T03:31:51.408Z",
+      "verified": false,
+      "note": "Access-block page; content not verified"
+    },
+    {
+      "id": "os:datalemur-tutorial",
+      "url": "https://datalemur.com/sql-tutorial",
+      "finalUrl": "https://datalemur.com/sql-tutorial",
+      "status": 200,
+      "title": "Free SQL Tutorial for Data Analysts &amp; Data Scientists",
+      "checkedAt": "2026-11-12T03:31:52.045Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:datalemur",
+      "url": "https://datalemur.com/questions",
+      "finalUrl": "https://datalemur.com/questions",
+      "status": 200,
+      "title": "SQL Interview Questions | DataLemur",
+      "checkedAt": "2026-11-12T03:31:53.517Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:stratascratch",
+      "url": "https://www.stratascratch.com/",
+      "checkedAt": "2026-11-12T03:32:04.128Z",
+      "verified": false,
+      "note": "fetch failed"
+    },
+    {
+      "id": "os:neetcode-roadmap",
+      "url": "https://neetcode.io/roadmap",
+      "checkedAt": "2026-11-12T03:32:14.823Z",
+      "verified": false,
+      "note": "fetch failed"
+    },
+    {
+      "id": "os:neetcode-practice",
+      "url": "https://neetcode.io/practice",
+      "checkedAt": "2026-11-12T03:32:25.662Z",
+      "verified": false,
+      "note": "fetch failed"
+    },
+    {
+      "id": "os:neetcode-gh",
+      "url": "https://github.com/neetcode-gh/leetcode",
+      "finalUrl": "https://github.com/neetcode-gh/leetcode",
+      "status": 200,
+      "title": "GitHub - neetcode-gh/leetcode: Leetcode solutions · GitHub",
+      "checkedAt": "2026-11-12T03:32:27.908Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:grind75",
+      "url": "https://www.techinterviewhandbook.org/grind75/",
+      "finalUrl": "https://www.techinterviewhandbook.org/grind75/",
+      "status": 200,
+      "title": "Grind 75 - A better Blind 75 you can customize, by the author of Blind 75",
+      "checkedAt": "2026-11-12T03:32:28.413Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:tih-cheatsheet",
+      "url": "https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/",
+      "finalUrl": "https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/",
+      "status": 200,
+      "title": "Data structures and algorithms study cheatsheets for coding interviews | Tech Interview Handbook",
+      "checkedAt": "2026-11-12T03:32:28.601Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:lc-top150",
+      "url": "https://leetcode.com/studyplan/top-interview-150/",
+      "finalUrl": "https://leetcode.com/studyplan/top-interview-150/",
+      "status": 403,
+      "title": "Just a moment...",
+      "checkedAt": "2026-11-12T03:32:28.729Z",
+      "verified": false,
+      "note": "Access-block page; content not verified"
+    },
+    {
+      "id": "os:tih-behavioral",
+      "url": "https://www.techinterviewhandbook.org/behavioral-interview/",
+      "finalUrl": "https://www.techinterviewhandbook.org/behavioral-interview/",
+      "status": 200,
+      "title": "Behavioral interviews for Software Engineers: How to prepare | Tech Interview Handbook",
+      "checkedAt": "2026-11-12T03:32:28.980Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-getting-started",
+      "url": "https://spark.apache.org/docs/latest/api/python/getting_started/index.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/api/python/getting_started/index.html",
+      "status": 200,
+      "title": "Getting Started &#8212; PySpark 4.3.0 documentation",
+      "checkedAt": "2026-11-12T03:32:29.143Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-quickstart-df",
+      "url": "https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html",
+      "status": 200,
+      "title": "Quickstart: DataFrame &#8212; PySpark 4.3.0 documentation",
+      "checkedAt": "2026-11-12T03:32:29.199Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-user-guide",
+      "url": "https://spark.apache.org/docs/latest/api/python/user_guide/index.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/api/python/user_guide/index.html",
+      "status": 200,
+      "title": "User Guide &#8212; PySpark 4.3.0 documentation",
+      "checkedAt": "2026-11-12T03:32:29.676Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-sql-start",
+      "url": "https://spark.apache.org/docs/latest/sql-getting-started.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/sql-getting-started.html",
+      "status": 200,
+      "title": "Getting Started - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:29.873Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-perf",
+      "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+      "status": 200,
+      "title": "Performance Tuning - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:30.357Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-rdd",
+      "url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+      "status": 200,
+      "title": "RDD Programming Guide - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:30.564Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-cluster",
+      "url": "https://spark.apache.org/docs/latest/cluster-overview.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/cluster-overview.html",
+      "status": 200,
+      "title": "Cluster Mode Overview - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:30.615Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-tuning",
+      "url": "https://spark.apache.org/docs/latest/tuning.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/tuning.html",
+      "status": 200,
+      "title": "Tuning - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:31.133Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-ui",
+      "url": "https://spark.apache.org/docs/latest/web-ui.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/web-ui.html",
+      "status": 200,
+      "title": "Web UI - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:32.150Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-parquet",
+      "url": "https://spark.apache.org/docs/latest/sql-data-sources-parquet.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/sql-data-sources-parquet.html",
+      "status": 200,
+      "title": "Parquet Files - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:36.425Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-streaming",
+      "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+      "status": 200,
+      "title": "Structured Streaming Programming Guide - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:37.069Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-config",
+      "url": "https://spark.apache.org/docs/latest/configuration.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/configuration.html",
+      "status": 200,
+      "title": "Configuration - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:38.142Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-window",
+      "url": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/window.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/window.html",
+      "status": 200,
+      "title": "Window &#8212; PySpark 4.3.0 documentation",
+      "checkedAt": "2026-11-12T03:32:46.206Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-functions",
+      "url": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html",
+      "status": 200,
+      "title": "Functions &#8212; PySpark 4.3.0 documentation",
+      "checkedAt": "2026-11-12T03:32:53.090Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-hints",
+      "url": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-hints.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-hints.html",
+      "status": 200,
+      "title": "Hints - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:53.377Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:spark-scheduling",
+      "url": "https://spark.apache.org/docs/latest/job-scheduling.html",
+      "finalUrl": "https://spark.apache.org/docs/latest/job-scheduling.html",
+      "status": 200,
+      "title": "Job Scheduling - Spark 4.3.0 Documentation",
+      "checkedAt": "2026-11-12T03:32:54.847Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:learningspark",
+      "url": "https://github.com/databricks/LearningSparkV2",
+      "finalUrl": "https://github.com/databricks/LearningSparkV2",
+      "status": 200,
+      "title": "GitHub - databricks/LearningSparkV2: This is the github repo for Learning Spark: Lightning-Fast Data Analytics [2nd Edition] · GitHub",
+      "checkedAt": "2026-11-12T03:32:57.818Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:pyspark-examples",
+      "url": "https://github.com/spark-examples/pyspark-examples",
+      "finalUrl": "https://github.com/spark-examples/pyspark-examples",
+      "status": 200,
+      "title": "GitHub - spark-examples/pyspark-examples: Pyspark RDD, DataFrame and Dataset Examples in Python language · GitHub",
+      "checkedAt": "2026-11-12T03:33:00.062Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sparkbyexamples",
+      "url": "https://sparkbyexamples.com/pyspark-tutorial/",
+      "finalUrl": "https://sparkbyexamples.com/pyspark-tutorial/",
+      "status": 200,
+      "title": "PySpark 4.0 Tutorial For Beginners with Examples - Spark By {Examples}",
+      "checkedAt": "2026-11-12T03:33:04.678Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-free",
+      "url": "https://docs.databricks.com/aws/en/getting-started/free-edition",
+      "finalUrl": "https://docs.databricks.com/aws/en/getting-started/free-edition",
+      "status": 200,
+      "title": "Sign up for Databricks Free Edition | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:05.069Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-delta",
+      "url": "https://docs.databricks.com/aws/en/delta/",
+      "finalUrl": "https://docs.databricks.com/aws/en/delta/",
+      "status": 200,
+      "title": "What is Delta Lake in Databricks? | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:05.106Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-merge",
+      "url": "https://docs.databricks.com/aws/en/delta/merge",
+      "finalUrl": "https://docs.databricks.com/aws/en/delta/merge",
+      "status": 200,
+      "title": "Upsert into a Delta Lake table using merge | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:06.163Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-history",
+      "url": "https://docs.databricks.com/aws/en/tables/history",
+      "finalUrl": "https://docs.databricks.com/aws/en/tables/history",
+      "status": 200,
+      "title": "Work with table history | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:06.234Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-optimize",
+      "url": "https://docs.databricks.com/aws/en/tables/operations/optimize",
+      "finalUrl": "https://docs.databricks.com/aws/en/tables/operations/optimize",
+      "status": 200,
+      "title": "Optimize data file layout | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:07.064Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-vacuum",
+      "url": "https://docs.databricks.com/aws/en/tables/operations/vacuum",
+      "finalUrl": "https://docs.databricks.com/aws/en/tables/operations/vacuum",
+      "status": 200,
+      "title": "Remove unused data files with vacuum | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:07.119Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-clustering",
+      "url": "https://docs.databricks.com/aws/en/tables/clustering",
+      "finalUrl": "https://docs.databricks.com/aws/en/tables/clustering",
+      "status": 200,
+      "title": "Use liquid clustering for tables | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:07.168Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-filesize",
+      "url": "https://docs.databricks.com/aws/en/tables/tune-file-size",
+      "finalUrl": "https://docs.databricks.com/aws/en/tables/tune-file-size",
+      "status": 200,
+      "title": "Control data file size | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:07.225Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-cdf",
+      "url": "https://docs.databricks.com/aws/en/tables/features/change-data-feed",
+      "finalUrl": "https://docs.databricks.com/aws/en/tables/features/change-data-feed",
+      "status": 200,
+      "title": "Use change data feed on Databricks | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:08.266Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-autoloader",
+      "url": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/",
+      "finalUrl": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/",
+      "status": 200,
+      "title": "What is Auto Loader? | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:08.296Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-uc",
+      "url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+      "finalUrl": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+      "status": 200,
+      "title": "What is Unity Catalog? | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:08.334Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-jobs",
+      "url": "https://docs.databricks.com/aws/en/jobs/",
+      "finalUrl": "https://docs.databricks.com/aws/en/jobs/",
+      "status": 200,
+      "title": "Lakeflow Jobs | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:08.371Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-ldp",
+      "url": "https://docs.databricks.com/aws/en/ldp",
+      "finalUrl": "https://docs.databricks.com/aws/en/ldp",
+      "status": 200,
+      "title": "Spark Declarative Pipelines on Lakeflow | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:08.401Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-medallion",
+      "url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+      "finalUrl": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+      "status": 200,
+      "title": "What is the medallion lakehouse architecture? | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:09.301Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-optimizations",
+      "url": "https://docs.databricks.com/aws/en/optimizations/",
+      "finalUrl": "https://docs.databricks.com/aws/en/optimizations/",
+      "status": 200,
+      "title": "Optimization recommendations on Databricks | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:09.347Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-aqe",
+      "url": "https://docs.databricks.com/aws/en/optimizations/aqe",
+      "finalUrl": "https://docs.databricks.com/aws/en/optimizations/aqe",
+      "status": 200,
+      "title": "Adaptive query execution | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:09.383Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-cache",
+      "url": "https://docs.databricks.com/aws/en/optimizations/disk-cache",
+      "finalUrl": "https://docs.databricks.com/aws/en/optimizations/disk-cache",
+      "status": 200,
+      "title": "Optimize performance with caching on Databricks | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:09.452Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-streaming",
+      "url": "https://docs.databricks.com/aws/en/structured-streaming/concepts",
+      "finalUrl": "https://docs.databricks.com/aws/en/structured-streaming/concepts",
+      "status": 200,
+      "title": "Structured Streaming concepts | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:10.098Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-compute",
+      "url": "https://docs.databricks.com/aws/en/compute/",
+      "finalUrl": "https://docs.databricks.com/aws/en/compute/",
+      "status": 200,
+      "title": "Compute | Databricks on AWS",
+      "checkedAt": "2026-11-12T03:33:10.782Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbx-cert",
+      "url": "https://www.databricks.com/learn/certification/data-engineer-associate",
+      "finalUrl": "https://www.databricks.com/learn/certification/data-engineer-associate",
+      "status": 200,
+      "title": "Databricks Certified Data Engineer Associate | Databricks",
+      "checkedAt": "2026-11-12T03:33:11.178Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-concepts",
+      "url": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+      "status": 200,
+      "title": "Snowflake key concepts and architecture | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:12.691Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-warehouses",
+      "url": "https://docs.snowflake.com/en/user-guide/warehouses-overview",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/warehouses-overview",
+      "status": 200,
+      "title": "Overview of warehouses | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:13.554Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-multicluster",
+      "url": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+      "status": 200,
+      "title": "Multi-cluster warehouses | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:14.409Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-micropartitions",
+      "url": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+      "status": 200,
+      "title": "Micro-partitions &amp; Data Clustering | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:15.320Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-loading",
+      "url": "https://docs.snowflake.com/en/user-guide/data-load-overview",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/data-load-overview",
+      "status": 200,
+      "title": "Overview of data loading | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:16.223Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-snowpipe",
+      "url": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro",
+      "status": 200,
+      "title": "Snowpipe | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:17.173Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-streams",
+      "url": "https://docs.snowflake.com/en/user-guide/streams-intro",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/streams-intro",
+      "status": 200,
+      "title": "Introduction to streams | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:18.073Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-tasks",
+      "url": "https://docs.snowflake.com/en/user-guide/tasks-intro",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/tasks-intro",
+      "status": 200,
+      "title": "Introduction to tasks | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:19.089Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-dynamic",
+      "url": "https://docs.snowflake.com/en/user-guide/dynamic-tables/overview",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/dynamic-tables/overview",
+      "status": 200,
+      "title": "Dynamic tables | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:20.121Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-timetravel",
+      "url": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+      "status": 200,
+      "title": "Understanding &amp; using Time Travel | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:21.127Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-clone",
+      "url": "https://docs.snowflake.com/en/user-guide/object-clone",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/object-clone",
+      "status": 200,
+      "title": "Cloning considerations | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:22.373Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-semi",
+      "url": "https://docs.snowflake.com/en/user-guide/querying-semistructured",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/querying-semistructured",
+      "status": 200,
+      "title": "Querying Semi-structured Data | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:23.318Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-query-history",
+      "url": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+      "status": 200,
+      "title": "Monitor query activity with Query History | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:24.386Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-cost",
+      "url": "https://docs.snowflake.com/en/user-guide/cost-understanding-overall",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/cost-understanding-overall",
+      "status": 200,
+      "title": "Understanding overall cost | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:25.282Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-result-cache",
+      "url": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+      "status": 200,
+      "title": "Using Persisted Query Results | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:26.235Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-access",
+      "url": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+      "status": 200,
+      "title": "Overview of Access Control | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:27.057Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-sos",
+      "url": "https://docs.snowflake.com/en/user-guide/search-optimization-service",
+      "finalUrl": "https://docs.snowflake.com/en/user-guide/search-optimization-service",
+      "status": 200,
+      "title": "Search optimization service | Snowflake Documentation",
+      "checkedAt": "2026-11-12T03:33:27.916Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-getting-started",
+      "url": "https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake/",
+      "finalUrl": "https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake/",
+      "status": 200,
+      "title": "Getting Started with Snowflake",
+      "checkedAt": "2026-11-12T03:33:30.123Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-guides",
+      "url": "https://www.snowflake.com/en/developers/guides/",
+      "finalUrl": "https://www.snowflake.com/en/developers/guides/",
+      "status": 200,
+      "title": "Snowflake Developer Guides: Tutorials, References, Examples",
+      "checkedAt": "2026-11-12T03:33:30.315Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sf-quickstarts-gh",
+      "url": "https://github.com/Snowflake-Labs/sfquickstarts",
+      "finalUrl": "https://github.com/Snowflake-Labs/sfquickstarts",
+      "status": 200,
+      "title": "GitHub - Snowflake-Labs/sfquickstarts: Follow along with our tutorials to get you up and running with Snowflake. · GitHub",
+      "checkedAt": "2026-11-12T03:33:31.096Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-models",
+      "url": "https://docs.getdbt.com/docs/build/models",
+      "finalUrl": "https://docs.getdbt.com/docs/build/models",
+      "status": 200,
+      "title": "About dbt models | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:31.636Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-incremental",
+      "url": "https://docs.getdbt.com/docs/build/incremental-models",
+      "finalUrl": "https://docs.getdbt.com/docs/build/incremental-models",
+      "status": 200,
+      "title": "Configure incremental models | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:31.715Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-snapshots",
+      "url": "https://docs.getdbt.com/docs/build/snapshots",
+      "finalUrl": "https://docs.getdbt.com/docs/build/snapshots",
+      "status": 200,
+      "title": "Add snapshots to your DAG | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:31.788Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-tests",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "finalUrl": "https://docs.getdbt.com/docs/build/data-tests",
+      "status": 200,
+      "title": "Add data tests to your DAG | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:31.873Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-sources",
+      "url": "https://docs.getdbt.com/docs/build/sources",
+      "finalUrl": "https://docs.getdbt.com/docs/build/sources",
+      "status": 200,
+      "title": "Add sources to your DAG | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:31.948Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-jinja",
+      "url": "https://docs.getdbt.com/docs/build/jinja-macros",
+      "finalUrl": "https://docs.getdbt.com/docs/build/jinja-macros",
+      "status": 200,
+      "title": "Jinja and macros | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:32.225Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-structure",
+      "url": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+      "finalUrl": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+      "status": 200,
+      "title": "How we structure our dbt projects | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:32.289Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-snowflake",
+      "url": "https://docs.getdbt.com/guides/snowflake",
+      "finalUrl": "https://docs.getdbt.com/guides/snowflake",
+      "status": 200,
+      "title": "Quickstart for dbt and Snowflake | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:32.631Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-build",
+      "url": "https://docs.getdbt.com/reference/commands/build",
+      "finalUrl": "https://docs.getdbt.com/reference/commands/build",
+      "status": 200,
+      "title": "About dbt build command | dbt Developer Hub",
+      "checkedAt": "2026-11-12T03:33:32.694Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:dbt-fundamentals",
+      "url": "https://learn.getdbt.com/courses/dbt-fundamentals",
+      "finalUrl": "https://learn.getdbt.com/courses/dbt-fundamentals",
+      "status": 200,
+      "title": "dbt Learn",
+      "checkedAt": "2026-11-12T03:33:34.883Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:jaffle-shop",
+      "url": "https://github.com/dbt-labs/jaffle-shop",
+      "finalUrl": "https://github.com/dbt-labs/jaffle-shop",
+      "status": 200,
+      "title": "GitHub - dbt-labs/jaffle-shop: 🥪🦘 An open source sandbox project exploring dbt workflows via a fictional sandwich shop&#39;s data. · GitHub",
+      "checkedAt": "2026-11-12T03:33:35.698Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-overview",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/index.html",
+      "status": 200,
+      "title": "What is Airflow®? &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:36.177Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-quickstart",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/start.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/start.html",
+      "status": 200,
+      "title": "Quick Start &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:36.364Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-fundamentals",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
+      "status": 200,
+      "title": "Airflow 101: Building Your First Workflow &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:36.503Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-taskflow",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html",
+      "status": 200,
+      "title": "Pythonic Dags with the TaskFlow API &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:37.055Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-dags",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "status": 200,
+      "title": "Dags &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:37.315Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-tasks",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html",
+      "status": 200,
+      "title": "Tasks &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:37.425Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-xcoms",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html",
+      "status": 200,
+      "title": "XComs &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:37.672Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-sensors",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html",
+      "status": 200,
+      "title": "Sensors &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:37.894Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-dagrun",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "status": 200,
+      "title": "Dag Runs &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:38.127Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-executors",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html",
+      "status": 200,
+      "title": "Executor &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:38.505Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-assets",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/assets.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/assets.html",
+      "status": 200,
+      "title": "Asset Definitions &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:39.061Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-best",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+      "status": 200,
+      "title": "Best Practices &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:39.600Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:af-connections",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html",
+      "finalUrl": "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html",
+      "status": 200,
+      "title": "Managing Connections &mdash; Airflow 3.4.0 Documentation",
+      "checkedAt": "2026-11-12T03:33:39.838Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:astro-learn",
+      "url": "https://www.astronomer.io/docs/airflow/overview",
+      "finalUrl": "https://www.astronomer.io/docs/airflow/overview",
+      "status": 200,
+      "title": "Apache Airflow® guides and tutorials - Astronomer",
+      "checkedAt": "2026-11-12T03:33:40.719Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:github-actions",
+      "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+      "finalUrl": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "status": 200,
+      "title": "Understanding GitHub Actions - GitHub Docs",
+      "checkedAt": "2026-11-12T03:33:41.612Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:azure-pipelines",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines",
+      "finalUrl": "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines?view=azure-devops",
+      "status": 200,
+      "title": "What is Azure Pipelines? - Azure Pipelines | Microsoft Learn",
+      "checkedAt": "2026-11-12T03:33:42.494Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:jenkins-pipeline",
+      "url": "https://www.jenkins.io/doc/book/pipeline/",
+      "finalUrl": "https://www.jenkins.io/doc/book/pipeline/",
+      "status": 200,
+      "title": "Pipeline",
+      "checkedAt": "2026-11-12T03:33:45.024Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:sre-monitoring",
+      "url": "https://sre.google/workbook/monitoring/",
+      "finalUrl": "https://sre.google/workbook/monitoring/",
+      "status": 200,
+      "title": "Google SRE - Monitoring Systems with Advanced Analytics",
+      "checkedAt": "2026-11-12T03:33:45.355Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:s3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+      "finalUrl": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+      "status": 200,
+      "title": "What is Amazon S3? - Amazon Simple Storage Service",
+      "checkedAt": "2026-11-12T03:33:45.832Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:s3-perf",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
+      "finalUrl": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
+      "status": 200,
+      "title": "Best practices design patterns: optimizing Amazon S3 performance - Amazon Simple Storage Service",
+      "checkedAt": "2026-11-12T03:33:46.113Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:s3-events",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+      "finalUrl": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+      "status": 200,
+      "title": "Amazon S3 Event Notifications - Amazon Simple Storage Service",
+      "checkedAt": "2026-11-12T03:33:46.488Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:glue",
+      "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+      "finalUrl": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+      "status": 200,
+      "title": "What is AWS Glue? - AWS Glue",
+      "checkedAt": "2026-11-12T03:33:46.761Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:glue-components",
+      "url": "https://docs.aws.amazon.com/glue/latest/dg/components-overview.html",
+      "finalUrl": "https://docs.aws.amazon.com/glue/latest/dg/components-overview.html",
+      "status": 200,
+      "title": "AWS Glue components - AWS Glue",
+      "checkedAt": "2026-11-12T03:33:47.114Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+      "finalUrl": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+      "status": 200,
+      "title": "What is Amazon Athena? - Amazon Athena",
+      "checkedAt": "2026-11-12T03:33:47.399Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:athena-partitions",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/partitions.html",
+      "finalUrl": "https://docs.aws.amazon.com/athena/latest/ug/partitions.html",
+      "status": 200,
+      "title": "Partition your data - Amazon Athena",
+      "checkedAt": "2026-11-12T03:33:47.696Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:athena-perf",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html",
+      "finalUrl": "https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html",
+      "status": 200,
+      "title": "Optimize Athena performance - Amazon Athena",
+      "checkedAt": "2026-11-12T03:33:48.018Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:iam",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+      "finalUrl": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+      "status": 200,
+      "title": "What is IAM? - AWS Identity and Access Management",
+      "checkedAt": "2026-11-12T03:33:48.309Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:iam-best",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "finalUrl": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "status": 200,
+      "title": "Security best practices in IAM - AWS Identity and Access Management",
+      "checkedAt": "2026-11-12T03:33:48.647Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:lambda",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+      "finalUrl": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+      "status": 200,
+      "title": "What is AWS Lambda? - AWS Lambda",
+      "checkedAt": "2026-11-12T03:33:48.943Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:lambda-s3",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-example.html",
+      "finalUrl": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-example.html",
+      "status": 200,
+      "title": "Tutorial: Using an Amazon S3 trigger to invoke a Lambda Event Function - AWS Lambda",
+      "checkedAt": "2026-11-12T03:33:49.228Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:redshift-design",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_designing-tables-best-practices.html",
+      "finalUrl": "https://docs.aws.amazon.com/redshift/latest/dg/c_designing-tables-best-practices.html",
+      "status": 200,
+      "title": "Amazon Redshift best practices for designing tables - Amazon Redshift",
+      "checkedAt": "2026-11-12T03:33:49.560Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:emr",
+      "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html",
+      "finalUrl": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html",
+      "status": 200,
+      "title": "What is Amazon EMR? - Amazon EMR",
+      "checkedAt": "2026-11-12T03:33:49.883Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:stepfunctions",
+      "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+      "finalUrl": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+      "status": 200,
+      "title": "What is Step Functions? - AWS Step Functions",
+      "checkedAt": "2026-11-12T03:33:50.162Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:kinesis",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+      "finalUrl": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+      "status": 200,
+      "title": "What is Amazon Kinesis Data Streams? - Amazon Kinesis Data Streams",
+      "checkedAt": "2026-11-12T03:33:50.429Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:terraform-aws",
+      "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started",
+      "finalUrl": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started",
+      "status": 200,
+      "title": "AWS | Terraform | HashiCorp Developer",
+      "checkedAt": "2026-11-12T03:33:50.785Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:lakeformation",
+      "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+      "finalUrl": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+      "status": 200,
+      "title": "What is AWS Lake Formation? - AWS Lake Formation",
+      "checkedAt": "2026-11-12T03:33:51.056Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:aws-dea-guide",
+      "url": "https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html",
+      "finalUrl": "https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html",
+      "status": 200,
+      "title": "AWS Certified Data Engineer - Associate (DEA-C01) - AWS Certified Data Engineer - Associate",
+      "checkedAt": "2026-11-12T03:33:51.331Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:aws-dea",
+      "url": "https://aws.amazon.com/certification/certified-data-engineer-associate/",
+      "finalUrl": "https://aws.amazon.com/certification/certified-data-engineer-associate/",
+      "status": 200,
+      "title": "AWS Certified Data Engineer - Associate Certification",
+      "checkedAt": "2026-11-12T03:33:51.838Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:glue-samples",
+      "url": "https://github.com/aws-samples/aws-glue-samples",
+      "finalUrl": "https://github.com/aws-samples/aws-glue-samples",
+      "status": 200,
+      "title": "GitHub - aws-samples/aws-glue-samples: AWS Glue code samples · GitHub",
+      "checkedAt": "2026-11-12T03:33:52.510Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:kimball",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "finalUrl": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "status": 200,
+      "title": "Dimensional Modeling Techniques - Kimball Group",
+      "checkedAt": "2026-11-12T03:33:54.179Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:de-handbook",
+      "url": "https://github.com/DataExpert-io/data-engineer-handbook",
+      "finalUrl": "https://github.com/DataExpert-io/data-engineer-handbook",
+      "status": 200,
+      "title": "GitHub - DataExpert-io/data-engineer-handbook: This is a repo with links to everything you&#39;d ever want to learn about data engineering · GitHub",
+      "checkedAt": "2026-11-12T03:33:54.750Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:de-zoomcamp",
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+      "finalUrl": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+      "status": 200,
+      "title": "GitHub - DataTalksClub/data-engineering-zoomcamp: Data Engineering Zoomcamp is a free 9-week course on building production-ready data pipelines. Join the course here 👇🏼 · GitHub",
+      "checkedAt": "2026-11-12T03:33:55.361Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:system-design-primer",
+      "url": "https://github.com/donnemartin/system-design-primer",
+      "finalUrl": "https://github.com/donnemartin/system-design-primer",
+      "status": 200,
+      "title": "GitHub - donnemartin/system-design-primer: Learn how to design large-scale systems. Prep for the system design interview. Includes Anki flashcards. · GitHub",
+      "checkedAt": "2026-11-12T03:33:56.116Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:linux-cli",
+      "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+      "finalUrl": "https://ubuntu.com/tutorials/command-line-for-beginners",
+      "status": 200,
+      "title": "The Linux command line for beginners | Ubuntu",
+      "checkedAt": "2026-11-12T03:33:57.246Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    },
+    {
+      "id": "os:bash-manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "checkedAt": "2026-11-12T03:33:58.627Z",
+      "verified": false,
+      "note": "Robots check returned 403; page not fetched"
+    },
+    {
+      "id": "os:kafka-intro",
+      "url": "https://kafka.apache.org/intro",
+      "finalUrl": "https://kafka.apache.org/intro/",
+      "status": 200,
+      "title": "Introduction | Apache Kafka",
+      "checkedAt": "2026-11-12T03:33:59.105Z",
+      "verified": true,
+      "note": "HTTP/content availability check; features remain version-specific"
+    }
+  ]
+}

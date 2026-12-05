@@ -1,0 +1,523 @@
+{
+ "checkedOn": "2026-12-04",
+ "results": {
+  "amazon": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.amazon.jobs/en/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "microsoft": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.microsoft.com/v2/global/en/home.html",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "google": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.google.com/about/careers/applications/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "uber": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://jobs.uber.com/en/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "atlassian": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.atlassian.com/company/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "adobe": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.adobe.com/us/en",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "salesforce": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.salesforce.com/company/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "oracle": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.oracle.com/en/sites/jobsearch",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "walmart": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.walmart.com/us/en/home",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "flipkart": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.flipkartcareers.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "phonepe": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.phonepe.com/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "razorpay": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://razorpay.com/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "paytm": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://paytm.com/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "meesho": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.meesho.io/jobs",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "swiggy": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.swiggy.in/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "zomato": {
+   "ok": false,
+   "status": null,
+   "finalUrl": null,
+   "checkedOn": "2026-12-04",
+   "note": "robots.txt disallows automated checks; open it yourself."
+  },
+  "intuit": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://jobs.intuit.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "servicenow": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.servicenow.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "linkedin": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.linkedin.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "expedia": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.expediagroup.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "indeed": {
+   "ok": false,
+   "status": 403,
+   "finalUrl": "https://www.indeed.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "HTTP 403"
+  },
+  "freshworks": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.smartrecruiters.com/Freshworks",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "zoho": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.zoho.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "postman": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.postman.com/company/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "groww": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://groww.in/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "cred": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.cred.club/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "browserstack": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.browserstack.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "makemytrip": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.makemytrip.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "sharechat": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://sharechat.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "goldman-sachs": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.goldmansachs.com/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "visa": {
+   "ok": false,
+   "status": 429,
+   "finalUrl": "https://visa.wd5.myworkdayjobs.com/Visa",
+   "checkedOn": "2026-12-04",
+   "note": "HTTP 429"
+  },
+  "paypal": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.pypl.com/home/default.aspx",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "mastercard": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.mastercard.com/us/en/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "jpmorgan": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.jpmorganchase.com/careers?redirect=careers_jpm",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "amex": {
+   "ok": false,
+   "status": null,
+   "finalUrl": null,
+   "checkedOn": "2026-12-04",
+   "note": "Not reachable: UND_ERR_HEADERS_OVERFLOW"
+  },
+  "wells-fargo": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.wellsfargojobs.com/en/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "morgan-stanley": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.morganstanley.com/people-opportunities",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "barclays": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://search.jobs.barclays/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "deutsche-bank": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.db.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "citi": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://jobs.citi.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "hsbc": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.hsbc.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "standard-chartered": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.sc.com/en/global-careers/experienced-hire/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "fidelity": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://jobs.fidelity.com/en/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "blackrock": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.blackrock.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "bny": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.bny.com/corporate/global/en/about-us/careers/work-with-us.html",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "fiserv": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.fiserv.com/us/en",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "fis": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.fisglobal.com/us/en",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "stripe": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://stripe.com/in/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "target": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://corporate.target.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "tesco": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.tesco.com/careers/en-GB",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "lowes": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://talent.lowes.com/us/en",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "mbrdi": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.mbrdi.co.in/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "bosch": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.bosch.in/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "siemens": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://jobs.siemens.com/en_US/externaljobs",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "schneider": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.se.com/life-at-schneider",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "shell": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.shell.com/careers.html",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "philips": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.careers.philips.com/in/en",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "astrazeneca": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.astrazeneca.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "qualcomm": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.qualcomm.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "cisco": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.cisco.com/global/en",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "dell": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://enterpriseplatform.dell.com/hcmUI/CandidateExperience/en/sites/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "accenture": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.accenture.com/in-en/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "deloitte": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.deloitte.com/in/en/careers.html",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "ey": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.ey.com/en_in/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "pwc": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.pwc.in/careers.html",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "epam": {
+   "ok": false,
+   "status": 403,
+   "finalUrl": "https://www.epam.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "HTTP 403"
+  },
+  "thoughtworks": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.thoughtworks.com/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "persistent": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.persistent.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "publicis-sapient": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.publicissapient.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "nagarro": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.nagarro.com/en/careers",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "globant": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://career.globant.com/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "ltimindtree": {
+   "ok": false,
+   "status": 406,
+   "finalUrl": "https://www.ltm.com/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "HTTP 406"
+  },
+  "capgemini": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://www.capgemini.com/in-en/careers/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  },
+  "coforge": {
+   "ok": true,
+   "status": 200,
+   "finalUrl": "https://careers.coforge.com/coforge/",
+   "checkedOn": "2026-12-04",
+   "note": "Loaded."
+  }
+ }
+}

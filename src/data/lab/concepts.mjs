@@ -1,0 +1,50 @@
+// Concepts that mastery is tracked against. Weight = how often the concept decides an interview round (3 high, 1 low).
+const c = (id, skill, name, weight, level) => ({ id, skill, name, weight, level })
+
+export const concepts = [
+  // SQL
+  c('select-filter', 'sql', 'SELECT, WHERE and ORDER BY', 2, 'foundation'),
+  c('null-logic', 'sql', 'NULL logic and COALESCE', 3, 'foundation'),
+  c('aggregation', 'sql', 'GROUP BY and aggregates', 3, 'foundation'),
+  c('having', 'sql', 'HAVING', 2, 'foundation'),
+  c('joins', 'sql', 'INNER and LEFT joins', 3, 'foundation'),
+  c('anti-join', 'sql', 'Anti-joins: NOT EXISTS vs NOT IN', 3, 'foundation'),
+  c('conditional-agg', 'sql', 'Conditional aggregation', 3, 'foundation'),
+  c('case-buckets', 'sql', 'CASE bucketing', 2, 'foundation'),
+  c('dates', 'sql', 'Dates, date_trunc and calendars', 3, 'foundation'),
+  c('set-ops', 'sql', 'UNION vs UNION ALL', 2, 'foundation'),
+  c('dedup', 'sql', 'Deduplication with ROW_NUMBER', 3, 'intermediate'),
+  c('ranking', 'sql', 'Top-N per group: RANK, DENSE_RANK, ROW_NUMBER', 3, 'intermediate'),
+  c('running-totals', 'sql', 'Running totals and window frames', 3, 'intermediate'),
+  c('lag-lead', 'sql', 'LAG and LEAD', 3, 'intermediate'),
+  c('moving-window', 'sql', 'Moving averages over a calendar', 2, 'intermediate'),
+  c('gaps-islands', 'sql', 'Gaps and islands', 3, 'intermediate'),
+  c('sessionization', 'sql', 'Sessionization', 2, 'intermediate'),
+  c('funnel', 'sql', 'Funnel analysis', 2, 'intermediate'),
+  c('cohort-retention', 'sql', 'Cohort retention', 2, 'intermediate'),
+  c('time-window-join', 'sql', 'Self-joins over time windows', 2, 'intermediate'),
+  c('reconciliation', 'sql', 'Reconciliation with FULL OUTER JOIN', 3, 'intermediate'),
+  c('recursive-cte', 'sql', 'Recursive CTEs', 1, 'intermediate'),
+  c('percentiles', 'sql', 'Percentiles and medians', 2, 'intermediate'),
+  c('asof-join', 'sql', 'As-of joins (value in effect at a time)', 2, 'intermediate'),
+  c('scd2', 'sql', 'SCD Type 2 loads', 3, 'advanced'),
+  c('merge-upsert', 'sql', 'Idempotent MERGE and late data', 3, 'advanced'),
+  c('data-quality', 'sql', 'Data quality checks in SQL', 2, 'advanced'),
+  c('optimization', 'sql', 'Query rewrites that scan less', 3, 'advanced'),
+  // Python
+  c('py-strings', 'python', 'String parsing', 2, 'foundation'),
+  c('py-hashmap', 'python', 'Hash maps and counting', 3, 'foundation'),
+  c('py-sorting', 'python', 'Sorting with keys', 2, 'foundation'),
+  c('py-validation', 'python', 'Record validation and error handling', 3, 'foundation'),
+  c('py-recursion', 'python', 'Recursion on nested data', 2, 'foundation'),
+  c('py-intervals', 'python', 'Interval merging', 2, 'intermediate'),
+  c('py-heap', 'python', 'Heaps and top-K', 2, 'intermediate'),
+  c('py-sliding-window', 'python', 'Sliding windows and two pointers', 3, 'intermediate'),
+  c('py-generators', 'python', 'Generators and lazy pipelines', 3, 'intermediate'),
+  c('py-decorators', 'python', 'Decorators, retries and backoff', 2, 'intermediate'),
+  c('py-ingestion', 'python', 'API pagination and incremental ingestion', 3, 'advanced'),
+  c('py-oop', 'python', 'Classes and data structures', 2, 'intermediate'),
+  c('py-stack', 'python', 'Stacks and queues', 2, 'intermediate'),
+]
+
+export const conceptById = Object.fromEntries(concepts.map((item) => [item.id, item]))

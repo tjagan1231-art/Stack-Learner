@@ -1,0 +1,50 @@
+{
+  "name": "de-interview-tracker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs tests/content.test.mjs tests/os.test.mjs tests/mastery.test.mjs tests/interview.test.mjs tests/lab-sql.test.mjs tests/lab-python.test.mjs",
+    "test:browser": "playwright test",
+    "lab:expected": "node scripts/lab-expected.mjs",
+    "export:curriculum": "node scripts/export-curriculum.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "push-keys": "node scripts/push-keys.mjs",
+    "verify:resources": "node --use-system-ca scripts/verify-resources.mjs",
+    "verify:careers": "node --use-system-ca scripts/verify-careers.mjs",
+    "refresh:jobs": "node --use-system-ca scripts/refresh-jobs.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "@supabase/supabase-js": "^2.119.0",
+    "idb": "^8.0.4",
+    "lucide-react": "^1.68.0",
+    "pyodide": "^314.0.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "workbox-window": "^7.4.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.13.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "robots-parser": "^3.0.1",
+    "sharp": "^0.35.5",
+    "vite": "^8.3.5",
+    "vite-plugin-pwa": "^1.1.0"
+  }
+}

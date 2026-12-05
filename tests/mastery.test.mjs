@@ -1,0 +1,82 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { initialState } from '../src/engine.mjs'
+import { sqlProblemById } from '../src/data/lab/sqlProblems.mjs'
+import { problemStats, conceptMastery, labMetrics, recordAttempt, dueReviews, addDays } from '../src/lab/mastery.mjs'
+
+const DAY = '2026-12-07'
+const F01 = sqlProblemById['sql-f01']
+const F02 = sqlProblemById['sql-f02']
+const at = (date, hour = 10) => `${date}T${String(hour).padStart(2, '0')}:00:00.000Z`
+const submit = (state, problem, date, status, { hour = 10, ms = 60_000, mistakes = [], hints = 0, revealed = false } = {}) => {
+  const lab = { ...state.lab, hints: { ...state.lab.hints, [problem.id]: hints }, revealed: { ...state.lab.revealed, [problem.id]: revealed } }
+  const report = { status, passed: status === 'pass' ? 3 : 1, total: 3, mistakes: mistakes.map((id) => ({ id })), efficiency: [] }
+  return recordAttempt({ ...state, lab }, problem, report, { ms }, date, at(date, hour))
+}
+
+test('only unassisted passes count as independent; help earlier the same day still counts', () => {
+  let state = submit(initialState(), F01, DAY, 'fail', { hints: 1 })
+  state = submit(state, F01, DAY, 'pass', { hour: 11 })
+  assert.equal(problemStats(state.lab, F01.id).independent, 0, 'same-day pass after a hint is assisted')
+  assert.ok(!state.os.events.some((event) => event.k === `lp:${F01.id}`))
+  state = submit(state, F01, addDays(DAY, 1), 'pass')
+  assert.equal(problemStats(state.lab, F01.id).independent, 1, 'next day, unassisted, counts')
+  assert.ok(state.os.events.some((event) => event.k === `lp:${F01.id}` && event.d === addDays(DAY, 1)))
+})
+
+test('spaced re-solves follow 3, 7, 21 and 60 days and a failed re-solve comes back tomorrow', () => {
+  let state = submit(initialState(), F01, DAY, 'pass')
+  assert.equal(problemStats(state.lab, F01.id).due, addDays(DAY, 3))
+  state = submit(state, F01, addDays(DAY, 3), 'pass')
+  assert.equal(problemStats(state.lab, F01.id).due, addDays(DAY, 10))
+  assert.ok(state.os.events.some((event) => event.k === `lr:${F01.id}` && event.d === addDays(DAY, 3)), 're-solves are recorded separately')
+  state = submit(state, F01, addDays(DAY, 10), 'fail')
+  const stats = problemStats(state.lab, F01.id)
+  assert.equal(stats.due, addDays(DAY, 11))
+  assert.equal(stats.regression, addDays(DAY, 10))
+  assert.deepEqual(dueReviews(state.lab, addDays(DAY, 11)).map((item) => item.id), [F01.id])
+})
+
+test('mastery climbs only with stronger evidence and never from reading', () => {
+  const base = initialState()
+  assert.equal(conceptMastery(base.lab, 'select-filter', DAY).state, 'not-started')
+  let state = submit(base, F01, DAY, 'fail')
+  assert.equal(conceptMastery(state.lab, 'select-filter', DAY).state, 'learning')
+  state = submit(state, F01, DAY, 'pass', { hour: 11, hints: 2 })
+  assert.equal(conceptMastery(state.lab, 'select-filter', DAY).state, 'practising')
+  state = submit(state, F01, addDays(DAY, 1), 'pass', { ms: 60 * 60_000 })
+  assert.equal(conceptMastery(state.lab, 'select-filter', addDays(DAY, 1)).state, 'developing')
+  const nulls = conceptMastery(state.lab, 'null-logic', addDays(DAY, 1))
+  assert.equal(nulls.state, 'developing', 'first attempt failed, so accuracy is below 50%')
+})
+
+test('interview capable needs two different problems, one in time, and decent first-attempt accuracy', () => {
+  let state = submit(initialState(), F01, DAY, 'pass', { ms: 5 * 60_000 })
+  state = submit(state, F02, DAY, 'pass', { hour: 11, ms: 30 * 60_000 })
+  const nulls = conceptMastery(state.lab, 'null-logic', DAY)
+  assert.equal(nulls.state, 'interview')
+  assert.equal(nulls.firstAccuracy, 1)
+})
+
+test('stale mastery is capped at developing until you re-solve', () => {
+  let state = submit(initialState(), F01, DAY, 'pass', { ms: 5 * 60_000 })
+  state = submit(state, F02, DAY, 'pass', { hour: 11, ms: 5 * 60_000 })
+  assert.equal(conceptMastery(state.lab, 'null-logic', addDays(DAY, 30)).state, 'interview')
+  const later = conceptMastery(state.lab, 'null-logic', addDays(DAY, 90))
+  assert.equal(later.state, 'developing')
+  assert.equal(later.stale, true)
+})
+
+test('metrics report first-attempt accuracy, repeated mistakes and overdue re-solves', () => {
+  let state = submit(initialState(), F01, DAY, 'fail', { mistakes: ['strict-boundary'] })
+  state = submit(state, F01, DAY, 'fail', { hour: 11, mistakes: ['strict-boundary'] })
+  state = submit(state, F02, DAY, 'pass', { hour: 12 })
+  const metrics = labMetrics(state.lab, addDays(DAY, 5))
+  assert.equal(metrics.sql.attempted, 2)
+  assert.equal(metrics.sql.independent, 1)
+  assert.equal(metrics.sql.firstAccuracy, 50)
+  assert.equal(metrics.repeated[0].mistakeId, 'strict-boundary')
+  assert.equal(metrics.repeated[0].count, 2)
+  assert.equal(metrics.overdue, 1)
+  assert.ok(metrics.weak.some((item) => item.id === 'select-filter'))
+})

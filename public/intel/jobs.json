@@ -1,0 +1,111 @@
+{
+ "fetchedOn": "2026-12-04",
+ "sources": [
+  {
+   "companyId": "paytm",
+   "ats": "lever",
+   "url": "https://api.lever.co/v0/postings/paytm?mode=json",
+   "ok": true,
+   "status": 200,
+   "postings": 187,
+   "relevant": 0
+  },
+  {
+   "companyId": "meesho",
+   "ats": "lever",
+   "url": "https://api.lever.co/v0/postings/meesho?mode=json",
+   "ok": true,
+   "status": 200,
+   "postings": 61,
+   "relevant": 0
+  },
+  {
+   "companyId": "cred",
+   "ats": "lever",
+   "url": "https://api.lever.co/v0/postings/cred?mode=json",
+   "ok": true,
+   "status": 200,
+   "postings": 11,
+   "relevant": 1
+  },
+  {
+   "companyId": "swiggy",
+   "ats": "smartrecruiters",
+   "url": "https://api.smartrecruiters.com/v1/companies/swiggy/postings?limit=100",
+   "ok": true,
+   "status": 200,
+   "postings": 100,
+   "relevant": 0
+  },
+  {
+   "companyId": "freshworks",
+   "ats": "smartrecruiters",
+   "url": "https://api.smartrecruiters.com/v1/companies/freshworks/postings?limit=100",
+   "ok": true,
+   "status": 200,
+   "postings": 100,
+   "relevant": 0
+  },
+  {
+   "companyId": "groww",
+   "ats": "greenhouse",
+   "url": "https://boards-api.greenhouse.io/v1/boards/groww/jobs?content=true",
+   "ok": true,
+   "status": 200,
+   "postings": 9,
+   "relevant": 0
+  },
+  {
+   "companyId": "stripe",
+   "ats": "greenhouse",
+   "url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true",
+   "ok": true,
+   "status": 200,
+   "postings": 761,
+   "relevant": 0
+  },
+  {
+   "companyId": "thoughtworks",
+   "ats": "ashby",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/thoughtworks?includeCompensation=true",
+   "ok": true,
+   "status": 200,
+   "postings": 38,
+   "relevant": 0
+  }
+ ],
+ "frequency": {
+  "sql": 0,
+  "python": 0,
+  "spark": 0,
+  "databricks": 0,
+  "snowflake": 0,
+  "dbt": 0,
+  "airflow": 0,
+  "kafka": 0,
+  "aws": 0,
+  "azure": 0,
+  "gcp": 0,
+  "scala": 0,
+  "java": 0,
+  "flink": 0,
+  "iceberg": 0,
+  "delta": 0,
+  "terraform": 0,
+  "docker": 0
+ },
+ "jobs": [
+  {
+   "key": "cred:913a6616-78c9-4ca3-8c92-67ddea8a80df",
+   "companyId": "cred",
+   "company": "CRED",
+   "title": "fraud analytics engineer",
+   "location": "bengaluru",
+   "url": "https://jobs.lever.co/cred/913a6616-78c9-4ca3-8c92-67ddea8a80df",
+   "updatedOn": "2026-11-05",
+   "fetchedOn": "2026-12-04",
+   "source": "lever public job board",
+   "skills": []
+  }
+ ]
+}
