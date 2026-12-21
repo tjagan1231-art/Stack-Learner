@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { initialState } from '../src/engine.mjs'
 import { sqlProblemById } from '../src/data/lab/sqlProblems.mjs'
-import { problemStats, conceptMastery, labMetrics, recordAttempt, dueReviews, addDays } from '../src/lab/mastery.mjs'
+import { problemStats, conceptMastery, labMetrics, recordAttempt, dueReviews, addDays, startLabDay, validateLab } from '../src/lab/mastery.mjs'
 
 const DAY = '2026-12-07'
 const F01 = sqlProblemById['sql-f01']
@@ -10,9 +10,41 @@ const F02 = sqlProblemById['sql-f02']
 const at = (date, hour = 10) => `${date}T${String(hour).padStart(2, '0')}:00:00.000Z`
 const submit = (state, problem, date, status, { hour = 10, ms = 60_000, mistakes = [], hints = 0, revealed = false } = {}) => {
   const lab = { ...state.lab, hints: { ...state.lab.hints, [problem.id]: hints }, revealed: { ...state.lab.revealed, [problem.id]: revealed } }
+  if (hints || revealed) lab.helped = { ...state.lab.helped, [problem.id]: date }
   const report = { status, passed: status === 'pass' ? 3 : 1, total: 3, mistakes: mistakes.map((id) => ({ id })), efficiency: [] }
   return recordAttempt({ ...state, lab }, problem, report, { ms }, date, at(date, hour))
 }
+const pass = (state, problem, date) => recordAttempt(state, problem, { status: 'pass', passed: 3, total: 3, mistakes: [], efficiency: [] }, { ms: 60_000 }, date, at(date, 11))
+const localNoon = (date) => new Date(`${date}T12:00:00`).getTime()
+
+test('help used on an earlier day stops counting, so the next day can be an unassisted pass that ticks the plan', () => {
+  const base = initialState()
+  const yesterday = addDays(DAY, -1)
+  const lab = { ...base.lab, hints: { [F01.id]: 2 }, revealed: { [F01.id]: true }, helped: { [F01.id]: yesterday } }
+  const state = pass({ ...base, lab }, F01, DAY)
+  assert.equal(problemStats(state.lab, F01.id).independent, 1)
+  assert.ok(state.os.events.some((event) => event.k === `lp:${F01.id}`))
+  const sameDay = pass({ ...base, lab: { ...lab, helped: { [F01.id]: DAY } } }, F01, DAY)
+  assert.equal(problemStats(sameDay.lab, F01.id).independent, 0, 'help used today still makes the pass assisted')
+  const legacy = pass({ ...base, lab: { ...base.lab, hints: { [F01.id]: 1 }, opened: { [F01.id]: localNoon(yesterday) } } }, F01, DAY)
+  assert.equal(problemStats(legacy.lab, F01.id).independent, 1, 'older saves without a help date use the day the clock started')
+})
+
+test('opening a problem on a new day clears old help and the old clock; assisted work restarts from a blank editor', () => {
+  const yesterday = addDays(DAY, -1)
+  const lab = { ...initialState().lab, drafts: { [F01.id]: 'SELECT 1', [F02.id]: 'SELECT 2' }, hints: { [F01.id]: 1 }, helped: { [F01.id]: yesterday }, opened: { [F01.id]: localNoon(yesterday), [F02.id]: localNoon(yesterday) } }
+  const next = startLabDay(lab, F01.id, DAY, '-- start')
+  assert.equal(next.drafts[F01.id], '-- start')
+  assert.equal(next.hints[F01.id], undefined)
+  assert.equal(next.helped[F01.id], undefined)
+  assert.equal(next.opened[F01.id], undefined)
+  const clockOnly = startLabDay(next, F02.id, DAY, '-- start')
+  assert.equal(clockOnly.drafts[F02.id], 'SELECT 2', 'unassisted work keeps its draft')
+  assert.equal(clockOnly.opened[F02.id], undefined)
+  const today = { ...lab, helped: { [F01.id]: DAY }, opened: { [F01.id]: localNoon(DAY) } }
+  assert.equal(startLabDay(today, F01.id, DAY, '-- start'), today, 'nothing changes within the same day')
+  assert.throws(() => validateLab({ attempts: [], helped: { [F01.id]: 'yesterday' } }))
+})
 
 test('only unassisted passes count as independent; help earlier the same day still counts', () => {
   let state = submit(initialState(), F01, DAY, 'fail', { hints: 1 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, ArrowUpRight, CheckCircle2, ChevronDown, CircleDot, Clock3, PlayCircle } from 'lucide-react'
+import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown, CircleDot, Clock3, PlayCircle } from 'lucide-react'
 import { unitById } from '../data/os/units.mjs'
 import { dsaDays, problemList } from '../data/os/dsa.mjs'
 import { sqlDays } from '../data/os/sql.mjs'
@@ -7,7 +7,7 @@ import { taskById, projectMeta } from '../data/os/projectTasks.mjs'
 import { resources, watchFor } from '../data/os/resources.mjs'
 import { MOCKS, problemIndex } from './engine.mjs'
 import { describe, tierLabel } from './describe.mjs'
-import { labProblemById } from '../lab/mastery.mjs'
+import { labProblemById, independentPass } from '../lab/mastery.mjs'
 
 const dsaById = Object.fromEntries(dsaDays.map((day) => [day.id, day]))
 const sqlById = Object.fromEntries(sqlDays.map((day) => [day.id, day]))
@@ -79,10 +79,12 @@ export function TierTag({ tier }) {
 }
 
 // Full interactive card for one plan block. `ix` is the event index; `date` is the day evidence is recorded on.
-export function BlockCard({ block, ix, date, actions, navigate, defaultOpen = false, done, proofs }) {
+export function BlockCard({ block, ix, date, actions, navigate, defaultOpen = false, done, proofs, lab }) {
   const [open, setOpen] = useState(defaultOpen)
   const info = describe(block, ix.has)
   const on = (key) => ix.on(key, date)
+  const attempted = lab && block.kind === 'lab' && !done && on(`la:${block.problemId}`)
+  const assisted = attempted && lab.attempts.some((item) => item.id === block.problemId && item.d === date && item.status === 'pass' && !independentPass(item))
   return (
     <article className={`block-card kind-${block.kind} ${done ? 'is-done' : ''}`}>
       <button type="button" className="block-head" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -92,6 +94,7 @@ export function BlockCard({ block, ix, date, actions, navigate, defaultOpen = fa
             {info.label} <Clock3 size={11} aria-hidden="true" /> {info.minutes} min
             {info.tier && info.tier !== 'must' && <> · {tierLabel[info.tier]}</>}
             {block.extra && <> · Unplanned</>}
+            {attempted && <span className={`state-badge ${assisted ? 'tone-yellow' : ''}`}>{assisted ? 'Passed with help' : 'Attempted'}</span>}
           </small>
           <strong>{info.title}</strong>
         </span>
@@ -112,7 +115,7 @@ function body(block, ix, on, actions, navigate, date, proofs) {
           <p>{problem.prompt}</p>
           <p className="hint">
             {problem.difficulty} · {problem.minutes} min target · graded on {problem.skill === 'sql' ? 'PostgreSQL' : 'Python 3'} against hidden tests.{' '}
-            {block.review ? 'Re-solve from a blank editor: hints or the solution make it assisted.' : 'Ticks happen automatically when you pass without help.'}
+            {block.review ? 'Re-solve from a blank editor and pass without help to mark this step done.' : 'This step is marked done as soon as you pass all tests without help. Running on the sample does not count.'}
           </p>
           <button className="primary" onClick={() => navigate('practice', problem.id)}>
             Open in Practice
@@ -121,17 +124,22 @@ function body(block, ix, on, actions, navigate, date, proofs) {
       )
     }
     case 'learn':
-      return <UnitBody unit={unitById[block.unitId]} ix={ix} actions={actions} />
+      return <UnitBody unit={unitById[block.unitId]} ix={ix} actions={actions} navigate={navigate} />
     case 'sprint':
     case 'revise':
       return block.unitIds.length ? (
         <>
+          {block.kind === 'revise' && navigate && (
+            <button className="primary" onClick={() => navigate('revise')}>
+              Start revision: recall, check, rate <ArrowRight size={16} />
+            </button>
+          )}
           {block.unitIds.map((id) => (
             <Check key={id} checked={on(`rv:${id}`)} onChange={() => actions.toggle(`rv:${id}`)} sub={unitById[id].subtopic}>
               {unitById[id].check}
             </Check>
           ))}
-          <p className="hint">Answer out loud or on paper first, then check against the docs.</p>
+          <p className="hint">Answer out loud or on paper first. The revision session asks how well you recalled it, which sets the next gap; a plain tick counts as recalled well.</p>
         </>
       ) : (
         <>
@@ -192,9 +200,14 @@ function body(block, ix, on, actions, navigate, date, proofs) {
   }
 }
 
-export function UnitBody({ unit, ix, actions }) {
+export function UnitBody({ unit, ix, actions, navigate }) {
   return (
     <>
+      {navigate && (
+        <button className="primary lesson-open" onClick={() => navigate('learn', unit.id)}>
+          Open step-by-step lesson <ArrowRight size={16} />
+        </button>
+      )}
       <Field label="Learn">{unit.learn}</Field>
       <Field label="Read">
         {unit.read.map((id) => (

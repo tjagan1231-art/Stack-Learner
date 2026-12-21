@@ -371,4 +371,107 @@ ORDER BY a.account_id, d.day;`,
     dialects: { snowflake: 'Build days with a date dimension or GENERATOR; the window is identical.', mysql: 'Build days with a recursive CTE; the window is identical in MySQL 8.' },
     rubric: ['Full account × day grid', 'Opening balance from history', 'Running sum carries forward', 'Discusses incremental snapshots'],
   }),
+
+  sqlProblem({
+    id: 'sql-a07',
+    title: 'Fact load: surrogate keys from an SCD Type 2 dimension',
+    level: 'advanced',
+    difficulty: 'Hard',
+    domain: 'warehousing',
+    concepts: ['dim-lookup', 'asof-join', 'null-logic'],
+    minutes: 20,
+    context: 'An e-commerce warehouse loads fact_orders from stg_orders. Facts must carry the surrogate key (customer_sk) of the customer version that was in effect when the order was placed, so "revenue by the city the customer lived in at the time" stays correct after customers move. dim_customer is SCD Type 2 with half-open validity: a version is in effect from valid_from (inclusive) until valid_to (exclusive); the current version has valid_to = NULL.',
+    prompt: 'Return order_id, customer_sk and amount for every row in stg_orders, exactly once. customer_sk is the key of the dim_customer version in effect at order_ts. If no version matches (unknown customer, or an order before the customer\'s first version), use the unknown member key -1. Any row order.',
+    tables: [
+      { name: 'dim_customer', columns: [['customer_sk', 'int'], ['customer_id', 'int'], ['city', 'text'], ['valid_from', 'timestamp'], ['valid_to', 'timestamp'], ['is_current', 'boolean']], note: 'SCD Type 2. valid_to is exclusive; NULL for the current version.' },
+      { name: 'stg_orders', columns: [['order_id', 'int'], ['customer_id', 'int'], ['order_ts', 'timestamp'], ['amount', 'numeric(10,2)']], note: 'One row per order to load.' },
+    ],
+    datasets: [
+      {
+        name: 'Sample',
+        rows: {
+          dim_customer: [
+            [1, 100, 'Pune', '2026-01-01 00:00:00', '2026-06-01 00:00:00', false],
+            [2, 100, 'Bengaluru', '2026-06-01 00:00:00', null, true],
+            [3, 200, 'Mumbai', '2026-03-15 00:00:00', null, true],
+          ],
+          stg_orders: [
+            [1, 100, '2026-05-31 23:59:00', 450],
+            [2, 100, '2026-06-01 00:00:00', 300],
+            [3, 100, '2026-11-01 10:00:00', 120],
+            [4, 200, '2026-03-01 12:00:00', 800],
+            [5, 300, '2026-11-02 09:00:00', 99],
+            [6, 200, '2026-11-03 18:30:00', 640],
+          ],
+        },
+      },
+      {
+        name: 'Three versions and boundaries',
+        hidden: true,
+        note: 'Orders exactly on a boundary belong to the newer version only.',
+        rows: {
+          dim_customer: [
+            [10, 500, 'Chennai', '2026-01-01 00:00:00', '2026-04-01 00:00:00', false],
+            [11, 500, 'Hyderabad', '2026-04-01 00:00:00', '2026-09-01 00:00:00', false],
+            [12, 500, 'Chennai', '2026-09-01 00:00:00', null, true],
+          ],
+          stg_orders: [
+            [11, 500, '2026-02-10 08:00:00', 200],
+            [12, 500, '2026-04-01 00:00:00', 210],
+            [13, 500, '2026-08-31 23:59:59', 220],
+            [14, 500, '2026-09-01 00:00:00', 230],
+            [15, 600, '2026-10-10 10:00:00', 50],
+          ],
+        },
+      },
+      {
+        name: 'Empty dimension',
+        hidden: true,
+        note: 'The first load ever: every order maps to the unknown member and none is dropped.',
+        rows: { dim_customer: [], stg_orders: [[21, 1, '2026-11-01 09:00:00', 10], [22, 2, '2026-11-01 09:30:00', 20]] },
+      },
+    ],
+    solution: `SELECT o.order_id,
+       COALESCE(d.customer_sk, -1) AS customer_sk,
+       o.amount
+FROM stg_orders o
+LEFT JOIN dim_customer d
+  ON d.customer_id = o.customer_id
+ AND o.order_ts >= d.valid_from
+ AND (d.valid_to IS NULL OR o.order_ts < d.valid_to);`,
+    explanation: 'A LEFT JOIN keeps every staged order, so the fact never loses rows. The join condition is the point-in-time rule: same natural key and order_ts inside the half-open interval [valid_from, valid_to). Because intervals do not overlap and the end is exclusive, at most one version matches, so there is no duplication. COALESCE maps "no version" to the unknown member -1.',
+    alternatives: [
+      {
+        title: 'Open-ended valid_to replaced with a far-future date',
+        sql: `SELECT o.order_id, COALESCE(d.customer_sk, -1) AS customer_sk, o.amount
+FROM stg_orders o
+LEFT JOIN dim_customer d
+  ON d.customer_id = o.customer_id
+ AND o.order_ts >= d.valid_from
+ AND o.order_ts < COALESCE(d.valid_to, TIMESTAMP '9999-12-31');`,
+        note: 'Same semantics. Many teams store 9999-12-31 instead of NULL for the current row so the range test needs no OR.',
+      },
+    ],
+    mistakes: [
+      { id: 'current-only', label: 'Joined to the current version only', sql: `SELECT o.order_id, COALESCE(d.customer_sk, -1) AS customer_sk, o.amount FROM stg_orders o LEFT JOIN dim_customer d ON d.customer_id = o.customer_id AND d.is_current;`, explain: 'is_current gives today\'s version, which turns SCD2 back into SCD1 for facts: old orders move to the customer\'s new city. Facts need the version in effect at the event time.' },
+      { id: 'inner-drops', label: 'Used an INNER JOIN', sql: `SELECT o.order_id, d.customer_sk, o.amount FROM stg_orders o JOIN dim_customer d ON d.customer_id = o.customer_id AND o.order_ts >= d.valid_from AND (d.valid_to IS NULL OR o.order_ts < d.valid_to);`, explain: 'An inner join silently drops orders for unknown or early customers, so fact revenue no longer reconciles with the source. Keep every fact row and point it at the unknown member.' },
+      { id: 'between-boundary', label: 'Used BETWEEN valid_from AND valid_to', sql: `SELECT o.order_id, COALESCE(d.customer_sk, -1) AS customer_sk, o.amount FROM stg_orders o LEFT JOIN dim_customer d ON d.customer_id = o.customer_id AND o.order_ts BETWEEN d.valid_from AND COALESCE(d.valid_to, TIMESTAMP '9999-12-31');`, explain: 'BETWEEN includes both ends, so an order exactly on a boundary matches two versions and is loaded twice. SCD2 ranges must be half-open: >= start and < end.' },
+      { id: 'null-not-unknown', label: 'Left NULL instead of the unknown member', sql: `SELECT o.order_id, d.customer_sk, o.amount FROM stg_orders o LEFT JOIN dim_customer d ON d.customer_id = o.customer_id AND o.order_ts >= d.valid_from AND (d.valid_to IS NULL OR o.order_ts < d.valid_to);`, explain: 'A NULL foreign key disappears from inner joins in every downstream report. Kimball\'s unknown member row (-1) keeps the fact joinable and makes the gap visible.' },
+    ],
+    hints: [
+      'Which join keeps every staged order even when no dimension row matches?',
+      'The match is not just customer_id: order_ts must fall inside the version\'s validity window. Is valid_to inclusive or exclusive?',
+      'Handle the current version (valid_to IS NULL) and map a missing match to -1 with COALESCE.',
+    ],
+    edgeCases: ['Order exactly on a version boundary', 'Order before the first version', 'Customer not in the dimension', 'Empty dimension on the first load'],
+    constraints: ['Validity windows for one customer never overlap.', 'valid_to is exclusive and NULL for the current version.'],
+    followUps: [
+      'The customer row arrives 2 days after their first order (late-arriving dimension). How do you load the fact now and repair it later?',
+      'How would you test, in dbt, that every fact row has exactly one matching dimension version?',
+      'In Spark this range join on 500 million orders is slow. How would you make it fast?',
+    ],
+    performance: 'An index on dim_customer (customer_id, valid_from) serves the lookup. In Spark, a range join with no equality-only key can explode; join on customer_id first (it is an equality key here) and consider broadcasting the dimension if it is small. Snowflake and Databricks support ASOF JOIN for the same pattern.',
+    dialects: { snowflake: 'Identical SQL. ASOF JOIN ... MATCH_CONDITION (o.order_ts >= d.valid_from) is an alternative.', mysql: 'Identical SQL in MySQL 8; use TIMESTAMP literals or CAST for the far-future date.' },
+    rubric: ['Keeps every fact row (LEFT JOIN)', 'Half-open interval: >= start and < end', 'Unknown member -1 instead of NULL', 'Can explain late-arriving dimensions'],
+  }),
 ]

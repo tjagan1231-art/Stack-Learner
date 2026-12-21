@@ -1,0 +1,848 @@
+/* Daily learning screens: Today, lessons, revision, progress, notes and search. Same layers and tokens as styles.css. */
+@layer components {
+  /* ---------- Today ---------- */
+  .today > section,
+  .today > .two-col {
+    margin-bottom: 22px;
+  }
+  .today-hero {
+    margin: 4px 0 18px;
+  }
+  .today-hero h1 {
+    font-size: clamp(28px, 4vw, 38px);
+    margin: 4px 0 6px;
+  }
+  .today-hero .page-subtitle {
+    margin: 0;
+  }
+  .text-button.inline {
+    display: inline-flex;
+    min-height: 0;
+    padding: 0 4px;
+    vertical-align: baseline;
+  }
+  .plan-card {
+    background: var(--card);
+    border: 1px solid #3a4a3f;
+    border-radius: 12px;
+    padding: 20px;
+    display: grid;
+    gap: 16px;
+  }
+  .plan-top {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .plan-focus {
+    font-size: clamp(22px, 3vw, 28px);
+    margin: 2px 0 6px;
+  }
+  .plan-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .plan-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ring {
+    --p: 0;
+    flex: none;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(var(--mint) calc(var(--p) * 1%), #2a332d 0);
+  }
+  .ring span {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    font: 600 14px var(--mono);
+  }
+  .plan-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .plan-steps li {
+    display: grid;
+    grid-template-columns: 26px 18px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #161b18;
+    font-size: 14px;
+  }
+  .plan-steps .step-no {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 12px var(--mono);
+    border: 1px solid #435649;
+    color: var(--mint);
+  }
+  .plan-steps li.is-done {
+    color: var(--muted);
+  }
+  .plan-steps li.is-done .step-no {
+    border-color: transparent;
+  }
+  .plan-steps .step-min {
+    font: 12px var(--mono);
+    color: var(--muted);
+  }
+  .plan-steps .step-label small {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .next-up {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .next-up h3 {
+    font-size: 19px;
+    margin: 4px 0 6px;
+  }
+  .next-up .why {
+    color: #c9d6cd;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0 0 14px;
+  }
+  .time-picker.compact {
+    padding: 12px 14px;
+    border: 1px dashed #3c4a40;
+    border-radius: 8px;
+    margin: 0;
+  }
+  .time-picker.compact h2 {
+    font-size: 15px;
+    margin: 0 0 4px;
+  }
+  .time-picker.compact .hint {
+    margin: 0 0 10px;
+  }
+  .plan-controls summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .plan-controls[open] {
+    display: grid;
+    gap: 10px;
+  }
+  .plan-controls select,
+  .field-label select {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    background: #121613;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0 10px;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .stat {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 0;
+  }
+  button.stat:hover {
+    border-color: #4b5f51;
+  }
+  .stat-label {
+    font: 10px var(--mono);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .stat > b {
+    font-size: 18px;
+  }
+  .stat > b.stat-text {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .stat > small {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .compact-list {
+    margin: 8px 0 14px;
+    padding-left: 18px;
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .tag-weak,
+  .tag-again,
+  .tag-hard,
+  .tag-good,
+  .tag-easy {
+    margin-left: 8px;
+    font: 10px var(--mono);
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #3b2a24;
+    color: var(--peach);
+  }
+  .tag-good,
+  .tag-easy {
+    background: #20372a;
+    color: var(--green);
+  }
+  .advice {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .advice li {
+    display: grid;
+    gap: 3px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .advice li:last-child {
+    border-bottom: 0;
+  }
+  .advice small {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .advice .text-button,
+  .skill-card .text-button {
+    justify-self: start;
+    padding-left: 0;
+  }
+  .block-wrap {
+    display: grid;
+    gap: 2px;
+  }
+  .block-wrap .skip {
+    justify-self: end;
+    font-size: 12px;
+    min-height: 32px;
+    color: var(--muted);
+  }
+  .lesson-open {
+    margin-bottom: 12px;
+  }
+  .loading-inline {
+    color: var(--muted);
+    padding: 40px 0;
+  }
+
+  /* ---------- Search ---------- */
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: #151a17;
+    color: var(--muted);
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .search-trigger kbd {
+    font: 10px var(--mono);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #0a0c0bcc;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    padding: 10vh 14px 14px;
+  }
+  .search-dialog {
+    width: min(680px, 100%);
+    max-height: 78vh;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    background: var(--surface);
+    border: 1px solid #3a4a3f;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .search-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-input input {
+    flex: 1;
+    min-height: 48px;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+  }
+  .search-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-filters button {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .search-filters button.selected {
+    background: #22342a;
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    overflow: auto;
+  }
+  .search-results li {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .search-results li.active {
+    background: #22342a;
+  }
+  .search-results small {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .search-empty {
+    padding: 0 16px 14px;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .secondary-nav {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .secondary-nav button {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .sidebar .deadline {
+    margin-top: 16px;
+  }
+
+  /* ---------- Lesson ---------- */
+  .lesson-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .lesson-crumb {
+    color: var(--muted);
+    font-size: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+  .lesson-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .secondary.small {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+  .secondary.is-on {
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+  .lesson-head h1 {
+    font-size: clamp(24px, 3.4vw, 32px);
+    margin: 4px 0 14px;
+  }
+  .stepper ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .stepper button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .stepper .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 11px var(--mono);
+    border: 1px solid #435649;
+  }
+  .stepper button.seen .dot {
+    background: #22342a;
+    color: var(--mint);
+  }
+  .stepper button.active {
+    border-color: var(--mint);
+    color: var(--text);
+  }
+  .stepper button.active .dot {
+    background: var(--mint);
+    color: #193624;
+    border-color: var(--mint);
+  }
+  .stepper-bar {
+    height: 3px;
+    background: #2a332d;
+    border-radius: 3px;
+    margin-top: 10px;
+  }
+  .stepper-bar span {
+    display: block;
+    height: 100%;
+    background: var(--mint);
+    border-radius: 3px;
+  }
+  .lesson-body {
+    display: grid;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .lesson-body.with-notes {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+    align-items: start;
+  }
+  .lesson-step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    max-width: 760px;
+  }
+  .lesson-step h2 {
+    font-size: 22px;
+    margin: 2px 0 14px;
+    outline: none;
+  }
+  .lesson-step h3 {
+    font-size: 15px;
+    margin: 18px 0 6px;
+    color: var(--mint);
+  }
+  .lesson-step p,
+  .lesson-step li {
+    font-size: 15px;
+    line-height: 1.65;
+    color: #dbe5de;
+  }
+  .lesson-step .lead {
+    font-size: 16px;
+  }
+  .lesson-step q {
+    color: var(--text);
+  }
+  .callout {
+    border: 1px solid #3a4a3f;
+    background: #18211c;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .callout.warn {
+    border-color: #5a4638;
+    background: #231c18;
+  }
+  .callout.takeaway {
+    border-color: var(--mint);
+  }
+  .callout .button-row {
+    margin-top: 10px;
+  }
+  .code-block {
+    background: #0e110f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    overflow-x: auto;
+    font: 13px/1.6 var(--mono);
+    white-space: pre;
+  }
+  .resource-list {
+    display: grid;
+    gap: 8px;
+  }
+  .question-list {
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+  }
+  .mini-plan {
+    padding-left: 20px;
+    color: var(--muted);
+  }
+  .mini-plan small {
+    color: var(--muted);
+    margin-left: 6px;
+    font-family: var(--mono);
+  }
+  .step-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .notes-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    position: sticky;
+    top: 16px;
+  }
+  .notes-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .notes-head h2 {
+    font-size: 16px;
+    margin: 0;
+    display: grid;
+  }
+  .notes-head h2 small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .notes-panel textarea,
+  .note-list textarea {
+    width: 100%;
+    margin-top: 8px;
+    background: #121613;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font: 14px/1.55 inherit;
+    resize: vertical;
+  }
+  .text-button.is-on {
+    color: var(--yellow);
+  }
+  .pomodoro {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0 4px 0 12px;
+    font-size: 13px;
+  }
+  .pomodoro.break {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  /* Focus mode: only the lesson stays on screen. */
+  body.lesson-focus .lesson-crumb {
+    display: none;
+  }
+
+  /* ---------- Revision ---------- */
+  .revise-card {
+    background: var(--card);
+    border: 1px solid #3a4a3f;
+    border-left: 4px solid var(--blue);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 22px;
+    max-width: 760px;
+  }
+  .revise-card h2 {
+    font-size: 22px;
+    margin: 4px 0 10px;
+  }
+  .revise-card.done {
+    border-left-color: var(--mint);
+  }
+  .rating {
+    border: 0;
+    padding: 0;
+    margin: 12px 0;
+  }
+  .rating legend {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .rating-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rating-buttons button {
+    display: grid;
+    gap: 2px;
+    text-align: left;
+    padding: 10px 12px;
+  }
+  .rating-buttons small {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .rate-again {
+    border-color: #6b4a40;
+  }
+  .rate-easy {
+    border-color: #3f6a4e;
+  }
+
+  /* ---------- Progress ---------- */
+  .progress-page > section {
+    margin-bottom: 24px;
+  }
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .skill-card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .skill-card.tile-green {
+    border-top-color: var(--green);
+  }
+  .skill-card.tile-yellow {
+    border-top-color: var(--yellow);
+  }
+  .skill-card.tile-red {
+    border-top-color: var(--red);
+  }
+  .skill-card header {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .skill-card h3 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .skill-card h3 small {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 11px;
+  }
+  .skill-card .status {
+    font: 11px var(--mono);
+    color: var(--mint);
+    text-align: right;
+  }
+  .skill-card .status.muted {
+    color: var(--muted);
+  }
+  .skill-score {
+    display: grid;
+    gap: 4px;
+  }
+  .skill-score b {
+    font-size: 22px;
+  }
+  .skill-score small,
+  .skill-card .mini {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+  }
+  .skill-card .mini b {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .skill-evidence {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .skill-evidence div {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .skill-evidence dt {
+    color: var(--muted);
+    font: 10px/1.9 var(--mono);
+    text-transform: uppercase;
+  }
+  .skill-evidence dd {
+    margin: 0;
+  }
+
+  /* ---------- Notes ---------- */
+  .notes-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .notes-toolbar .grow {
+    flex: 1;
+    min-width: 200px;
+  }
+  .notes-toolbar .toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .note-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  /* ---------- Accessibility ---------- */
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
+  }
+}
+
+@layer responsive {
+  /* Lesson focus mode. In this layer so it also wins over the phone layout's navigation rules. */
+  body.lesson-focus .app-header,
+  body.lesson-focus .sidebar,
+  body.lesson-focus .bottom-nav,
+  body.lesson-focus .page-footer {
+    display: none;
+  }
+  body.lesson-focus .workspace {
+    display: block;
+  }
+  body.lesson-focus .main-content {
+    max-width: 880px;
+    margin: 0 auto;
+    padding-bottom: 32px;
+  }
+  @media (max-width: 960px) {
+    .lesson-body.with-notes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .notes-panel {
+      position: static;
+    }
+  }
+  @media (max-width: 760px) {
+    .search-trigger span,
+    .search-trigger kbd {
+      display: none;
+    }
+    .search-trigger {
+      width: 44px;
+      justify-content: center;
+      padding: 0;
+    }
+    .plan-card,
+    .lesson-step,
+    .revise-card {
+      padding: 16px;
+    }
+    .ring {
+      width: 56px;
+      height: 56px;
+    }
+    .ring span {
+      width: 44px;
+      height: 44px;
+      font-size: 12px;
+    }
+    .stepper .label {
+      display: none;
+    }
+    .stepper button.active .label {
+      display: inline;
+    }
+    .rating-buttons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stat-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .step-nav > button {
+      flex: 1;
+    }
+  }
+}

@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download, RotateCcw, ShieldCheck, Upload } from 'lucide-react'
 import { initialState, validateBackup } from './engine.mjs'
+import { GOALS, LEVELS } from './os/engine.mjs'
 import { downloadBackup } from './store.mjs'
 import { Dialog } from './UI.jsx'
+import { AccountSection } from './account/Account.jsx'
 
-export default function Settings({ state, setState, status, onClose, notify }) {
+export default function Settings({ state, setState, status, onClose, notify, account, focus }) {
   const [incoming, setIncoming] = useState(null)
   const [problem, setProblem] = useState('')
   const [reset, setReset] = useState('')
   const [persist, setPersist] = useState('')
+  useEffect(() => {
+    if (focus === 'sync') document.getElementById('sync-section')?.scrollIntoView({ block: 'start' })
+  }, [focus])
   async function importFile(event) {
     try {
       const file = event.target.files?.[0]
@@ -25,6 +30,33 @@ export default function Settings({ state, setState, status, onClose, notify }) {
     setState((previous) => ({ ...previous, settings: { ...previous.settings, [key]: value } }))
   return (
     <Dialog title="Your workspace" onClose={onClose}>
+      <h3>About you</h3>
+      <p>Used to greet you and shape each day's plan. Changing them never changes your progress.</p>
+      <label className="field-label">
+        Your name
+        <input value={state.settings.name || ''} maxLength={40} autoComplete="given-name" onChange={(event) => change('name', event.target.value)} />
+      </label>
+      <label className="field-label">
+        Learning goal
+        <select value={state.settings.goal || 'job-ready'} onChange={(event) => change('goal', event.target.value)}>
+          {GOALS.map((goal) => (
+            <option key={goal.id} value={goal.id}>
+              {goal.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset>
+        <legend>Skill level</legend>
+        <div className="segments">
+          {LEVELS.map((level) => (
+            <button key={level.id} className={(state.settings.level || 'intermediate') === level.id ? 'selected' : ''} aria-pressed={(state.settings.level || 'intermediate') === level.id} onClick={() => change('level', level.id)}>
+              {level.label}
+            </button>
+          ))}
+        </div>
+        <p className="hint">{LEVELS.find((level) => level.id === (state.settings.level || 'intermediate')).note}</p>
+      </fieldset>
       <h3>Study defaults</h3>
       <div className="form-grid">
         <label>
@@ -92,10 +124,11 @@ export default function Settings({ state, setState, status, onClose, notify }) {
           </label>
         ))}
       </div>
+      {account && <AccountSection account={account} />}
       <h3>Device backup</h3>
       <p>
-        Your records stay in this browser's IndexedDB. No account, analytics or cloud sync. Clearing
-        site data, private browsing or device storage eviction can remove them. Export regularly.
+        Your records live in this browser's IndexedDB. No analytics, and nothing is uploaded unless you sign in to sync
+        above. Clearing site data, private browsing or device storage eviction can remove them. Export regularly.
       </p>
       <div className="button-row">
         <button className="secondary" onClick={() => downloadBackup(state)}>
@@ -183,6 +216,7 @@ export default function Settings({ state, setState, status, onClose, notify }) {
         <p>
           This removes local progress after downloading a backup. Type RESET to confirm. It does not
           delete your downloaded backups.
+          {account?.signedIn && ' You are signed in, so the reset also replaces your account copy on the next sync. Sign out first to reset only this device.'}
         </p>
         <label>
           Confirmation

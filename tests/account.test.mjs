@@ -1,0 +1,174 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { initialState } from '../src/engine.mjs'
+import { sqlProblemById } from '../src/data/lab/sqlProblems.mjs'
+import { recordAttempt } from '../src/lab/mastery.mjs'
+import { accountOf, authMessage, emailProblem, passwordProblems, redirectTo, register } from '../src/account/auth.mjs'
+import { canonical, fetchRemote, mergeStates, parseRemote, planPull, resolveChoice, saveRemote, uploadable } from '../src/account/sync.mjs'
+
+const F01 = sqlProblemById['sql-f01']
+const F02 = sqlProblemById['sql-f02']
+const pass = (state, problem, date, hour) => recordAttempt(state, problem, { status: 'pass', passed: 3, total: 3, mistakes: [], efficiency: [] }, { ms: 60_000 }, date, `${date}T${hour}:00:00.000Z`)
+const row = (state, version = 3, updated = '2026-12-07T10:00:00Z') => ({ state: JSON.parse(JSON.stringify(uploadable(state))), version, updated_at: updated })
+
+// Two devices that both studied: laptop solved F01 on day 1, phone solved F02 on day 2 with a different note.
+const laptop = () => {
+  const state = pass(initialState(), F01, '2026-12-06', '09')
+  return { ...state, notes: { a: 'laptop note', shared: 'old text' }, lab: { ...state.lab, drafts: { [F02.id]: 'select 1' } }, settings: { ...state.settings, name: 'Lap' } }
+}
+const phone = () => {
+  const state = pass(initialState(), F02, '2026-12-07', '10')
+  return { ...state, notes: { b: 'phone note', shared: 'new text' }, lab: { ...state.lab, drafts: { [F02.id]: 'select 2' } }, settings: { ...state.settings, name: 'Phone' } }
+}
+
+test('merge keeps every study event and Lab attempt from both devices, deduplicated by key', () => {
+  const local = laptop()
+  const remote = phone()
+  const merged = mergeStates(local, remote, { localTime: 1, remoteTime: 2 })
+  assert.deepEqual(merged.lab.attempts.map((attempt) => attempt.id), [F01.id, F02.id])
+  for (const key of [`lp:${F01.id}`, `lp:${F02.id}`]) assert.ok(merged.os.events.some((event) => event.k === key), key)
+  const twice = mergeStates(merged, remote, { localTime: 1, remoteTime: 2 })
+  assert.equal(twice.lab.attempts.length, 2, 'merging the same copy again adds nothing')
+  assert.equal(twice.os.events.length, merged.os.events.length)
+})
+
+test('merge takes the newer side for settings and drafts but keeps notes that exist on only one side', () => {
+  const remoteNewer = mergeStates(laptop(), phone(), { localTime: 1, remoteTime: 2 })
+  assert.equal(remoteNewer.settings.name, 'Phone')
+  assert.equal(remoteNewer.lab.drafts[F02.id], 'select 2')
+  assert.deepEqual(remoteNewer.notes, { a: 'laptop note', b: 'phone note', shared: 'new text' })
+  const localNewer = mergeStates(laptop(), phone(), { localTime: 3, remoteTime: 2 })
+  assert.equal(localNewer.settings.name, 'Lap')
+  assert.equal(localNewer.lab.drafts[F02.id], 'select 1')
+  assert.equal(localNewer.notes.shared, 'old text')
+})
+
+test('the first meeting of an account and a device with different progress asks; otherwise nothing is lost silently', () => {
+  const user = 'u1'
+  const remote = parseRemote(row(phone()))
+  assert.equal(planPull({ userId: user, meta: null, local: laptop(), remote, dirty: false }), 'ask')
+  assert.equal(planPull({ userId: user, meta: null, local: initialState(), remote, dirty: false }), 'take', 'an empty device just takes the account copy')
+  assert.equal(planPull({ userId: user, meta: null, local: laptop(), remote: parseRemote(row(initialState())), dirty: false }), 'upload', 'an empty account takes the device copy')
+  assert.equal(planPull({ userId: user, meta: null, local: phone(), remote, dirty: false }), 'adopt', 'identical copies need no question')
+  assert.equal(planPull({ userId: user, meta: { user: 'someone-else', version: 3 }, local: laptop(), remote, dirty: false }), 'ask', 'a different account on this device asks again')
+  assert.equal(planPull({ userId: user, meta: null, local: laptop(), remote: null, dirty: true }), 'upload')
+})
+
+test('after the first sync: same version uploads only local changes, a newer cloud copy is taken or merged', () => {
+  const remote = parseRemote(row(phone(), 5))
+  const base = { userId: 'u1', local: laptop(), remote }
+  assert.equal(planPull({ ...base, meta: { user: 'u1', version: 5 }, dirty: false }), 'none')
+  assert.equal(planPull({ ...base, meta: { user: 'u1', version: 5 }, dirty: true }), 'upload')
+  assert.equal(planPull({ ...base, meta: { user: 'u1', version: 4 }, dirty: false }), 'take')
+  assert.equal(planPull({ ...base, meta: { user: 'u1', version: 4 }, dirty: true }), 'merge')
+})
+
+test('each conflict choice produces the expected state and upload decision', () => {
+  const local = { ...laptop(), active: null }
+  const remote = parseRemote(row(phone()))
+  const times = { localTime: 1, remoteTime: 2 }
+  const device = resolveChoice('device', local, remote, times)
+  assert.equal(device.state, local)
+  assert.equal(device.upload, true)
+  const account = resolveChoice('account', local, remote, times)
+  assert.equal(account.upload, false)
+  assert.deepEqual(account.state.lab.attempts.map((attempt) => attempt.id), [F02.id])
+  const merge = resolveChoice('merge', local, remote, times)
+  assert.equal(merge.upload, true)
+  assert.equal(merge.state.lab.attempts.length, 2)
+  assert.throws(() => resolveChoice('both', local, remote, times))
+})
+
+test('pulled data is validated before use and bad cloud copies are rejected without touching the device', () => {
+  assert.equal(parseRemote(null), null)
+  const good = parseRemote(row(phone(), 2))
+  assert.equal(good.version, 2)
+  assert.equal(good.state.active, null)
+  assert.throws(() => parseRemote({ ...row(phone()), state: { version: 2 } }), /cloud copy was rejected.*Unsupported backup version/)
+  const tampered = row(phone())
+  tampered.state.os.events.push({ k: 'x', d: 'not-a-date' })
+  assert.throws(() => parseRemote(tampered), /rejected/)
+  assert.throws(() => parseRemote({ ...row(phone()), version: '3' }), /damaged/)
+})
+
+test('uploads never include the running timer, and equality ignores jsonb key order', () => {
+  const state = { ...laptop(), active: { block: { id: 'b', topicId: 't', minutes: 25 }, date: '2026-12-07', mode: 'focus', running: true, duration: 1, remaining: 1, startedAt: 1, focusSeconds: 0 } }
+  assert.equal('active' in uploadable(state), false)
+  assert.equal(canonical({ b: 1, a: [{ d: 2, c: 1 }] }), canonical({ a: [{ c: 1, d: 2 }], b: 1 }))
+})
+
+// A tiny stand-in for the PostgREST query builder, enough for fetchRemote/saveRemote.
+function fakeClient(table) {
+  const query = (op, body) => {
+    const filters = {}
+    const builder = {
+      select: () => builder,
+      eq: (field, value) => ((filters[field] = value), builder),
+      maybeSingle: () => Promise.resolve({ data: table.row && table.row.user_id === filters.user_id ? table.row : null, error: null }),
+      single: () => builder.then((result) => ({ data: result.data?.[0] ?? null, error: result.error })),
+      then(resolve) {
+        if (op === 'insert') {
+          if (table.row) return resolve({ data: null, error: { code: '23505', message: 'duplicate key' } })
+          table.row = { ...body, version: 1, updated_at: '2026-12-07T10:00:00Z' }
+          return resolve({ data: [table.row], error: null })
+        }
+        if (!table.row || table.row.version !== filters.version) return resolve({ data: [], error: null })
+        table.row = { ...table.row, ...body, version: table.row.version + 1, updated_at: '2026-12-07T11:00:00Z' }
+        return resolve({ data: [table.row], error: null })
+      },
+    }
+    return builder
+  }
+  return { from: () => ({ select: () => query('select'), insert: (body) => query('insert', body), update: (body) => query('update', body) }) }
+}
+
+test('saves only over the version this device last saw, so another device is never overwritten blindly', async () => {
+  const table = {}
+  const client = fakeClient(table)
+  const first = await saveRemote(client, 'u1', laptop(), null)
+  assert.equal(first.version, 1)
+  assert.deepEqual(await saveRemote(client, 'u1', laptop(), null), { conflict: true }, 'a second insert is a conflict')
+  assert.equal((await saveRemote(client, 'u1', phone(), 1)).version, 2)
+  assert.deepEqual(await saveRemote(client, 'u1', laptop(), 1), { conflict: true }, 'stale version is a conflict')
+  const pulled = await fetchRemote(client, 'u1')
+  assert.equal(pulled.version, 2)
+  assert.equal(pulled.state.settings.name, 'Phone')
+})
+
+test('email and password rules, and friendly auth errors', () => {
+  assert.equal(emailProblem(''), 'Enter your email address.')
+  assert.match(emailProblem('nope'), /valid email/)
+  assert.equal(emailProblem(' learner@example.com '), '')
+  assert.deepEqual(passwordProblems('abc'), ['At least 8 characters', 'A number'])
+  assert.deepEqual(passwordProblems('stack2026'), [])
+  assert.match(authMessage({ code: 'invalid_credentials', message: 'Invalid login credentials' }), /wrong/)
+  assert.match(authMessage({ code: 'email_not_confirmed', message: 'Email not confirmed' }), /Confirm your email/)
+  assert.match(authMessage({ status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' }), /Too many attempts/)
+  assert.match(authMessage({ name: 'AuthRetryableFetchError', message: 'Failed to fetch' }), /offline/)
+  assert.match(authMessage({ message: 'anything' }, false), /offline/)
+})
+
+test('email links return to the page the app is served from, whatever the base path', () => {
+  assert.equal(redirectTo('http://localhost:4173/#home', 'confirm'), 'http://localhost:4173/?auth=confirm')
+  assert.equal(redirectTo('https://example.vercel.app/stack/?auth=old#practice/sql-f01', 'recovery'), 'https://example.vercel.app/stack/?auth=recovery')
+})
+
+test('registering from an anonymous Squad session upgrades the same user instead of creating a new one', async () => {
+  const calls = []
+  const client = (user) => ({
+    auth: {
+      getSession: async () => ({ data: { session: user ? { user } : null } }),
+      updateUser: async (...args) => (calls.push(['updateUser', ...args]), { data: {}, error: null }),
+      signUp: async (...args) => (calls.push(['signUp', ...args]), { data: { session: null }, error: null }),
+    },
+  })
+  const upgraded = await register(client({ id: 'anon', is_anonymous: true }), { email: 'a@b.co', password: 'stack2026', redirect: 'r' })
+  assert.deepEqual(upgraded, { upgraded: true })
+  assert.equal(calls[0][0], 'updateUser')
+  assert.equal(calls[0][1].email, 'a@b.co')
+  assert.equal(calls[0][1].password, undefined, 'the password is set only after the email is confirmed')
+  const fresh = await register(client(null), { email: 'a@b.co', password: 'stack2026', redirect: 'r' })
+  assert.deepEqual(fresh, { upgraded: false, signedIn: false })
+  assert.equal(calls[1][0], 'signUp')
+  assert.equal(accountOf({ id: 'x', is_anonymous: false, email: 'a@b.co', user_metadata: { stack_password_pending: true } }).needsPassword, true)
+})

@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Award, Clock3, Flame, Focus as FocusIcon, Pause, Play, Snowflake, TrendingUp, X, Zap } from 'lucide-react'
-import { addDays, mondayOf } from '../engine.mjs'
-import { today as computeToday, indexEvents, goals, streak, xpTotal, level, weeklyWins, badges, milestones, readiness, band, TIME_OPTIONS, typicalMinutes } from './engine.mjs'
-import { describe } from './describe.mjs'
+import { ArrowRight, CalendarCheck2, CheckCircle2, Clock3, Focus as FocusIcon, History, Lightbulb, Pause, Play, RotateCcw, SkipForward, Sparkles, Target, Undo2, X } from 'lucide-react'
+import { addDays } from '../engine.mjs'
+import { today as computeToday, indexEvents, streak, TIME_OPTIONS, typicalMinutes, goalById, GOALS, TRACK_SHARE } from './engine.mjs'
+import { describe, skillName } from './describe.mjs'
 import { unitById } from '../data/os/units.mjs'
+import { dueReviews } from '../lab/mastery.mjs'
 import { actionsFor } from './actions.mjs'
-import { BandBadge, BlockCard, Ext, Meter } from './ui.jsx'
+import { dayOutline, dayFocus, completion, consistency, recommendations, resumeTarget, skipKey, dueCardCount } from './learn.mjs'
+import { dueRevisions } from './revision.mjs'
+import { BlockCard, Meter } from './ui.jsx'
 
 const hours = (minutes) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60 ? `${minutes % 60}m` : ''}`.trim() : `${minutes}m`)
+const greeting = (hour) => (hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening')
+const PHASE_ICON = { revise: History, learn: Lightbulb, practice: Target, interview: Sparkles, build: CalendarCheck2 }
 
 function TimePicker({ now, typical, onPick }) {
   const [custom, setCustom] = useState('')
@@ -30,9 +35,9 @@ function TimePicker({ now, typical, onPick }) {
   }
   const customValue = Number(custom)
   return (
-    <section className="time-picker" aria-labelledby="time-title">
+    <section className="time-picker compact" aria-labelledby="time-title">
       <h2 id="time-title">How much time do you realistically have today?</h2>
-      <p className="hint">Be honest. A plan you finish beats a plan you abandon. Your usual is {hours(typical)}; until you choose, the plan assumes that.</p>
+      <p className="hint">Until you choose, the plan assumes your usual {hours(typical)}. A plan you finish beats a plan you abandon.</p>
       <div className="segments time-options">
         {TIME_OPTIONS.map((minutes) => (
           <button key={minutes} className={now.chosen && now.budget === minutes ? 'selected' : ''} onClick={() => pick(minutes)}>
@@ -59,272 +64,298 @@ function TimePicker({ now, typical, onPick }) {
   )
 }
 
-export default function Home({ state, setState, date, navigate }) {
+export default function Home({ state, setState, date, navigate, openSettings }) {
   const os = state.os
   const [pulled, setPulled] = useState(false)
   const [focus, setFocus] = useState(false)
   const now = useMemo(() => computeToday(state, date), [state, date])
   const ix = useMemo(() => indexEvents(os), [os])
   const actions = actionsFor(setState, date)
-  const goal = goals(os, date, state.settings)
   const st = streak(os, date)
-  const xp = xpTotal(os)
-  const lv = level(xp)
-  const wins = weeklyWins(os, date)
-  const earned = badges(state, date)
-  const marks = milestones(state, date)
+  const days = consistency(os, date)
   const ready = now.readiness
-  const before = readiness(os, state.mocks, addDays(mondayOf(date), -1), state.lab).overall
   const next = now.next
   const info = next && describe(next, ix.has)
-  const doneCount = now.blocks.filter((block) => block.done).length
-  const planned = now.blocks.filter((block) => !block.extra).reduce((sum, block) => sum + block.minutes, 0)
+  const outline = dayOutline(now.blocks)
+  const topic = dayFocus(now.blocks, ix.has)
+  const done = completion(now.blocks)
+  const resume = resumeTarget(state, now)
+  const advice = useMemo(() => recommendations(state, date, now), [state, date, now])
+  const goal = goalById[state.settings.goal] || GOALS[0]
+  const name = state.settings.name?.trim()
+  const nextTopic = now.plan.days.slice(1).flatMap((day) => day.blocks).find((block) => block.kind === 'learn')
+  const reviseBlock = now.blocks.find((block) => block.kind === 'revise')
+  const dueUnits = dueRevisions(indexEvents(os, addDays(date, -1)), date)
+  const resolves = dueReviews(state.lab, date).length
+  const cards = dueCardCount(state, date)
+  const revisionCount = dueUnits.length + resolves + cards
+  const skipped = os.skip?.[date] || []
+  const focusSkill = os.focus?.[date] || ''
+
+  // One primary action: resume a half-finished lesson, else open the next block where it is done.
+  const start = () => {
+    if (resume?.kind === 'lesson') return navigate('learn', resume.unitId)
+    if (!next) return
+    if (next.kind === 'learn') return navigate('learn', next.unitId)
+    if (next.kind === 'lab') return navigate('practice', next.problemId)
+    if (next.kind === 'revise') return navigate('revise')
+    document.getElementById(`block-${now.blocks.indexOf(next)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const startLabel = resume?.kind === 'lesson' ? `Resume: ${resume.title}` : done.percent > 0 ? 'Continue learning' : 'Start learning'
 
   return (
-    <div className="home">
+    <div className="home today">
       {focus && (
         <FocusMode onClose={() => setFocus(false)} done={now.blocks.filter((block) => block.done).length} total={now.blocks.length}>
           {next && (
             <FocusBlock key={`${next.kind}-${now.blocks.indexOf(next)}`} minutes={info.minutes}>
-              <BlockCard block={next} ix={ix} date={date} actions={actions} navigate={(...args) => { setFocus(false); navigate(...args) }} done={false} defaultOpen proofs={os.proofs} />
+              <BlockCard block={next} ix={ix} date={date} actions={actions} navigate={(...args) => { setFocus(false); navigate(...args) }} done={false} defaultOpen proofs={os.proofs} lab={state.lab} />
             </FocusBlock>
           )}
         </FocusMode>
       )}
-      <section className="status-row" aria-label="Status">
-        <div className={`chip ${st.activeToday ? 'chip-on' : ''}`}>
-          <Flame size={16} aria-hidden="true" />
-          <span>
-            <b>{st.current}</b>-day streak
-          </span>
-          {st.freezes > 0 && (
-            <span className="freeze" title="Streak freezes: each covers one missed day">
-              <Snowflake size={13} aria-hidden="true" /> {st.freezes}
-            </span>
-          )}
-        </div>
-        <div className="chip">
-          <Clock3 size={16} aria-hidden="true" />
-          <span>
-            <b>{hours(goal.week.done)}</b> this week
-          </span>
-        </div>
-        <div className="chip">
-          <Zap size={16} aria-hidden="true" />
-          <span>
-            L{lv.value} {lv.title} · <b>{xp}</b> XP
-          </span>
-        </div>
-      </section>
 
-      <TimePicker key={`${date}-${now.chosen}`} now={now} typical={typicalMinutes(state.settings, date)} onPick={actions.daily} />
+      <header className="today-hero">
+        <p className="eyebrow">{new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1>
+          {greeting(new Date().getHours())}
+          {name ? `, ${name}` : ''}
+          <span className="mint">.</span>
+        </h1>
+        <p className="page-subtitle">
+          Your learning plan for today. Goal: <b>{goal.label}</b>{' '}
+          <button className="text-button inline" onClick={openSettings}>
+            Change goal
+          </button>
+        </p>
+      </header>
 
       {now.comeback && (
         <div className="alert banner-warm" role="status">
           <div>
-            <strong>Welcome back.</strong> You were away {now.missed} days. Nothing was dropped and there is no deadline to catch up with: today starts exactly where you left off. Do the first block only, then decide.
+            <strong>Welcome back.</strong> You were away {now.missed} days. Nothing was dropped and there is no deadline to catch up with. Start with the first step only, then decide.
           </div>
         </div>
       )}
 
-      <section className={`mission band-edge-${ready.band.id}`} aria-labelledby="mission-title">
-        <p className="eyebrow">{next ? `NOW · ${info.label.toUpperCase()}` : 'TODAY IS DONE'}</p>
+      <section className="plan-card" aria-labelledby="plan-title">
+        <div className="plan-top">
+          <div>
+            <p className="eyebrow" id="plan-title">
+              TODAY'S FOCUS
+            </p>
+            <h2 className="plan-focus">{topic ? topic.title : 'Everything for today is done'}</h2>
+            <p className="plan-meta">
+              {topic?.topic && <span>{topic.topic}</span>}
+              <span>
+                <Clock3 size={14} aria-hidden="true" /> Estimated {hours(done.minutes)}
+              </span>
+              {now.plan.focus && <span>Focus: {skillName(now.plan.focus)}</span>}
+            </p>
+          </div>
+          <div className="ring" role="img" aria-label={`Today ${done.percent}% complete`} style={{ '--p': done.percent }}>
+            <span>{done.percent}%</span>
+          </div>
+        </div>
+
+        <ol className="plan-steps" aria-label="Your plan">
+          {outline.map((step, index) => {
+            const Icon = PHASE_ICON[step.phase]
+            const complete = step.done === step.total
+            return (
+              <li key={step.phase} className={complete ? 'is-done' : ''}>
+                <span className="step-no" aria-hidden="true">
+                  {complete ? <CheckCircle2 size={18} /> : index + 1}
+                </span>
+                <Icon size={16} aria-hidden="true" />
+                <span className="step-label">
+                  {step.label}
+                  {step.total > 1 && <small> · {step.total} items</small>}
+                </span>
+                <span className="step-min">{step.minutes} min</span>
+                <span className="sr-only">{complete ? 'done' : `${step.done} of ${step.total} done`}</span>
+              </li>
+            )
+          })}
+        </ol>
+
         {next ? (
-          <>
-            <h1 id="mission-title">{info.title}</h1>
-            <dl className="answers">
-              <div>
-                <dt>Why it matters</dt>
-                <dd>{info.why}</dd>
-              </div>
-              <div>
-                <dt>How long</dt>
-                <dd>{info.minutes} minutes</dd>
-              </div>
-              <div>
-                <dt>Resource</dt>
-                <dd>{info.resource ? <Ext item={info.resource} /> : next.kind === 'lab' ? 'Built in: open it in Practice.' : 'Steps are in the block below.'}</dd>
-              </div>
-              <div>
-                <dt>Problem</dt>
-                <dd>{info.problem?.url ? <Ext item={{ ...info.problem, kind: 'Problem' }} /> : info.problem?.title}</dd>
-              </div>
-              <div>
-                <dt>Mastered when</dt>
-                <dd>{info.mastered}</dd>
-              </div>
-              <div>
-                <dt>Interview ready</dt>
-                <dd>
-                  <b>{ready.overall}%</b> <BandBadge band={ready.band} /> {ready.overall - before >= 0 ? '+' : ''}
-                  {ready.overall - before} this week
-                </dd>
-              </div>
-            </dl>
-            <div className="mission-actions">
-              {next.kind === 'lab' ? (
-                <button className="primary start" onClick={() => navigate('practice', next.problemId)}>
-                  Open in Practice <ArrowRight size={17} />
-                </button>
+          <div className="next-up">
+            <p className="eyebrow">{resume?.kind === 'lesson' ? `PICK UP WHERE YOU LEFT OFF · STEP ${resume.step + 1}` : `NEXT · ${info.label.toUpperCase()} · ${info.minutes} MIN`}</p>
+            <h3 id="mission-title">{resume?.kind === 'lesson' ? resume.title : info.title}</h3>
+            <p className="why">
+              {resume?.kind === 'lesson' ? (
+                <>
+                  <b>Why:</b> you opened this lesson and stopped before the mastery check. Finishing it first keeps the next lessons in its track unblocked. After it: {info.title}.
+                </>
               ) : (
-                <button className="primary start" onClick={() => document.getElementById(`block-${now.blocks.indexOf(next)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                  Start <ArrowRight size={17} />
-                </button>
+                <>
+                  <b>Why:</b> {info.why}
+                </>
               )}
+            </p>
+            <div className="mission-actions">
+              <button className="primary start" onClick={start}>
+                {startLabel} <ArrowRight size={17} />
+              </button>
               <button className="secondary" onClick={() => setFocus(true)}>
                 <FocusIcon size={17} /> Focus mode
               </button>
             </div>
-          </>
+          </div>
         ) : (
-          <>
-            <h1 id="mission-title">All blocks done.</h1>
-            <p>Rest is part of the plan. If you have energy left, pull the next topic forward.</p>
-          </>
+          <div className="next-up done">
+            <h3 id="mission-title">All blocks done.</h3>
+            <p>Rest is part of the plan. {nextTopic ? `Next up: ${unitById[nextTopic.unitId].subtopic}.` : ''}</p>
+            {now.pullNext && !pulled && (
+              <button className="secondary" onClick={() => setPulled(true)}>
+                Pull the next topic forward <ArrowRight size={17} />
+              </button>
+            )}
+          </div>
+        )}
+
+        <TimePicker key={`${date}-${now.chosen}`} now={now} typical={typicalMinutes(state.settings, date)} onPick={actions.daily} />
+
+        <details className="plan-controls">
+          <summary>Adjust today's plan</summary>
+          <label className="field-label">
+            Focus on one skill today
+            <select value={focusSkill} onChange={(event) => actions.focus(event.target.value)}>
+              <option value="">Balanced (recommended)</option>
+              {Object.keys(TRACK_SHARE).map((id) => (
+                <option key={id} value={id}>
+                  {skillName(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="hint">Prerequisites still apply: a lesson is never planned before the one it builds on. Skips and focus apply to today only and never change your evidence.</p>
+          {(skipped.length > 0 || focusSkill) && (
+            <button className="secondary" onClick={actions.resetToday}>
+              <RotateCcw size={16} /> Undo today's changes
+            </button>
+          )}
+        </details>
+      </section>
+
+      <section className="stat-row" aria-label="Progress at a glance">
+        <div className="stat">
+          <span className="stat-label">Today</span>
+          <b>{done.percent}%</b>
+          <Meter value={done.percent} band={{ id: done.percent >= 75 ? 'green' : 'yellow' }} label="Today's completion" />
+          <small>
+            {hours(done.done)} of {hours(done.minutes)}
+          </small>
+        </div>
+        <div className="stat">
+          <span className="stat-label">This week</span>
+          <b>{days.week}/7 days</b>
+          <small>{days.month} active days in the last 4 weeks</small>
+        </div>
+        <div className="stat status-row">
+          <span className="stat-label">Streak</span>
+          <b>{st.current}-day streak</b>
+          <small>{st.current ? `Best ${st.best}.` : 'A missed day never erases your progress.'}</small>
+        </div>
+        <button className="stat" onClick={() => navigate('progress')}>
+          <span className="stat-label">Overall mastery</span>
+          <b>{ready.overall}%</b>
+          <small>Evidence-based · see Progress</small>
+        </button>
+        {nextTopic && (
+          <button className="stat" onClick={() => navigate('learn', nextTopic.unitId)}>
+            <span className="stat-label">Next topic</span>
+            <b className="stat-text">{unitById[nextTopic.unitId].subtopic}</b>
+            <small>{skillName(unitById[nextTopic.unitId].skill)}</small>
+          </button>
         )}
       </section>
+
+      <div className="two-col">
+        <section className="panel revision-panel" aria-labelledby="revision-title">
+          <p className="eyebrow">SPACED REVISION</p>
+          <h2 id="revision-title">Revision for today</h2>
+          {revisionCount ? (
+            <>
+              <p>
+                {dueUnits.length} concept{dueUnits.length === 1 ? '' : 's'} to recall
+                {resolves ? `, ${resolves} graded re-solve${resolves === 1 ? '' : 's'}` : ''}
+                {cards ? `, ${cards} recall card${cards === 1 ? '' : 's'}` : ''}.
+              </p>
+              <ol className="compact-list">
+                {dueUnits.slice(0, 3).map((item) => (
+                  <li key={item.unitId}>
+                    {unitById[item.unitId].subtopic}
+                    {item.weak && <span className="tag-weak">weak</span>}
+                  </li>
+                ))}
+              </ol>
+              <button className="primary" onClick={() => navigate('revise')}>
+                Start revision <ArrowRight size={17} />
+              </button>
+            </>
+          ) : (
+            <p className="hint">Nothing is due. Lessons come back here 1 day after you study them, then after 3, 7, 14, 30 and 60 days while you recall them well.</p>
+          )}
+          {reviseBlock && !reviseBlock.done && <p className="micro">{reviseBlock.unitIds.length} of them are in today's plan.</p>}
+        </section>
+
+        <section className="panel" aria-labelledby="why-title">
+          <p className="eyebrow">EXPLAINED, FROM YOUR EVIDENCE</p>
+          <h2 id="why-title">Why this plan</h2>
+          {advice.length ? (
+            <ul className="advice">
+              {advice.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.title}</strong>
+                  <small>{item.reason}</small>
+                  <button className="text-button" onClick={() => navigate(item.action.tab, item.action.sub)}>
+                    {item.action.label} <ArrowRight size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="hint">Lessons follow prerequisite order; weaker skills and skills you skipped this week get more time.</p>
+          )}
+        </section>
+      </div>
 
       <section aria-labelledby="today-title">
         <div className="section-heading">
           <div>
             <p className="eyebrow">
-              TODAY · {doneCount}/{now.blocks.length} BLOCKS · {hours(goal.today)} DONE OF {hours(planned)} PLANNED
+              PLAN DETAILS · {now.blocks.filter((block) => block.done).length}/{now.blocks.length} DONE
             </p>
-            <h2 id="today-title">Your plan</h2>
+            <h2 id="today-title">Step by step</h2>
           </div>
         </div>
         {now.day.free >= 10 && <p className="hint">{now.day.free} minutes are unplanned: nothing small enough fits. Use them for recall cards or rest.</p>}
         <div className="blocks">
           {now.blocks.map((block, index) => (
-            <div id={`block-${index}`} key={`${block.kind}-${index}-${block === next}`}>
-              <BlockCard block={block} ix={ix} date={date} actions={actions} navigate={navigate} done={block.done} defaultOpen={block === next} proofs={os.proofs} />
+            <div id={`block-${index}`} key={`${block.kind}-${index}-${block === next}`} className="block-wrap">
+              <BlockCard block={block} ix={ix} date={date} actions={actions} navigate={navigate} done={block.done} defaultOpen={false} proofs={os.proofs} lab={state.lab} />
+              {!block.done && !block.extra && (
+                <button className="text-button skip" onClick={() => actions.skip(skipKey(block), true)} aria-label={`Skip today: ${describe(block, ix.has).title}`}>
+                  <SkipForward size={14} /> Skip today
+                </button>
+              )}
             </div>
           ))}
-          {!next && now.pullNext && !pulled && (
-            <button className="primary" onClick={() => setPulled(true)}>
-              Pull next topic: {unitById[now.pullNext].subtopic} <ArrowRight size={17} />
-            </button>
-          )}
           {pulled && now.pullNext && (
             <BlockCard block={{ kind: 'learn', unitId: now.pullNext, minutes: unitById[now.pullNext].minutes, stretch: true }} ix={ix} date={date} actions={actions} navigate={navigate} defaultOpen />
           )}
         </div>
-      </section>
-
-      <section aria-labelledby="ready-title">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">EVIDENCE-BASED · GREEN ≥75 · YELLOW 45–74 · RED &lt;45</p>
-            <h2 id="ready-title">Readiness</h2>
-          </div>
-        </div>
-        <div className="ready-grid">
-          <div className={`ready-tile overall tile-${ready.band.id}`}>
-            <span>Interview</span>
-            <b>{ready.overall}%</b>
-            <BandBadge band={ready.band} />
-            <Meter value={ready.overall} band={ready.band} label="Interview readiness" />
-            <small>
-              Skills {ready.parts.technical}% · Projects {ready.parts.proof}% · Mocks {ready.parts.mock}%
-            </small>
-          </div>
-          {ready.skills.map((skill) => (
-            <button key={skill.id} className={`ready-tile tile-${skill.band.id}`} onClick={() => navigate(skill.evidence === 'graded' ? 'practice' : 'skills', skill.id)}>
-              <span>{skill.name}</span>
-              <b>{skill.value}%</b>
-              <BandBadge band={skill.band} />
-              <Meter value={skill.value} band={skill.band} label={`${skill.name} readiness`} />
-              <small>{skill.evidence === 'graded' ? `Graded ${skill.graded}% · ticked ${skill.ticked}%` : `Self-reported · Must-know ${skill.must}%`}</small>
+        {skipped.length > 0 && (
+          <p className="hint skipped-note">
+            Skipped today: {skipped.length} item{skipped.length === 1 ? '' : 's'}. They come back in the coming days.{' '}
+            <button className="text-button inline" onClick={actions.resetToday}>
+              <Undo2 size={14} /> Undo
             </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="two-col">
-        <div className="panel">
-          <p className="eyebrow">THIS WEEK</p>
-          <h2>Time and evidence</h2>
-          <GoalBar label="Study time vs the time you planned" done={goal.week.done} goal={goal.week.goal} unit="min" />
-          <p className="micro">
-            Today {hours(goal.today)} · All time {hours(goal.total)} · Best streak {st.best} {st.best === 1 ? 'day' : 'days'} · {goal.month.done} pieces of evidence in {goal.month.label}
           </p>
-          <ul className="wins">
-            <li>
-              <b>{wins.labSolved}</b> graded solves
-            </li>
-            <li>
-              <b>{wins.units}</b> topics
-            </li>
-            <li>
-              <b>{wins.problems}</b> problems
-            </li>
-            <li>
-              <b>{wins.resolves}</b> re-solves
-            </li>
-            <li>
-              <b>{wins.activeDays}</b>/7 days
-            </li>
-          </ul>
-        </div>
-        <div className="panel">
-          <p className="eyebrow">LEVEL {lv.value}</p>
-          <h2>{lv.title}</h2>
-          <Meter value={lv.progress * 100} label="Progress to next level" band={{ id: 'xp' }} />
-          <p className="micro">
-            {xp} XP · {lv.next - xp} XP to level {lv.value + 1}. XP is a habit signal only; readiness uses evidence.
-          </p>
-        </div>
+        )}
       </section>
-
-      <section className="two-col">
-        <div className="panel">
-          <p className="eyebrow">MILESTONES · NO DATES, EVIDENCE ONLY</p>
-          <ol className="milestones">
-            {marks.map((mark) => (
-              <li key={mark.id} className={mark.done ? 'done' : ''}>
-                <span className="mono">{Math.round(mark.progress * 100)}%</span>
-                <div>
-                  <strong>{mark.title}</strong>
-                  <Meter value={mark.progress * 100} band={band(mark.progress * 100)} label={mark.title} />
-                  <small>{mark.done ? 'Done' : 'In progress'}</small>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="panel">
-          <p className="eyebrow">BADGES · {earned.filter((item) => item.earned).length}/{earned.length}</p>
-          <ul className="badges">
-            {earned.map((item) => (
-              <li key={item.id} className={item.earned ? 'earned' : ''} title={item.why}>
-                <Award size={18} aria-hidden="true" />
-                <span>
-                  {item.title}
-                  <small>{item.earned ? 'Earned' : item.why}</small>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-      <p className="footnote">
-        <TrendingUp size={14} aria-hidden="true" /> SQL and Python readiness is 70% graded Lab evidence (independent passes, timing, first-attempt accuracy, spaced re-solves) and 30% ticked practice. Other skills are self-reported: reading 10%, practice 40%, closed-book recall 50% (halves after 21 days). It is a guide, not a prediction of any hiring outcome.
-      </p>
-    </div>
-  )
-}
-
-function GoalBar({ label, done, goal, unit }) {
-  const value = goal ? (done / goal) * 100 : 0
-  return (
-    <div className="goal">
-      <div className="micro-row">
-        <span>{label}</span>
-        <span>
-          {done}/{goal} {unit}
-        </span>
-      </div>
-      <Meter value={value} band={band(value)} label={label} />
     </div>
   )
 }

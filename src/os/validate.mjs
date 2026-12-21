@@ -1,7 +1,7 @@
 // Validation for state.os (kept separate so src/engine.mjs can import it without a circular dependency).
 import { taskById } from '../data/os/projectTasks.mjs'
 
-export const emptyOs = () => ({ events: [], proofs: {}, short: {}, daily: {}, interviewMode: false })
+export const emptyOs = () => ({ events: [], proofs: {}, short: {}, daily: {}, skip: {}, focus: {}, interviewMode: false })
 
 export function validateOs(value) {
   const record = (item) => item && typeof item === 'object' && !Array.isArray(item)
@@ -19,5 +19,10 @@ export function validateOs(value) {
     for (const [key, minutes] of Object.entries(value.daily))
       if (!date(key) || !Number.isInteger(minutes) || minutes < 10 || minutes > 720) throw new Error('Invalid daily minutes.')
   }
-  return { ...value, daily: value.daily || {} }
+  // Today-only plan choices (added later; older backups simply lack them).
+  if (value.skip !== undefined && (!record(value.skip) || !Object.entries(value.skip).every(([key, list]) => date(key) && Array.isArray(list) && list.length <= 50 && list.every((item) => typeof item === 'string' && item.length <= 60))))
+    throw new Error('Invalid skipped plan items.')
+  if (value.focus !== undefined && (!record(value.focus) || !Object.entries(value.focus).every(([key, skill]) => date(key) && (skill === null || (typeof skill === 'string' && skill.length <= 30)))))
+    throw new Error('Invalid focus skill.')
+  return { ...value, daily: value.daily || {}, skip: value.skip || {}, focus: value.focus || {} }
 }

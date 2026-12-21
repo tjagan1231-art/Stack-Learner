@@ -1,5 +1,5 @@
 // Evidence-based mastery for SQL and Python Lab work. Pure functions over state.lab (no React, no storage).
-// state.lab = { attempts: [...], drafts: {id: code}, hints: {id: count}, revealed: {id: true}, opened: {id: epochMs} }
+// state.lab = { attempts: [...], drafts: {id: code}, hints: {id: count}, revealed: {id: true}, helped: {id: date}, opened: {id: epochMs} }
 // An attempt is { id, skill, d, at, status, passed, total, hints, revealed, ms, mistakes, efficient, complexity, review, code? }.
 import { sqlProblems, sqlProblemById } from '../data/lab/sqlProblems.mjs'
 import { pyProblems, pyProblemById } from '../data/lab/pyProblems.mjs'
@@ -7,7 +7,7 @@ import { concepts, conceptById } from '../data/lab/concepts.mjs'
 
 export const labProblems = [...sqlProblems, ...pyProblems]
 export const labProblemById = { ...sqlProblemById, ...pyProblemById }
-export const emptyLab = () => ({ attempts: [], drafts: {}, hints: {}, revealed: {}, opened: {} })
+export const emptyLab = () => ({ attempts: [], drafts: {}, hints: {}, revealed: {}, helped: {}, opened: {} })
 
 export const MASTERY = [
   { id: 'not-started', label: 'Not started', score: 0 },
@@ -36,7 +36,35 @@ const toTime = (date) => Date.parse(`${date}T12:00:00Z`)
 export const daysBetween = (from, to) => Math.round((toTime(to) - toTime(from)) / dayMs)
 export const addDays = (date, count) => new Date(toTime(date) + count * dayMs).toISOString().slice(0, 10)
 const byTime = (a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)
-const independentPass = (attempt) => attempt.status === 'pass' && !attempt.hints && !attempt.revealed
+export const independentPass = (attempt) => attempt.status === 'pass' && !attempt.hints && !attempt.revealed
+const localDay = (ms) => {
+  const value = new Date(ms)
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+}
+
+// Help (hints, peeked hidden data, a revealed solution) belongs to the day it was used. Older saves have no help date,
+// so the day the clock started stands in for it.
+export function activeHelp(lab, problemId, date) {
+  const hints = lab?.hints?.[problemId] || 0
+  const revealed = Boolean(lab?.revealed?.[problemId])
+  const opened = lab?.opened?.[problemId]
+  const day = lab?.helped?.[problemId] || (Number.isFinite(opened) ? localDay(opened) : null)
+  const current = Boolean(day && day >= date)
+  return { hints: current ? hints : 0, revealed: current && revealed, stale: !current && (hints > 0 || revealed) }
+}
+
+// Run when a problem is opened. Help from an earlier day is cleared and the editor starts blank, so a fresh attempt can
+// be an unassisted pass; a clock started on an earlier day restarts when you next type.
+export function startLabDay(lab, problemId, date, starter) {
+  const help = activeHelp(lab, problemId, date)
+  const opened = lab.opened?.[problemId]
+  const oldClock = Number.isFinite(opened) && localDay(opened) < date
+  if (!help.stale && !oldClock) return lab
+  const without = (record) => Object.fromEntries(Object.entries(record || {}).filter(([key]) => key !== problemId))
+  const next = { ...lab, opened: without(lab.opened) }
+  if (!help.stale) return next
+  return { ...next, hints: without(lab.hints), revealed: without(lab.revealed), helped: without(lab.helped), drafts: { ...lab.drafts, [problemId]: starter } }
+}
 
 export function problemStats(lab, problemId, asOf = '9999-12-31') {
   const problem = labProblemById[problemId]
@@ -190,8 +218,9 @@ export function recordAttempt(state, problem, report, meta, date, at = new Date(
   const lab = { ...emptyLab(), ...(state.lab || {}) }
   // Help used earlier the same day (hint, peeked hidden data or a revealed solution) still counts for a later pass.
   const sameDay = lab.attempts.filter((attempt) => attempt.id === problem.id && attempt.d === date)
-  const hints = Math.max(lab.hints[problem.id] || 0, ...sameDay.map((attempt) => attempt.hints || 0))
-  const revealed = Boolean(lab.revealed[problem.id]) || sameDay.some((attempt) => attempt.revealed)
+  const help = activeHelp(lab, problem.id, date)
+  const hints = Math.max(help.hints, ...sameDay.map((attempt) => attempt.hints || 0))
+  const revealed = help.revealed || sameDay.some((attempt) => attempt.revealed)
   const before = problemStats(lab, problem.id)
   const attempt = {
     id: problem.id,
@@ -247,7 +276,8 @@ export function validateLab(value) {
       (attempt.code !== undefined && (typeof attempt.code !== 'string' || attempt.code.length > 6000))
     )
       throw new Error('Invalid lab attempt.')
-  for (const key of ['drafts', 'hints', 'revealed', 'opened']) if (value[key] !== undefined && !record(value[key])) throw new Error(`Invalid lab ${key}.`)
+  for (const key of ['drafts', 'hints', 'revealed', 'helped', 'opened']) if (value[key] !== undefined && !record(value[key])) throw new Error(`Invalid lab ${key}.`)
+  for (const day of Object.values(value.helped || {})) if (!date(day)) throw new Error('Invalid help date.')
   for (const text of Object.values(value.drafts || {})) if (typeof text !== 'string' || text.length > 20_000) throw new Error('Invalid lab draft.')
   for (const count of Object.values(value.hints || {})) if (!Number.isInteger(count) || count < 0 || count > 10) throw new Error('Invalid hint count.')
   for (const flag of Object.values(value.revealed || {})) if (typeof flag !== 'boolean') throw new Error('Invalid reveal flag.')

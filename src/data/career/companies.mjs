@@ -6,10 +6,10 @@ const c = (id, name, category, careers, note = '') => ({ id, name, category, car
 
 // Stack's default interview-emphasis weights per category. Assumptions for planning, not facts about any company.
 export const DEFAULT_FOCUS = {
-  product: { sql: 0.3, python: 0.2, dsa: 0.2, spark: 0.15, aws: 0.15 },
-  fintech: { sql: 0.35, python: 0.2, dsa: 0.15, spark: 0.15, aws: 0.15 },
-  gcc: { sql: 0.35, python: 0.2, spark: 0.2, aws: 0.15, dsa: 0.1 },
-  consulting: { sql: 0.3, python: 0.15, spark: 0.2, databricks: 0.1, snowflake: 0.1, aws: 0.15 },
+  product: { sql: 0.28, python: 0.18, modeling: 0.1, dsa: 0.18, spark: 0.14, aws: 0.12 },
+  fintech: { sql: 0.32, python: 0.18, modeling: 0.12, dsa: 0.12, spark: 0.14, aws: 0.12 },
+  gcc: { sql: 0.32, python: 0.18, modeling: 0.12, spark: 0.18, aws: 0.12, dsa: 0.08 },
+  consulting: { sql: 0.28, python: 0.14, modeling: 0.08, spark: 0.18, databricks: 0.1, snowflake: 0.1, aws: 0.12 },
 }
 export const CATEGORIES = { product: 'Product', fintech: 'Financial services and fintech', gcc: 'Global capability centre', consulting: 'Consulting and engineering services' }
 

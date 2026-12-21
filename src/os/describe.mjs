@@ -110,11 +110,11 @@ export function describe(block, has = () => false) {
         label: 'Revise',
         title: unit ? `Recall: ${block.unitIds.map((id) => unitById[id].subtopic).join(', ')}` : 'Recall cards',
         tier: 'must',
-        why: 'Spaced recall at 1, 3, 7, 14 and 30 days stops forgetting before it happens.',
+        why: 'Spaced revision: each lesson comes back after 1, 3, 7, 14, 30 and 60 days while you recall it well, and sooner when you do not.',
         minutes: block.minutes,
         resource: unit ? resources[unit.read[0]] : null,
         problem: { title: unit ? `From memory: ${unit.check}` : 'Rate 10 recall cards in Interview > Recall.' },
-        mastered: 'You answered without looking at notes.',
+        mastered: 'You answered from memory and rated it honestly.',
       }
     }
     case 'project': {

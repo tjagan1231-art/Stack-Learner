@@ -27,6 +27,8 @@ export const concepts = [
   c('recursive-cte', 'sql', 'Recursive CTEs', 1, 'intermediate'),
   c('percentiles', 'sql', 'Percentiles and medians', 2, 'intermediate'),
   c('asof-join', 'sql', 'As-of joins (value in effect at a time)', 2, 'intermediate'),
+  c('grain-fanout', 'sql', 'Grain and join fan-out', 3, 'intermediate'),
+  c('dim-lookup', 'sql', 'Fact loads: surrogate keys and unknown members', 3, 'advanced'),
   c('scd2', 'sql', 'SCD Type 2 loads', 3, 'advanced'),
   c('merge-upsert', 'sql', 'Idempotent MERGE and late data', 3, 'advanced'),
   c('data-quality', 'sql', 'Data quality checks in SQL', 2, 'advanced'),

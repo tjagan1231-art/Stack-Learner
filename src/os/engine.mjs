@@ -12,6 +12,7 @@ import { sqlProblems } from '../data/lab/sqlProblems.mjs'
 import { pyProblems } from '../data/lab/pyProblems.mjs'
 import { emptyOs } from './validate.mjs'
 import { labProblemById, labReadiness, dueReviews, nextProblems, problemStats, emptyLab } from '../lab/mastery.mjs'
+import { revisionSchedule, rateRevision } from './revision.mjs'
 
 export const TIER_WEIGHT = { must: 3, good: 2, optional: 1 }
 export const TIERS = [
@@ -22,23 +23,43 @@ export const TIERS = [
 
 // Prerequisite order inside each skill track. The planner takes each track's next item from this order.
 export const UNIT_ORDER = [
-  'py-01', 'py-02', 'py-08', 'py-04', 'py-05', 'py-03', 'py-06', 'py-07', 'aws-01', 'aws-02',
-  'sp-01', 'sp-02', 'sp-03', 'sp-04', 'db-01', 'db-02', 'db-07', 'sp-06', 'sp-05', 'db-03', 'db-04', 'sp-12',
-  'db-08', 'py-12', 'sp-07', 'sp-08', 'db-05', 'py-11', 'sp-11', 'db-10', 'sp-14', 'db-09', 'sp-09',
+  'py-01', 'py-02', 'dm-01', 'dm-02', 'py-08', 'py-04', 'dm-03', 'dm-04', 'py-05', 'py-03', 'dm-05', 'py-06', 'py-07', 'py-14', 'dm-06', 'aws-01', 'aws-02',
+  'sp-01', 'sp-02', 'sp-03', 'sp-04', 'dm-07', 'db-01', 'db-02', 'db-07', 'sp-06', 'sp-05', 'db-03', 'db-04', 'sp-12', 'dm-08',
+  'db-08', 'py-12', 'sp-07', 'sp-08', 'db-05', 'py-11', 'dm-10', 'sp-11', 'db-10', 'sp-14', 'db-09', 'sp-09', 'dm-11',
   'sp-10', 'aws-03', 'aws-04', 'sf-01', 'sf-02', 'sf-03', 'sf-04', 'dbt-01', 'dbt-02', 'sf-10',
   'dbt-03', 'dbt-04', 'af-01', 'af-02', 'af-03', 'af-04', 'af-06', 'af-07', 'sf-05', 'sf-07', 'sf-08',
-  'sf-09', 'aws-05', 'py-10', 'py-09', 'af-05', 'sf-06', 'db-11', 'db-12', 'sp-13', 'dbt-05', 'dbt-06',
+  'sf-09', 'aws-05', 'aws-13', 'py-10', 'py-09', 'af-05', 'sf-06', 'db-11', 'db-12', 'sp-13', 'dbt-05', 'dbt-06', 'dm-09', 'sf-11',
   'af-08', 'aws-06', 'aws-07', 'aws-08', 'py-13', 'af-09', 'aws-10', 'aws-11', 'af-10', 'aws-12', 'af-11', 'db-06', 'aws-09',
 ]
 
-export const TIME_OPTIONS = [30, 60, 90, 120, 180]
+export const TIME_OPTIONS = [20, 30, 45, 60, 90, 120, 180]
 export const DEFAULT_MINUTES = { weekday: 120, weekend: 360 }
 export const HORIZON = 14
-// Starting priorities (SQL, Python, Spark first). They are re-weighted every day by readiness: weaker skills get more time.
-export const TRACK_SHARE = { sql: 0.28, python: 0.2, spark: 0.14, dsa: 0.1, databricks: 0.08, aws: 0.08, snowflake: 0.07, airflow: 0.05 }
+// Starting priorities (SQL, Python, data modeling, Spark first). They are re-weighted every day by readiness: weaker skills get more time.
+export const TRACK_SHARE = { sql: 0.28, python: 0.18, modeling: 0.1, spark: 0.12, dsa: 0.08, databricks: 0.07, aws: 0.07, snowflake: 0.06, airflow: 0.04 }
+
+// Learner goals. Each multiplies the starting shares of the skills it is about; the planner still respects
+// prerequisites, readiness and review due dates. `review` is the share of the day spaced revision may take.
+export const GOALS = [
+  { id: 'job-ready', label: 'Become job-ready as a Data Engineer', boost: {} },
+  { id: 'interview', label: 'Prepare for technical interviews', boost: { sql: 1.4, python: 1.2, modeling: 1.5, dsa: 1.6 }, mockEvery: 4 },
+  { id: 'sql', label: 'Strengthen SQL', boost: { sql: 2.2, modeling: 1.3 } },
+  { id: 'python-spark', label: 'Master Python and PySpark', boost: { python: 1.8, spark: 1.9, databricks: 1.3 } },
+  { id: 'aws', label: 'Learn AWS data engineering', boost: { aws: 3, airflow: 1.5 } },
+  { id: 'projects', label: 'Build production projects', boost: {}, projectFrom: 90 },
+  { id: 'revise', label: 'Revise what I have learned', boost: {}, review: 0.5, recalls: 6 },
+]
+export const goalById = Object.fromEntries(GOALS.map((goal) => [goal.id, goal]))
+export const LEVELS = [
+  { id: 'beginner', label: 'Beginner', note: 'More time on concepts and examples; optional topics are left out.' },
+  { id: 'intermediate', label: 'Intermediate', note: 'Balanced concept and practice time.' },
+  { id: 'advanced', label: 'Advanced', note: 'Short concept recap, most time on hands-on practice.' },
+]
+const FOCUS_SHARE = 0.6
 
 export const MOCKS = [
   { id: 'mock-sql', title: 'SQL live-coding mock', focus: 'Three timed problems: dedupe with ROW_NUMBER, a rolling window and an SCD2 MERGE. Talk before typing.', skill: 'sql' },
+  { id: 'mock-modeling', title: 'Data modeling round', focus: 'Pick a case study (UPI payments, food delivery or e-commerce returns). 5 min questions, declare the grain, draw facts and dimensions, choose SCD types, write 2 queries, then defend late data and backfills.', skill: 'modeling' },
   { id: 'mock-spark', title: 'PySpark and Spark internals mock', focus: 'Explain a shuffle, a skewed join fix and read a Spark UI stage. Write one DataFrame transformation.', skill: 'spark' },
   { id: 'mock-design', title: 'System design: batch lakehouse', focus: 'Use the "lakehouse" design brief. 10 min requirements, 20 min design, 10 min failure modes, 5 min trade-offs.', skill: 'databricks', design: 'design-lakehouse' },
   { id: 'mock-databricks', title: 'Databricks and Delta mock', focus: 'MERGE idempotency, OPTIMIZE vs liquid clustering, time travel restore, Auto Loader checkpoints.', skill: 'databricks' },
@@ -47,6 +68,7 @@ export const MOCKS = [
   { id: 'mock-behavioral', title: 'Behavioral and project deep-dive', focus: 'Five STAR stories (failure, conflict, ownership, impact, learning) and a 3-minute walkthrough of P1 and P2.', skill: 'interview' },
   { id: 'mock-dsa', title: 'DSA timed round', focus: 'Two Medium problems in 45 minutes from your solved list, explained out loud.', skill: 'dsa' },
   { id: 'mock-full', title: 'Full loop', focus: 'SQL 30 + Python 30 + design 45 + behavioral 15. Score each with the rubric.', skill: 'interview', design: 'design-cdc' },
+  { id: 'mock-troubleshooting', title: 'Production troubleshooting round', focus: 'Open an incident lab you have not done. 5 min clarify impact, 15 min hypotheses and evidence out loud, 10 min fix and safe reprocessing, 5 min prevention. Then tell it as a STAR story with numbers.', skill: 'interview' },
   { id: 'mock-final', title: 'Weakest-skill mock', focus: 'Pick the lowest readiness skill on Home and run a 45-minute mock on it.', skill: 'interview' },
 ]
 
@@ -75,7 +97,7 @@ export function budgetFor(os, settings, date) {
 }
 
 // ---------------- Events ----------------
-const REPEATABLE = new Set(['r', 'rv', 'lr', 'la'])
+const REPEATABLE = new Set(['r', 'rv', 'rq', 'lr', 'la'])
 const PROBLEM_CREDIT = { Easy: [10, 10], Medium: [20, 20], Hard: [35, 40], Interview: [15, 20] }
 const LAB_XP = { Easy: 15, Medium: 25, Hard: 40 }
 const ZERO = { m: 0, x: 0 }
@@ -154,7 +176,7 @@ export const minutesOn = (ix, date) =>
 
 export function skillOfKey(key) {
   const [kind, id] = key.split(':')
-  if (kind === 'u') return unitById[id]?.skill || null
+  if (kind === 'u' || kind === 'rv' || kind === 'rq') return unitById[id]?.skill || null
   if (kind === 'p' || kind === 'r') return problemIndex[id]?.skill || null
   if (kind === 's') return 'sql'
   if (kind === 'lp' || kind === 'lr' || kind === 'la') return labProblemById[id]?.skill || null
@@ -256,11 +278,15 @@ export function missedRun(os, today) {
   return run
 }
 
-export function trackWeights(readinessSkills = []) {
+export function trackWeights(readinessSkills = [], goal = null, focus = null) {
   const value = Object.fromEntries(readinessSkills.map((skill) => [skill.id, skill.value]))
-  const raw = Object.entries(TRACK_SHARE).map(([id, share]) => [id, share * (1.5 - (value[id] ?? 0) / 100)])
+  const boost = goalById[goal]?.boost || {}
+  const raw = Object.entries(TRACK_SHARE).map(([id, share]) => [id, share * (1.5 - (value[id] ?? 0) / 100) * (boost[id] ?? 1)])
   const total = raw.reduce((sum, [, weight]) => sum + weight, 0)
-  return Object.fromEntries(raw.map(([id, weight]) => [id, weight / total]))
+  const weights = Object.fromEntries(raw.map(([id, weight]) => [id, weight / total]))
+  // "Focus on one skill today": that skill gets most of the day; the rest keep their relative order.
+  if (focus && focus in weights) for (const id of Object.keys(weights)) weights[id] = id === focus ? FOCUS_SHARE + (1 - FOCUS_SHARE) * weights[id] : (1 - FOCUS_SHARE) * weights[id]
+  return weights
 }
 
 const blockFor = (item) => {
@@ -282,8 +308,14 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
   const labBefore = { ...lab, attempts: (lab.attempts || []).filter((attempt) => attempt.d < from) }
   const before = (key) => ix.has(key)
   const doneOn = (key) => full.first.get(key) === from
-  const allow = (item) => !os.interviewMode || !item.tier || item.tier === 'must'
-  const weights = trackWeights(readinessSkills)
+  const goal = goalById[settings?.goal] || GOALS[0]
+  const beginner = settings?.level === 'beginner'
+  const allow = (item) => (!os.interviewMode || !item.tier || item.tier === 'must') && (!beginner || item.tier !== 'optional')
+  const weights = trackWeights(readinessSkills, goal.id)
+  // Today-only choices: a skill to focus on and blocks the learner skipped. Later days use the normal plan.
+  const focusSkill = os.focus?.[from] in TRACK_SHARE ? os.focus[from] : null
+  const todayWeights = focusSkill ? trackWeights(readinessSkills, goal.id, focusSkill) : weights
+  const skipped = new Set(os.skip?.[from] || [])
   const filtered = UNIT_ORDER.filter((id) => !allow(unitById[id]))
 
   const unitsFor = (skill) => UNIT_ORDER.filter((id) => unitById[id].skill === skill && allow(unitById[id]) && !before(`u:${id}:learn`))
@@ -322,7 +354,7 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
     python: pythonQueue(),
     dsa: dsaDays.filter((day) => allow(day) && !dsaComplete(day, before)).map((day) => ({ type: 'dsa', day })),
   }
-  for (const skill of ['spark', 'databricks', 'aws', 'snowflake', 'airflow']) queues[skill] = unitsFor(skill).map((id) => ({ type: 'unit', id }))
+  for (const skill of ['modeling', 'spark', 'databricks', 'aws', 'snowflake', 'airflow']) queues[skill] = unitsFor(skill).map((id) => ({ type: 'unit', id }))
 
   // Work you did today that the plan did not hold is appended to today, so every tick stays visible.
   const touchedToday = (item) => {
@@ -385,11 +417,17 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
   let mockCount = mockDates.length
   const evidence = Object.keys(labProblemById).filter((id) => problemStats(lab, id, yesterday).solved).length + Object.keys(learnedOn).length
   const reviewMinutes = (id) => Math.max(8, Math.round(labProblemById[id].minutes / 2))
+  // Lesson revision follows each unit's spaced schedule (see revision.mjs). Revisions placed in the forecast are
+  // assumed to go well, so a unit is not planned again the next day.
+  const forecastRevision = {}
+  const scheduleOf = (id) => forecastRevision[id] || revisionSchedule(ix, id) || { level: 0, due: addDays(learnedOn[id], 1), weak: false }
 
   const days = []
   for (let offset = 0; offset < horizon; offset += 1) {
     const date = addDays(from, offset)
     const isToday = offset === 0
+    const skip = (key) => isToday && skipped.has(key)
+    const w = isToday ? todayWeights : weights
     const budget = isToday ? budgetFor(os, settings, date) : typicalMinutes(settings, date)
     let left = budget
     const blocks = []
@@ -398,27 +436,32 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
       left -= block.minutes
     }
 
-    // 1. Spaced review: graded re-solves, unit recalls and older ticked problems, within a fifth of the day.
-    const reviewCap = Math.max(10, Math.round(budget * 0.2))
+    // 1. Spaced review: graded re-solves, unit recalls and older ticked problems, within a fifth of the day
+    //    (half of it when the goal is revision).
+    const reviewCap = Math.max(10, Math.round(budget * (goal.review || 0.2)))
     let review = 0
     const reviewDue = dueReviews(isToday ? labBefore : lab, date).filter((item) => (isToday ? true : item.due === date))
     for (const { id } of reviewDue.slice(0, 3)) {
-      if (review + reviewMinutes(id) > reviewCap) continue
+      if (review + reviewMinutes(id) > reviewCap || skip(id)) continue
       add({ kind: 'lab', problemId: id, skill: labProblemById[id].skill, minutes: reviewMinutes(id), review: true })
       review += reviewMinutes(id)
     }
-    const recalls = Object.entries(learnedOn)
-      .filter(([, day]) => [1, 3, 7, 14, 30].includes(daysBetween(day, date)))
+    const recalls = Object.keys(learnedOn)
+      .map((id) => [id, scheduleOf(id)])
+      .filter(([, schedule]) => schedule.due <= date)
+      .sort(([, a], [, b]) => Number(b.weak) - Number(a.weak) || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0))
+      .slice(0, goal.recalls || 3)
       .map(([id]) => id)
-      .slice(0, 3)
-    if (recalls.length) {
-      add({ kind: 'revise', unitIds: recalls, minutes: 10 })
-      review += 10
+    if (recalls.length && !skip('revise')) {
+      const minutes = recalls.length > 3 ? 20 : 10
+      add({ kind: 'revise', unitIds: recalls, minutes })
+      review += minutes
+      for (const id of recalls) forecastRevision[id] = rateRevision(scheduleOf(id), 'Good', date)
     }
     if (isToday) {
       for (const skill of ['dsa', 'sql']) {
         const ids = resolvePick(skill, 2)
-        if (ids.length && review + 15 <= reviewCap) {
+        if (ids.length && review + 15 <= reviewCap && !skip(`${skill}-resolve`)) {
           add({ kind: skill === 'dsa' ? 'dsa-resolve' : 'sql-resolve', problemIds: ids, minutes: 15 })
           review += 15
         }
@@ -426,12 +469,12 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
     }
 
     // 2. Long days: a project session and, once a week, a mock interview.
-    if (budget >= 180) {
-      const projectMinutes = Math.min(150, Math.floor((budget * 0.35) / 30) * 30)
+    if (budget >= (goal.projectFrom || 180) && !skip('project')) {
+      const projectMinutes = Math.min(150, Math.floor((budget * (goal.projectFrom ? 0.5 : 0.35)) / 30) * 30)
       const chunks = fillProject(date, projectMinutes)
       if (chunks.length) add({ kind: 'project', chunks, minutes: chunks.reduce((sum, chunk) => sum + chunk.minutes, 0) })
     }
-    if (budget >= 120 && evidence >= 5 && (!lastMock || daysBetween(lastMock, date) >= 7) && left >= 45) {
+    if (budget >= (goal.mockEvery ? 60 : 120) && evidence >= 5 && (!lastMock || daysBetween(lastMock, date) >= (goal.mockEvery || 7)) && left >= 45 && !skip('mock')) {
       add({ kind: 'mock', mockId: MOCKS[Math.min(mockCount, MOCKS.length - 1)].id, minutes: 45 })
       mockCount += 1
       lastMock = date
@@ -443,6 +486,11 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
     const takeFrom = (track) => {
       const queue = queues[track] || []
       for (let i = 0; i < queue.length; i += 1) {
+        // A skipped lesson holds back the rest of its track today (they build on it); other skipped items just step aside.
+        if (skip(itemKey(queue[i]))) {
+          if (queue[i].type === 'unit') return null
+          continue
+        }
         const minutes = itemMinutes(queue[i])
         if (minutes <= left) return { index: i, item: queue[i], minutes }
         // A lesson is a prerequisite for what follows it in the track, so never skip past one.
@@ -458,7 +506,7 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
       return pick.minutes
     }
     for (const track of ['sql', 'python']) {
-      const floor = weights[track] * capacity
+      const floor = w[track] * capacity
       let used = 0
       for (;;) {
         const pick = takeFrom(track)
@@ -472,7 +520,7 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
       for (const track of Object.keys(TRACK_SHARE)) {
         const pick = takeFrom(track)
         if (!pick) continue
-        const deficit = weights[track] * (spent.total + capacity) - spent[track]
+        const deficit = w[track] * (spent.total + capacity) - spent[track]
         if (!best || deficit > best.deficit) best = { track, pick, deficit }
       }
       if (!best) break
@@ -503,6 +551,9 @@ export function buildPlan(os = emptyOs(), from, { readinessSkills = [], lab = em
     from,
     days,
     weights,
+    focus: focusSkill,
+    skipped: [...skipped],
+    goal: goal.id,
     filtered,
     queued: Object.fromEntries(Object.entries(queues).map(([track, items]) => [track, items.map(itemKey)])),
     tasksUnscheduled: taskQueue.filter((task) => !finishedOn[task.id]).map((task) => task.id),
@@ -649,6 +700,7 @@ export const BADGES = [
   { id: 'py-lab-5', title: '5 graded Python solves', why: 'Independent passes on hidden tests show you can code, not just read code.', test: ({ lab }) => labSolved(lab, 'python') >= 5 },
   { id: 'hash', title: 'Hash map fluent', why: 'Hash maps unlock most DE coding questions.', test: ({ ix }) => dsaDays.slice(0, 6).every((day) => dsaComplete(day, (key) => ix.has(key))) },
   { id: 'sql-50', title: 'SQL 50 finisher', why: 'Completion of a known public set is a clear, comparable proof.', test: ({ ix }) => sqlDays.slice(0, 19).every((day) => day.problems.filter((p) => p.site === 'LeetCode').every((p) => ix.has(`p:${p.id}`))) },
+  { id: 'modeler', title: 'Data modeler', why: 'Grain, star schemas and SCD2 come up in almost every DE loop, often as a dedicated round.', test: ({ ix }) => allLearned(ix, ['dm-02', 'dm-03', 'dm-04', 'dm-10'], 'check') },
   { id: 'shuffle', title: 'Shuffle master', why: 'Shuffles and skew are the most asked Spark topics.', test: ({ ix }) => allLearned(ix, ['sp-07', 'sp-08'], 'check') },
   { id: 'delta', title: 'Delta Lake', why: 'Delta MERGE/time travel/OPTIMIZE are Databricks interview staples.', test: ({ ix }) => allLearned(ix, ['db-02', 'db-03', 'db-04', 'db-05'], 'check') },
   { id: 'snowflake', title: 'Snowflake ready', why: 'Core Snowflake architecture plus loading and cost.', test: ({ ix }) => allLearned(ix, ['sf-01', 'sf-02', 'sf-03', 'sf-04', 'sf-10'], 'check') },
@@ -677,6 +729,7 @@ export const MILESTONES = [
   { id: 'sql-foundation', title: 'SQL foundations solved without help', problems: levelIds(sqlProblems, 'foundation') },
   { id: 'python-foundation', title: 'Python foundations solved without help', problems: levelIds(pyProblems, 'foundation') },
   { id: 'sql-patterns', title: 'SQL interview patterns solved without help', problems: levelIds(sqlProblems, 'intermediate') },
+  { id: 'modeling-core', title: 'Data modeling and DE core: mastery checks passed', units: units.filter((u) => u.skill === 'modeling' && u.tier === 'must').map((u) => u.id) },
   { id: 'spark-core', title: 'Spark and Databricks core: mastery checks passed', units: units.filter((u) => ['spark', 'databricks'].includes(u.skill) && u.tier === 'must').map((u) => u.id) },
   { id: 'p1', title: 'P1 lakehouse shipped with proof', tasks: projectTasks.filter((t) => t.project === 'lakehouse').map((t) => t.id) },
   { id: 'sql-advanced', title: 'Advanced SQL (SCD2, MERGE, rewrites) solved without help', problems: levelIds(sqlProblems, 'advanced') },

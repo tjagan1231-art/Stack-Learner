@@ -10,13 +10,14 @@ const yt = (id, skill, title, url, note) => ({ id, skill, kind: 'YouTube', title
 
 export const SKILLS = [
   { id: 'sql', name: 'SQL', weight: 0.2 },
-  { id: 'python', name: 'Python', weight: 0.12 },
-  { id: 'dsa', name: 'DSA', weight: 0.14 },
-  { id: 'spark', name: 'Spark', weight: 0.16 },
-  { id: 'databricks', name: 'Databricks', weight: 0.1 },
+  { id: 'python', name: 'Python', note: 'includes Linux and Git', weight: 0.12 },
+  { id: 'modeling', name: 'Modeling & DE core', note: 'data modeling, architecture, quality, distributed fundamentals', weight: 0.12 },
+  { id: 'dsa', name: 'DSA', weight: 0.1 },
+  { id: 'spark', name: 'Spark', weight: 0.14 },
+  { id: 'databricks', name: 'Databricks', weight: 0.08 },
   { id: 'snowflake', name: 'Snowflake', note: 'includes dbt', weight: 0.1 },
-  { id: 'aws', name: 'AWS', weight: 0.08 },
-  { id: 'airflow', name: 'Airflow', weight: 0.1 },
+  { id: 'aws', name: 'AWS', weight: 0.07 },
+  { id: 'airflow', name: 'Airflow', weight: 0.07 },
 ]
 
 const list = [
@@ -190,6 +191,16 @@ const list = [
   r('aws-dea-guide', 'aws', 'Interview', 'AWS Certified Data Engineer Associate (DEA-C01) exam guide', 'https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html'),
   r('aws-dea', 'aws', 'Interview', 'AWS Certified Data Engineer Associate', 'https://aws.amazon.com/certification/certified-data-engineer-associate/'),
   r('glue-samples', 'aws', 'GitHub', 'aws-samples/aws-glue-samples', 'https://github.com/aws-samples/aws-glue-samples'),
+  // AWS monitoring and migration (checked 2026-12-09; redirect targets stored)
+  r('cloudwatch', 'aws', 'Docs', 'What is Amazon CloudWatch?', 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html'),
+  r('cloudwatch-alarms', 'aws', 'Docs', 'Using Amazon CloudWatch alarms', 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html'),
+  r('glue-metrics', 'aws', 'Docs', 'Monitoring AWS Glue with CloudWatch metrics', 'https://docs.aws.amazon.com/glue/latest/dg/monitoring-awsglue-with-cloudwatch-metrics.html'),
+  r('glue-events', 'aws', 'Docs', 'Automating AWS Glue with EventBridge', 'https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html'),
+  r('glue-bookmarks', 'aws', 'Docs', 'Tracking processed data using job bookmarks', 'https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html'),
+  r('sns', 'aws', 'Docs', 'What is Amazon SNS?', 'https://docs.aws.amazon.com/sns/latest/dg/welcome.html'),
+  r('sct-teradata', 'aws', 'Docs', 'AWS SCT: using Teradata as a source', 'https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Source.Teradata.html'),
+  r('dbx-migration', 'databricks', 'Docs', 'Migrate data applications to Databricks', 'https://docs.databricks.com/aws/en/migration/'),
+  r('sf-qualify', 'snowflake', 'Docs', 'Snowflake QUALIFY', 'https://docs.snowflake.com/en/sql-reference/constructs/qualify'),
   // Cross-cutting
   r('kimball', 'sql', 'Docs', 'Kimball dimensional modeling techniques', 'https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/'),
   r('de-handbook', 'spark', 'GitHub', 'DataExpert-io/data-engineer-handbook', 'https://github.com/DataExpert-io/data-engineer-handbook'),
@@ -198,6 +209,29 @@ const list = [
   r('linux-cli', 'python', 'Official tutorial', 'Ubuntu command line for beginners', 'https://ubuntu.com/tutorials/command-line-for-beginners'),
   r('bash-manual', 'python', 'Docs', 'GNU Bash Reference Manual', 'https://www.gnu.org/software/bash/manual/bash.html'),
   r('kafka-intro', 'spark', 'Docs', 'Apache Kafka introduction', 'https://kafka.apache.org/intro'),
+  // Modeling & DE core (checked 2026-12-09; redirect targets stored)
+  r('normalization', 'modeling', 'Docs', 'Database normalization description (1NF-3NF)', 'https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description'),
+  r('aws-oltp-olap', 'modeling', 'Docs', 'OLTP vs OLAP', 'https://aws.amazon.com/compare/the-difference-between-olap-and-oltp/'),
+  r('aws-etl-elt', 'modeling', 'Docs', 'ETL vs ELT', 'https://aws.amazon.com/compare/the-difference-between-etl-and-elt/'),
+  r('aws-lake-dw', 'modeling', 'Docs', 'Data warehouse vs data lake vs data mart', 'https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/'),
+  r('dbx-lakehouse-blog', 'modeling', 'Docs', 'What is a data lakehouse?', 'https://www.databricks.com/blog/what-is-data-lakehouse'),
+  r('dbx-medallion-blog', 'modeling', 'Docs', 'What is a medallion architecture?', 'https://www.databricks.com/blog/what-is-medallion-architecture'),
+  r('kimball-grain', 'modeling', 'Docs', 'Kimball: declare the grain', 'https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/'),
+  r('kimball-snapshot', 'modeling', 'Docs', 'Kimball: periodic snapshot fact tables', 'https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table/'),
+  r('kimball-scd2', 'modeling', 'Docs', 'Kimball: Type 2 slowly changing dimensions', 'https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/'),
+  r('debezium', 'modeling', 'Docs', 'Debezium: log-based change data capture features', 'https://debezium.io/documentation/reference/stable/features.html'),
+  r('gx-docs', 'modeling', 'Docs', 'Great Expectations documentation', 'https://docs.greatexpectations.io/docs/home/'),
+  r('data-contract', 'modeling', 'Docs', 'Data Contract specification', 'https://datacontract.com/'),
+  r('pg-isolation', 'modeling', 'Docs', 'PostgreSQL: transaction isolation (ACID in practice)', 'https://www.postgresql.org/docs/current/transaction-iso.html'),
+  r('cap-theorem', 'modeling', 'Docs', 'CAP theorem', 'https://en.wikipedia.org/wiki/CAP_theorem'),
+  r('parquet-docs', 'modeling', 'Docs', 'Apache Parquet documentation', 'https://parquet.apache.org/docs/'),
+  r('openlineage', 'modeling', 'Docs', 'OpenLineage documentation (data lineage)', 'https://openlineage.io/docs/'),
+  r('schema-evolution', 'modeling', 'Docs', 'Schema evolution and compatibility', 'https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html'),
+  r('tih-resume', 'modeling', 'Interview', 'Tech Interview Handbook: resume', 'https://www.techinterviewhandbook.org/resume/'),
+  // Git
+  r('git-book', 'python', 'Official tutorial', 'Pro Git book', 'https://git-scm.com/book/en/v2'),
+  r('github-flow', 'python', 'Docs', 'GitHub flow (branches and pull requests)', 'https://docs.github.com/en/get-started/using-github/github-flow'),
+  r('git-merge-rebase', 'python', 'Docs', 'Merging vs rebasing', 'https://www.atlassian.com/git/tutorials/merging-vs-rebasing'),
   // YouTube (provenance noted; not fetched)
   yt('yt-zoomcamp', 'spark', 'DE Zoomcamp video lectures (playlist)', 'https://www.youtube.com/playlist?list=PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb', 'Linked from the DataTalksClub/data-engineering-zoomcamp README.'),
 ]
@@ -210,6 +244,7 @@ const channels = {
   spark: ['ScholarNest', 'ScholarNest (Prashanth Kumar Pandey)'],
   databricks: ['DatabricksPro', 'Databricks For Professionals'],
   snowflake: ['SeattleDataGuy', 'Seattle Data Guy'],
+  modeling: ['SeattleDataGuy', 'Seattle Data Guy'],
   aws: ['DarshilParmar', 'Darshil Parmar'],
   airflow: ['itversity', 'ITVersity'],
   python: ['itversity', 'ITVersity'],
@@ -232,6 +267,7 @@ export function watchFor(skill, query) {
 export const kits = {
   python: { docs: 'py-ds', tutorial: 'py-tutorial', github: 'exercism-py', interview: 'stratascratch', youtube: watchFor('python', 'python for data engineering') },
   sql: { docs: 'pg-window', tutorial: 'pg-window-tut', github: 'lc-sql50', interview: 'datalemur', youtube: watchFor('sql', 'sql interview questions') },
+  modeling: { docs: 'kimball', tutorial: 'aws-lake-dw', github: 'de-handbook', interview: 'system-design-primer', youtube: watchFor('modeling', 'data modeling') },
   dsa: { docs: 'tih-cheatsheet', tutorial: 'neetcode-roadmap', github: 'neetcode-gh', interview: 'grind75', youtube: { kind: 'YouTube', title: 'NeetCode video per problem (shown on each DSA day)', url: 'https://neetcode.io/roadmap', note: 'Video ids come from the neetcode-gh/leetcode repository data.' } },
   spark: { docs: 'spark-user-guide', tutorial: 'spark-quickstart-df', github: 'learningspark', interview: 'de-handbook', youtube: resources['yt-zoomcamp'] },
   databricks: { docs: 'dbx-delta', tutorial: 'dbx-free', github: 'learningspark', interview: 'dbx-cert', youtube: watchFor('databricks', 'delta lake') },

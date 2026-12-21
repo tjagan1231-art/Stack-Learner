@@ -81,6 +81,9 @@ labTable(`Python Lab: ${pyProblems.length} graded problems on Python 3`, pyProbl
 lines.push('### Lessons', '')
 for (const unit of unitsOf('python')) unitSection(unit)
 
+lines.push(`## ${skillName.modeling}`, '')
+for (const unit of unitsOf('modeling')) unitSection(unit)
+
 lines.push('## DSA', '')
 for (const day of dsaDays) {
   const list = problemList(day)

@@ -134,7 +134,7 @@ Design rules:
 4. XP, streak, minutes and readiness update immediately. The plan does not reorder while you work (section 7).
 5. When everything is done, **Pull next topic** adds the next lesson as a stretch block.
 
-**Practice:** read the problem → write the query or function → run on the sample → submit. Grading runs every dataset, including hidden ones (ties, NULLs, empty inputs, duplicates). The report names the failing dataset, recognised mistakes and efficiency notes. Hints are staged; any hint or reveal makes that day's pass *assisted*. After a pass, the debrief shows the model solution, alternatives, why the better one is better and interviewer follow-ups. Solved problems come back for timed re-solves.
+**Practice:** read the problem → write the query or function → run on the sample → submit. The timer holds at the submission time while grading and stays there after a pass. If the submission does not pass, the clock resumes from the original start. Grading runs every dataset, including hidden ones (ties, NULLs, empty inputs, duplicates). The report names the failing dataset, recognised mistakes and efficiency notes. Hints are staged; any hint or reveal makes that day's pass *assisted*. After a pass, the debrief shows the model solution, alternatives, why the better one is better and interviewer follow-ups. Solved problems come back for timed re-solves.
 
 **Busy day:** choose 30 minutes. The day still includes SQL. The streak counts.
 

@@ -95,7 +95,7 @@ export default function Skills({ state, setState, date, sub, navigate }) {
               </button>
               {isOpen && (
                 <div className="block-body">
-                  {item.skill === 'dsa' ? <DsaBody day={item} ix={ix} actions={actions} /> : item.skill === 'sql' ? <SqlBody day={item} ix={ix} actions={actions} /> : <UnitBody unit={item} ix={ix} actions={actions} />}
+                  {item.skill === 'dsa' ? <DsaBody day={item} ix={ix} actions={actions} /> : item.skill === 'sql' ? <SqlBody day={item} ix={ix} actions={actions} /> : <UnitBody unit={item} ix={ix} actions={actions} navigate={navigate} />}
                 </div>
               )}
             </li>

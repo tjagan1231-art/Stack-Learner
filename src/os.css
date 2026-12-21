@@ -1544,3 +1544,143 @@
     }
   }
 }
+
+/* Optional accounts: header indicator, sign-in forms, sync status and the conflict choice. */
+@layer components {
+  .account-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    color: #c9d6cd;
+  }
+  .account-button span {
+    font-weight: 600;
+  }
+  .account-button.phase-synced svg {
+    color: var(--mint);
+  }
+  .account-button.phase-error svg,
+  .account-button.phase-choice svg,
+  .account-button.phase-choice-later svg {
+    color: var(--peach);
+  }
+  .account-button.phase-offline svg {
+    color: var(--blue);
+  }
+  .account-field small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .account-field > label {
+    display: block;
+  }
+  .field-error {
+    color: #f4b4a9;
+  }
+  .account-field input[aria-invalid='true'] {
+    border-color: #916154;
+  }
+  .password-input {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .password-input input {
+    flex: 1;
+  }
+  .password-input .icon-button {
+    border: 1px solid var(--border);
+  }
+  .rule-list {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .rule-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .rule-list svg {
+    opacity: 0.25;
+  }
+  .rule-list li.met {
+    color: var(--mint);
+  }
+  .rule-list li.met svg {
+    opacity: 1;
+  }
+  .success-note {
+    color: var(--mint);
+    font-size: 13px;
+  }
+  .account-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 14px 0;
+  }
+  .account-card h4 {
+    margin: 0 0 8px;
+  }
+  .sync-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .sync-line.phase-synced svg {
+    color: var(--mint);
+  }
+  .sync-line.phase-error,
+  .sync-line.phase-choice-later {
+    color: var(--peach);
+  }
+  .choice-list {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0 4px;
+  }
+  .choice-list button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+  .choice-list small {
+    font-weight: 400;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .spin {
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (max-width: 760px) {
+    .account-button {
+      padding: 0;
+      width: 44px;
+      justify-content: center;
+    }
+    .account-button span {
+      display: none;
+    }
+  }
+}

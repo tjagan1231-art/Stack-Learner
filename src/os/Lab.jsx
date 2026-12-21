@@ -4,7 +4,7 @@ import { sqlProblems } from '../data/lab/sqlProblems.mjs'
 import { pyProblems, COMPLEXITIES } from '../data/lab/pyProblems.mjs'
 import expectedOutput from '../data/lab/sqlExpected.json'
 import { concepts, conceptById } from '../data/lab/concepts.mjs'
-import { labProblemById, problemStats, conceptMastery, labMetrics, dueReviews, emptyLab, recordAttempt, MASTERY_RULES } from '../lab/mastery.mjs'
+import { labProblemById, problemStats, conceptMastery, labMetrics, dueReviews, emptyLab, recordAttempt, independentPass, activeHelp, startLabDay, MASTERY_RULES } from '../lab/mastery.mjs'
 import { callEngine, warmEngine, engineStatus, onEngineStatus, engineVersion } from '../lab/engines.mjs'
 
 const LEVELS = [
@@ -36,7 +36,7 @@ function statusOf(lab, problem, date) {
 
 export default function Lab({ state, setState, date, sub, navigate }) {
   const problem = sub && labProblemById[sub]
-  if (problem) return <Workspace key={problem.id} problem={problem} state={state} setState={setState} date={date} navigate={navigate} />
+  if (problem) return <Workspace key={`${problem.id}:${date}`} problem={problem} state={state} setState={setState} date={date} navigate={navigate} />
   return <LabHome skill={sub === 'python' ? 'python' : 'sql'} state={state} date={date} navigate={navigate} />
 }
 
@@ -392,7 +392,7 @@ function PyTest({ test, onPeek, peeked }) {
   )
 }
 
-function Report({ problem, report, peek, onPeek, lab, date }) {
+function Report({ problem, report, peek, onPeek, lab, date, navigate }) {
   if (report.engineError)
     return (
       <div className="result-error" role="alert">
@@ -408,16 +408,23 @@ function Report({ problem, report, peek, onPeek, lab, date }) {
     )
   const stats = problemStats(lab, problem.id, date)
   const pass = report.status === 'pass'
-  const independent = pass && !report.assisted
+  const attempt = lab.attempts.findLast((item) => item.id === problem.id && item.d === date && item.at === report.at)
+  const independent = attempt && independentPass(attempt)
   const expectedColumns = problem.skill === 'sql' ? expectedOutput[problem.id].columns.map((column) => column.name) : []
   return (
     <section className={`report ${pass ? 'pass' : 'fail'}`} aria-live="polite">
       <h3>
         {pass ? <CheckCircle2 size={18} aria-hidden="true" /> : <CircleDot size={18} aria-hidden="true" />}
-        {pass ? (independent ? 'Passed without help' : 'Passed with help') : `${report.passed} of ${report.total} tests passed`}
+        {pass ? (attempt ? (independent ? 'Passed without help' : 'Passed with help') : 'Passed') : `${report.passed} of ${report.total} tests passed`}
       </h3>
-      {pass && independent && stats.due && <p className="hint">Recorded as evidence. Re-solve from a blank editor on {fmtDate(stats.due)}.</p>}
-      {pass && !independent && <p className="hint">Recorded as assisted (hint or solution used). Start a fresh attempt on another day to earn an independent pass.</p>}
+      {pass && independent && (
+        <>
+          <p className="hint">Your unassisted pass counts toward Today's plan.{stats.due && ` Re-solve from a blank editor on ${fmtDate(stats.due)}.`}</p>
+          <button className="text-button" onClick={() => navigate('home')}>View today's plan</button>
+        </>
+      )}
+      {pass && attempt && !independent && <p className="hint">This pass doesn't check off a step in Today's plan because a hint or the solution was used. Try again on another day when help resets.</p>}
+      {pass && !attempt && <p className="error-text" role="alert">This pass is not in your saved attempts. Submit again to update your plan.</p>}
       {report.mistakes?.length > 0 && (
         <div className="callout warn">
           {report.mistakes.map((mistake) => (
@@ -537,7 +544,8 @@ function Workspace({ problem, state, setState, date, navigate }) {
   const lab = state.lab || emptyLab()
   const kind = problem.skill
   const starter = kind === 'sql' ? `-- ${problem.kind === 'dml' ? 'Write the statements. They run twice, like a retried job.' : 'Write one query.'}\n` : problem.starter
-  const [code, setCode] = useState(() => lab.drafts[problem.id] ?? starter)
+  const [newDay] = useState(() => activeHelp(lab, problem.id, date).stale)
+  const [code, setCode] = useState(() => (newDay ? starter : (lab.drafts[problem.id] ?? starter)))
   const [userTests, setUserTests] = useState(() => lab.drafts[`${problem.id}:tests`] ?? '')
   const [complexity, setComplexity] = useState({ time: '', space: '' })
   const [runResult, setRunResult] = useState(null)
@@ -545,18 +553,33 @@ function Workspace({ problem, state, setState, date, navigate }) {
   const [busy, setBusy] = useState('')
   const [peek, setPeek] = useState([])
   const [now, setNow] = useState(Date.now)
+  const [submittedElapsed, setSubmittedElapsed] = useState(null)
   const status = useEngine(kind)
   const stats = problemStats(lab, problem.id, date)
-  const hints = lab.hints[problem.id] || 0
-  const revealed = Boolean(lab.revealed[problem.id])
+  const help = activeHelp(lab, problem.id, date)
+  const hints = help.hints
+  const revealed = help.revealed
   const opened = lab.opened[problem.id] || null
   const attempted = stats.attempts > 0
   const limit = problem.minutes * 60_000
+  const sessionPass = opened && lab.attempts.find((attempt) =>
+    attempt.id === problem.id && attempt.d === date && attempt.status === 'pass' && Date.parse(attempt.at) >= opened,
+  )
+  const finishedElapsed = sessionPass ? (sessionPass.ms ?? Date.parse(sessionPass.at) - opened) : null
+  const clockRunning = Boolean(opened && !sessionPass && busy !== 'grade')
 
   useEffect(() => {
+    if (!clockRunning) return
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
-  }, [])
+  }, [clockRunning])
+  useEffect(() => {
+    setState((previous) => {
+      const current = { ...emptyLab(), ...(previous.lab || {}) }
+      const next = startLabDay(current, problem.id, date, starter)
+      return next === current ? previous : { ...previous, lab: next }
+    })
+  }, [problem.id, date, starter, setState])
   useEffect(() => {
     const timer = setTimeout(() => {
       setState((previous) => {
@@ -571,19 +594,29 @@ function Workspace({ problem, state, setState, date, navigate }) {
   }, [code, userTests, problem.id, setState])
 
   const updateLab = (fn) => setState((previous) => ({ ...previous, lab: fn({ ...emptyLab(), ...(previous.lab || {}) }) }))
-  const startClock = () => {
-    if (!opened) updateLab((current) => ({ ...current, opened: { ...current.opened, [problem.id]: Date.now() } }))
+  const startClock = (at = Date.now()) => {
+    if (!opened) {
+      setNow(at)
+      updateLab((current) => ({ ...current, opened: { ...current.opened, [problem.id]: at } }))
+    }
   }
   const edit = (value) => {
     startClock()
     setCode(value)
   }
-  const takeHint = () => updateLab((current) => ({ ...current, hints: { ...current.hints, [problem.id]: Math.min(10, (current.hints[problem.id] || 0) + 1) } }))
+  const takeHint = () =>
+    updateLab((current) => ({
+      ...current,
+      hints: { ...current.hints, [problem.id]: Math.min(10, (current.hints[problem.id] || 0) + 1) },
+      helped: { ...current.helped, [problem.id]: date },
+    }))
   const reveal = () => {
     if (!attempted && !window.confirm('Reveal the solution without attempting? This problem will count as assisted today.')) return
-    updateLab((current) => ({ ...current, revealed: { ...current.revealed, [problem.id]: true } }))
+    updateLab((current) => ({ ...current, revealed: { ...current.revealed, [problem.id]: true }, helped: { ...current.helped, [problem.id]: date } }))
   }
   const fresh = () => {
+    const at = Date.now()
+    setNow(at)
     setCode(starter)
     setReport(null)
     setRunResult(null)
@@ -593,7 +626,8 @@ function Workspace({ problem, state, setState, date, navigate }) {
       drafts: { ...current.drafts, [problem.id]: starter },
       hints: { ...current.hints, [problem.id]: 0 },
       revealed: { ...current.revealed, [problem.id]: false },
-      opened: { ...current.opened, [problem.id]: Date.now() },
+      helped: Object.fromEntries(Object.entries(current.helped || {}).filter(([key]) => key !== problem.id)),
+      opened: { ...current.opened, [problem.id]: at },
     }))
   }
   const onPeek = (name) => {
@@ -612,7 +646,10 @@ function Workspace({ problem, state, setState, date, navigate }) {
     }
   }
   async function submit() {
-    startClock()
+    const submittedAt = Date.now()
+    const ms = finishedElapsed ?? Math.max(0, submittedAt - (opened ?? submittedAt))
+    startClock(submittedAt)
+    setSubmittedElapsed(ms)
     setBusy('grade')
     try {
       const message =
@@ -620,18 +657,18 @@ function Workspace({ problem, state, setState, date, navigate }) {
           ? { type: 'grade', problemId: problem.id, sql: code }
           : { type: 'grade', problemId: problem.id, code, userTests, complexity: complexity.time || complexity.space ? complexity : null }
       const result = await callEngine(kind, message)
-      const ms = opened ? Date.now() - opened : null
-      setState((previous) => recordAttempt(previous, problem, result, { ms, code }, date))
-      const assistedToday = hints > 0 || revealed || lab.attempts.some((attempt) => attempt.id === problem.id && attempt.d === date && (attempt.hints || attempt.revealed))
-      setReport({ ...result, assisted: assistedToday })
+      const at = new Date().toISOString()
+      setState((previous) => recordAttempt(previous, problem, result, { ms, code }, date, at))
+      setReport({ ...result, at })
     } catch (error) {
       setReport({ engineError: error.message, tests: [] })
     } finally {
+      setNow(Date.now())
       setBusy('')
     }
   }
 
-  const elapsed = opened ? now - opened : 0
+  const elapsed = finishedElapsed ?? (busy === 'grade' ? submittedElapsed : null) ?? (opened ? now - opened : 0)
   const lastPass = lab.attempts.filter((attempt) => attempt.id === problem.id && attempt.status === 'pass').at(-1)
   const freshSession = Boolean(opened && lastPass && Date.parse(lastPass.at) < opened)
   const showDebrief = revealed || (stats.passes > 0 && !freshSession)
@@ -678,13 +715,19 @@ function Workspace({ problem, state, setState, date, navigate }) {
           <div className="lab-toolbar">
             <span className={`lab-clock ${opened && elapsed > limit ? 'over' : ''}`} role="timer" aria-label="Time spent">
               <Clock3 size={14} aria-hidden="true" /> {opened ? clock(elapsed) : 'starts when you type'} / {problem.minutes}:00
+              {sessionPass && ' · finished'}
             </span>
             {stats.solved && (
-              <button className="secondary" onClick={fresh}>
+              <button className="secondary" onClick={fresh} disabled={busy === 'grade'}>
                 <RotateCcw size={15} /> Re-solve from blank
               </button>
             )}
           </div>
+          {newDay && (
+            <p className="callout" role="status">
+              Fresh attempt: help you used on an earlier day no longer counts, so the editor and clock start from blank. Pass without hints or the solution to count it as solved and tick your plan.
+            </p>
+          )}
           {status !== 'ready' && <EngineCard kind={kind} />}
           <Editor value={code} onChange={edit} label={kind === 'sql' ? 'Your SQL' : 'Your Python code'} />
           {kind === 'python' && (
@@ -723,6 +766,7 @@ function Workspace({ problem, state, setState, date, navigate }) {
               <Send size={16} /> {busy === 'grade' ? 'Grading…' : 'Submit for grading'}
             </button>
           </div>
+          {runResult && !report && <p className="hint">This run does not update Today's plan. Select Submit for grading to check all tests.</p>}
           {runResult && kind === 'sql' && <SqlRunResult result={runResult} />}
           {runResult && kind === 'python' && (
             <div className={runResult.ok ? '' : 'result-error'}>
@@ -736,7 +780,7 @@ function Workspace({ problem, state, setState, date, navigate }) {
               {runResult.ok && !runResult.stdout && <p className="hint">Code ran without output. Submit to run the tests.</p>}
             </div>
           )}
-          {report && <Report problem={problem} report={report} peek={peek} onPeek={onPeek} lab={lab} date={date} />}
+          {report && <Report problem={problem} report={report} peek={peek} onPeek={onPeek} lab={lab} date={date} navigate={navigate} />}
           <div className="hint-box">
             <p className="eyebrow">HINTS · {hints}/{problem.hints.length} USED</p>
             {problem.hints.slice(0, hints).map((hint, index) => (

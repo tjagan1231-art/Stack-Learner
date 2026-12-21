@@ -27,7 +27,7 @@ export const dates = (from, to) => {
 export function initialState() {
   return {
     version: 1,
-    settings: { weekdayTime: '20:30', weekendTime: '09:00', place: 'My desk', timer: 25, weekdayMinutes: 120, weekendMinutes: 360 },
+    settings: { weekdayTime: '20:30', weekendTime: '09:00', place: 'My desk', timer: 25, weekdayMinutes: 120, weekendMinutes: 360, name: '', goal: 'job-ready', level: 'intermediate' },
     checkins: {},
     tasks: {},
     mastery: {},
@@ -45,8 +45,16 @@ export function initialState() {
     sim: emptySim(),
     incidents: {},
     career: emptyCareer(),
+    // Where you stopped inside each step-by-step lesson: { [unitId]: { step, at } }. Never counts as evidence.
+    lessons: {},
+    // Notes marked important: { [noteKey]: true }. Note text itself lives in `notes`.
+    noteFlags: {},
   }
 }
+
+// Preference ids, kept here so backup validation does not depend on the planner module (src/os/engine.mjs).
+export const GOAL_IDS = ['job-ready', 'interview', 'sql', 'python-spark', 'aws', 'projects', 'revise']
+export const LEVEL_IDS = ['beginner', 'intermediate', 'advanced']
 
 export function rateReview(previous = {}, rating, date, confident) {
   const ease = Math.max(
@@ -114,6 +122,11 @@ export function validateBackup(value) {
       throw new Error('Invalid check-in in backup.')
   if (!optionalText(value.settings, ['weekdayTime', 'weekendTime', 'place']) || ![25, 50].includes(value.settings.timer)) throw new Error('Invalid study settings in backup.')
   if (!optionalMinutes(value.settings, ['weekdayMinutes', 'weekendMinutes'])) throw new Error('Invalid typical study minutes in backup.')
+  if (!optionalText(value.settings, ['name']) || (value.settings.name || '').length > 40) throw new Error('Invalid name in backup.')
+  if ((value.settings.goal !== undefined && !GOAL_IDS.includes(value.settings.goal)) || (value.settings.level !== undefined && !LEVEL_IDS.includes(value.settings.level))) throw new Error('Invalid learning goal or level in backup.')
+  if (value.lessons !== undefined && (!record(value.lessons) || !Object.values(value.lessons).every((item) => record(item) && Number.isInteger(item.step) && item.step >= 0 && item.step < 20 && validDate(item.at))))
+    throw new Error('Invalid lesson progress in backup.')
+  if (value.noteFlags !== undefined && (!record(value.noteFlags) || !Object.values(value.noteFlags).every((flag) => typeof flag === 'boolean'))) throw new Error('Invalid note flags in backup.')
   if (!strings(value.notes) || !strings(value.bullets)) throw new Error('Notes and resume drafts must be text.')
   for (const [date, item] of Object.entries(value.checkins)) if (!validDate(date) || !validDate(item.date) || !optionalText(item, ['time', 'place', 'recoveryUntil'])) throw new Error('Invalid check-in date or intention.')
   for (const item of Object.values(value.tasks)) if (!record(item) || !optionalText(item, ['note', 'at']) || (item.block !== undefined && !blockValid(item.block))) throw new Error('Invalid saved task block.')
@@ -131,5 +144,6 @@ export function validateBackup(value) {
   const sim = value.sim !== undefined ? validateSim(value.sim) : emptySim()
   const incidents = value.incidents !== undefined ? validateIncidents(value.incidents) : {}
   const career = value.career !== undefined ? validateCareer(value.career) : emptyCareer()
-  return { ...initialState(), ...value, os, lab, sim, incidents, career, active: null }
+  // Only the preference fields added later get defaults; older settings are kept exactly as saved.
+  return { ...initialState(), ...value, settings: { name: '', goal: 'job-ready', level: 'intermediate', ...value.settings }, os, lab, sim, incidents, career, active: null }
 }

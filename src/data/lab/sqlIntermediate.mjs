@@ -803,4 +803,114 @@ LEFT JOIN ranges r
     dialects: { snowflake: 'Snowflake has ASOF JOIN ... MATCH_CONDITION (p.created_at >= f.effective_from).', mysql: 'MySQL 8 supports LATERAL derived tables since 8.0.14.' },
     rubric: ['Correct as-of semantics', 'Keeps payments with no rate', 'Mentions SCD2-style ranges'],
   }),
+
+  sqlProblem({
+    id: 'sql-i15',
+    title: 'City revenue and delivery fees without fan-out',
+    level: 'intermediate',
+    difficulty: 'Medium',
+    domain: 'food delivery',
+    concepts: ['grain-fanout', 'aggregation', 'joins'],
+    minutes: 15,
+    context: 'A food-delivery company reports, per customer city, how many orders were placed, the food revenue from order items and the delivery fees collected. orders is at order grain (one delivery fee per order); order_items is at item grain (many rows per order). Last quarter the delivery-fee number on the city dashboard was about twice what finance collected.',
+    prompt: 'Return city, orders (number of orders), item_revenue (sum of qty × unit_price over all items) and delivery_fees (each order\'s delivery_fee counted once) for every city with at least one order. Any row order.',
+    primer: 'Every table has a grain: what one row means. Joining an order-grain table to an item-grain table repeats each order once per item, so any order-level measure summed after the join is multiplied (fan-out). Fix it by aggregating the finer table to the coarser grain first, then joining one row to one row. Example: WITH t AS (SELECT invoice_id, SUM(amount) AS lines FROM invoice_lines GROUP BY invoice_id) SELECT i.region, SUM(i.tax), SUM(t.lines) FROM invoices i JOIN t USING (invoice_id) GROUP BY i.region;',
+    tables: [
+      { name: 'customers', columns: [['customer_id', 'int'], ['city', 'text']], note: 'One row per customer.' },
+      { name: 'orders', columns: [['order_id', 'int'], ['customer_id', 'int'], ['order_date', 'date'], ['delivery_fee', 'numeric(8,2)']], note: 'Order grain: one row per order.' },
+      { name: 'order_items', columns: [['order_id', 'int'], ['item_name', 'text'], ['qty', 'int'], ['unit_price', 'numeric(8,2)']], note: 'Item grain: one or more rows per order.' },
+    ],
+    datasets: [
+      {
+        name: 'Sample',
+        rows: {
+          customers: [[1, 'Bengaluru'], [2, 'Bengaluru'], [3, 'Pune']],
+          orders: [[101, 1, '2026-11-01', 40], [102, 1, '2026-11-01', 40], [103, 2, '2026-11-02', 25], [104, 3, '2026-11-02', 30]],
+          order_items: [
+            [101, 'Masala dosa', 2, 120], [101, 'Filter coffee', 2, 40],
+            [102, 'Idli', 1, 60],
+            [103, 'Biryani', 1, 280], [103, 'Raita', 1, 40], [103, 'Gulab jamun', 2, 50],
+            [104, 'Misal pav', 1, 90],
+          ],
+        },
+      },
+      {
+        name: 'Same fee on every order',
+        hidden: true,
+        note: 'Equal fees across orders catch SUM(DISTINCT delivery_fee); many items per order catch the fan-out.',
+        rows: {
+          customers: [[1, 'Hyderabad'], [2, 'Chennai'], [3, 'Chennai']],
+          orders: [[201, 1, '2026-11-05', 35], [202, 2, '2026-11-05', 35], [203, 3, '2026-11-06', 35]],
+          order_items: [
+            [201, 'Haleem', 1, 100], [201, 'Naan', 1, 100], [201, 'Kebab', 1, 100], [201, 'Lassi', 1, 100],
+            [202, 'Dosa', 3, 70],
+            [203, 'Pongal', 1, 80], [203, 'Vada', 2, 30],
+          ],
+        },
+      },
+      {
+        name: 'Free delivery and a customer with no orders',
+        hidden: true,
+        note: 'A zero fee still counts as an order; a city with no orders does not appear.',
+        rows: {
+          customers: [[1, 'Kochi'], [2, 'Delhi']],
+          orders: [[301, 1, '2026-11-07', 0]],
+          order_items: [[301, 'Appam', 2, 45], [301, 'Stew', 1, 120]],
+        },
+      },
+    ],
+    solution: `WITH items AS (
+  SELECT order_id, SUM(qty * unit_price) AS item_revenue
+  FROM order_items
+  GROUP BY order_id
+)
+SELECT c.city,
+       COUNT(*) AS orders,
+       SUM(i.item_revenue) AS item_revenue,
+       SUM(o.delivery_fee) AS delivery_fees
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN items i ON i.order_id = o.order_id
+GROUP BY c.city;`,
+    explanation: 'order_items is aggregated to order grain first, so the join from orders to items is one-to-one and every order-level value (the count and the delivery fee) appears exactly once per order. Only then is everything rolled up to city.',
+    alternatives: [
+      {
+        title: 'Aggregate each grain to city separately, then join',
+        sql: `WITH fees AS (
+  SELECT c.city, COUNT(*) AS orders, SUM(o.delivery_fee) AS delivery_fees
+  FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+  GROUP BY c.city
+), food AS (
+  SELECT c.city, SUM(oi.qty * oi.unit_price) AS item_revenue
+  FROM order_items oi
+  JOIN orders o ON o.order_id = oi.order_id
+  JOIN customers c ON c.customer_id = o.customer_id
+  GROUP BY c.city
+)
+SELECT f.city, f.orders, food.item_revenue, f.delivery_fees
+FROM fees f JOIN food ON food.city = f.city;`,
+        note: 'Also correct: each measure is summed at its own grain before the city-level join. It reads orders twice.',
+      },
+    ],
+    mistakes: [
+      { id: 'fanout-fee', label: 'Summed delivery_fee after joining to items', sql: `SELECT c.city, COUNT(DISTINCT o.order_id) AS orders, SUM(oi.qty * oi.unit_price) AS item_revenue, SUM(o.delivery_fee) AS delivery_fees FROM orders o JOIN customers c ON c.customer_id = o.customer_id JOIN order_items oi ON oi.order_id = o.order_id GROUP BY c.city;`, explain: 'After the join, each order appears once per item, so its delivery fee is added once per item. This is the classic fan-out: aggregate order_items to order grain before joining.' },
+      { id: 'count-rows', label: 'Counted joined rows as orders', sql: `SELECT c.city, COUNT(*) AS orders, SUM(oi.qty * oi.unit_price) AS item_revenue, SUM(o.delivery_fee) AS delivery_fees FROM orders o JOIN customers c ON c.customer_id = o.customer_id JOIN order_items oi ON oi.order_id = o.order_id GROUP BY c.city;`, explain: 'COUNT(*) after the join counts item rows, not orders, and the fee is multiplied too. State the grain of the result before choosing COUNT(*).' },
+      { id: 'sum-distinct-fee', label: 'Used SUM(DISTINCT delivery_fee) to undo the fan-out', sql: `SELECT c.city, COUNT(DISTINCT o.order_id) AS orders, SUM(oi.qty * oi.unit_price) AS item_revenue, SUM(DISTINCT o.delivery_fee) AS delivery_fees FROM orders o JOIN customers c ON c.customer_id = o.customer_id JOIN order_items oi ON oi.order_id = o.order_id GROUP BY c.city;`, explain: 'DISTINCT removes equal values, not repeated orders: two different orders with a ₹35 fee are counted once. Never use DISTINCT on a measure to hide a grain problem.' },
+    ],
+    hints: [
+      'Write down the grain of orders and of order_items. What happens to an order row when it joins to 3 items?',
+      'Which measures belong to the order grain, and which to the item grain?',
+      'Aggregate order_items to one row per order_id in a CTE, then join it to orders.',
+    ],
+    edgeCases: ['Orders with several items (fan-out)', 'Different orders with the same delivery fee', 'Free delivery (fee 0)', 'Customer with no orders'],
+    constraints: ['Every order has at least one item.', 'delivery_fee is never NULL.'],
+    followUps: [
+      'A dbt test should have caught this before the dashboard did. Which test would you write?',
+      'How would you design the fact tables so analysts cannot make this mistake (fact_order vs fact_order_line)?',
+      'Some orders now have no items yet (still being built in the cart). What changes in your query?',
+    ],
+    performance: 'Pre-aggregating order_items reduces the join input from item rows to order rows. In Spark the same pattern avoids shuffling the item-grain table twice; in a warehouse it keeps the join one-to-one.',
+    dialects: { snowflake: 'Identical SQL.', mysql: 'Identical SQL in MySQL 8 (CTEs supported).' },
+    rubric: ['States the grain of each table', 'Aggregates items to order grain before joining', 'Explains why SUM(DISTINCT) is wrong'],
+  }),
 ]

@@ -19,13 +19,13 @@ export const APPLICATION_STAGES = [
 export const LOCATIONS = ['Bengaluru', 'Hyderabad', 'Chennai', 'Pune', 'Mumbai', 'Gurugram', 'Noida', 'Delhi NCR', 'Kolkata', 'Kochi', 'Remote India']
 export const DEFAULT_TARGET = { min: 15, max: 25 }
 // Skills a company's job descriptions can ask for, using Stack's readiness skill ids.
-export const FOCUS_SKILLS = ['sql', 'python', 'dsa', 'spark', 'databricks', 'snowflake', 'aws', 'airflow']
+export const FOCUS_SKILLS = ['sql', 'python', 'modeling', 'dsa', 'spark', 'databricks', 'snowflake', 'aws', 'airflow']
 
 export const emptyCareer = () => ({ mode: 'explore', companies: {}, jobs: {}, applications: [], resumes: [], reports: [], prefs: { locations: [], targetMin: DEFAULT_TARGET.min, targetMax: DEFAULT_TARGET.max } })
 
 // Interview readiness for a company: your evidence-based readiness weighted by what its loop emphasises.
 export function interviewReadiness(company, readinessSkills) {
-  const focus = company.focus || { sql: 0.35, python: 0.25, dsa: 0.15, spark: 0.15, aws: 0.1 }
+  const focus = company.focus || { sql: 0.3, python: 0.2, modeling: 0.1, dsa: 0.15, spark: 0.15, aws: 0.1 }
   const value = Object.fromEntries(readinessSkills.map((skill) => [skill.id, skill.value]))
   const total = Object.values(focus).reduce((sum, weight) => sum + weight, 0)
   const score = Object.entries(focus).reduce((sum, [skill, weight]) => sum + weight * (value[skill] ?? 0), 0) / total

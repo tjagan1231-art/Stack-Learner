@@ -257,6 +257,174 @@ export const incidents = [
       'Your NULL-rate gate fires at 03:00. Who gets paged and what do they do?',
     ],
   }),
+
+  incident({
+    id: 'inc-slow-query',
+    title: 'A 20-second settlement query now takes 14 minutes',
+    stack: ['SQL', 'PostgreSQL'],
+    difficulty: 'Medium',
+    minutes: 20,
+    page: '10:15. The merchant-settlement report, run every 15 minutes from a PostgreSQL reporting replica, used to finish in about 20 seconds. Since yesterday\'s release it takes 12 to 14 minutes, runs overlap, and the replica\'s CPU is at 95%.',
+    impact: 'Merchants see stale settlement amounts, the support team gets escalations, and overlapping runs slow every other query on the replica.',
+    architecture: 'payments: about 900 million rows, B-tree index on created_at (stored in UTC). The report sums successful payments per merchant for the current India business day. Yesterday\'s release changed the report so that business days follow Asia/Kolkata time.',
+    clues: [
+      {
+        title: 'The query diff from yesterday\'s release',
+        kind: 'log',
+        body: "- WHERE created_at >= :day_start AND created_at < :day_end\n+ WHERE DATE(created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata') = :business_date\n  AND status = 'SUCCESS'",
+      },
+      {
+        title: 'EXPLAIN (ANALYZE, BUFFERS), before and after',
+        kind: 'log',
+        body: 'BEFORE: Index Scan using payments_created_at_idx on payments  (actual rows=1,912,044)  Buffers: shared hit=48,210  Execution Time: 19,840 ms\nAFTER:  Seq Scan on payments  (actual rows=1,912,044)  Rows Removed by Filter: 897,402,118  Buffers: shared read=11,904,331  Execution Time: 826,113 ms',
+      },
+      {
+        title: 'Table health',
+        kind: 'table',
+        columns: ['check', 'value'],
+        rows: [
+          ['last ANALYZE on payments', 'today 02:10'],
+          ['estimated vs actual rows (index plan)', '1.88 M vs 1.91 M'],
+          ['row growth week over week', '+1.4%'],
+          ['lock waits on payments (pg_stat_activity)', 'none'],
+        ],
+      },
+    ],
+    options: [
+      { id: 'non-sargable', text: 'Wrapping created_at in a timezone conversion and DATE() made the filter non-sargable, so the planner can no longer use the created_at index and scans 900 million rows.', correct: true },
+      { id: 'stale-stats', text: 'Statistics are stale, so the planner misestimates rows and picks a sequential scan.', why: 'ANALYZE ran this morning and estimates match actuals closely. The plan changed because the index cannot serve an expression on the column, not because of estimates.' },
+      { id: 'locks', text: 'Lock contention from the ETL writing to payments is blocking the report.', why: 'There are no lock waits, and the plan itself reads 11.9 million buffers from disk: the query is doing far more work, not waiting.' },
+      { id: 'data-growth', text: 'The table grew past a size where PostgreSQL cannot use the index.', why: 'Rows grew 1.4% in a week; that cannot explain a 40× slowdown. The plan flipped on the day the query text changed.' },
+    ],
+    rootCause: 'The new predicate applies functions to the indexed column (AT TIME ZONE and DATE()). A B-tree index on created_at stores raw values, so the planner cannot turn "function(created_at) = value" into an index range; the filter became non-sargable and every one of 900 million rows is read and converted.',
+    fix: 'Keep the business rule but move the conversion to the constant side: compute the IST day\'s start and end in UTC once (for 30 Nov IST: created_at >= \'2026-11-29 18:30\' AND created_at < \'2026-11-30 18:30\') and filter on the raw column, which uses the index again. Alternatively add an expression index on the exact expression or store a business_date column populated at load time. Kill the overlapping runs and add a statement_timeout for the report role.',
+    prevention: [
+      'Review every query change on large tables with EXPLAIN in CI or code review; flag functions on indexed or partition columns.',
+      'Store a business_date (IST) column at ingestion so reports filter on a plain, indexable or partitioned column.',
+      'A statement_timeout and a "previous run still active" guard on scheduled reports so slow queries cannot pile up.',
+      'A latency alert on the report\'s runtime compared with its 7-day median.',
+    ],
+    interviewAnswer: 'Situation: a 20-second settlement report became 14 minutes after a release, and runs piled up on the replica. Task: restore it without breaking the new IST business-day rule. Action: compared EXPLAIN ANALYZE before and after; the plan flipped from an index scan to a sequential scan of 900 million rows, and the diff showed DATE() and AT TIME ZONE around created_at. Stats were fresh and there were no locks, so I rewrote the filter as a UTC range computed from the IST day, which is sargable. Result: back to 18 seconds with the same numbers, and we added a business_date column and an EXPLAIN check in review.',
+    followUps: [
+      'What does "sargable" mean, and give two other common ways to break it?',
+      'When would an expression index be better than rewriting the predicate?',
+      'In Snowflake there are no indexes. What is the equivalent problem and fix (hint: pruning)?',
+    ],
+  }),
+
+  incident({
+    id: 'inc-ist-mismatch',
+    title: 'Warehouse UPI counts do not match the switch report',
+    stack: ['SQL', 'Snowflake', 'Airflow'],
+    difficulty: 'Medium',
+    minutes: 25,
+    page: 'Reconciliation alert: for 3 December the warehouse shows 4.12 million successful UPI transactions; the payment switch\'s daily settlement report shows 4.28 million (−3.8%). Finance cannot close the day until the numbers match.',
+    impact: 'Daily settlement and merchant payouts are reconciled against the switch report. An unexplained gap blocks the finance close and triggers an audit query.',
+    architecture: 'Transactions stream from the switch into S3 every 5 minutes with txn_ts in UTC. Snowflake loads them into fact_upi_txn, partitioned and reported by txn_date = DATE(txn_ts). The switch\'s report and finance work in India Standard Time (UTC+05:30).',
+    clues: [
+      {
+        title: 'Daily counts, warehouse vs switch',
+        kind: 'table',
+        columns: ['date', 'warehouse', 'switch report', 'difference'],
+        rows: [
+          ['2026-12-02', '4,051,220', '3,898,610', '+152,610'],
+          ['2026-12-03', '4,118,904', '4,281,775', '−162,871'],
+          ['2026-12-04', '4,240,113', '4,229,852', '+10,261'],
+          ['3-day total', '12,410,237', '12,410,237', '0'],
+        ],
+      },
+      {
+        title: 'Key-level comparison for 3 December (IST)',
+        kind: 'table',
+        columns: ['bucket', 'transaction ids'],
+        rows: [
+          ['in switch report, not in warehouse day: 00:00–00:59 IST', '98,410'],
+          ['in switch report, not in warehouse day: 01:00–04:59 IST', '112,060'],
+          ['in switch report, not in warehouse day: 05:00–05:29 IST', '31,134'],
+          ['in switch report, not in warehouse day: 05:30 onwards', '0'],
+          ['in warehouse day, not in switch report (all 4 Dec 00:00–05:29 IST)', '78,733'],
+          ['net difference', '−162,871'],
+        ],
+      },
+      {
+        title: 'Where the "missing" ids are',
+        kind: 'log',
+        body: "SELECT txn_date, COUNT(*) FROM fact_upi_txn WHERE txn_id IN (<241,604 missing ids>) GROUP BY 1;\n2026-12-02 | 241,604\n\nSession: TIMEZONE = 'UTC'. Model: txn_date = TO_DATE(txn_ts)",
+      },
+    ],
+    options: [
+      { id: 'utc-boundary', text: 'The warehouse assigns days in UTC while the switch uses IST, so every transaction between 00:00 and 05:29 IST lands on the previous warehouse day.', correct: true },
+      { id: 'ingestion-loss', text: 'The S3 ingestion dropped files during the night, so transactions are missing from the warehouse.', why: 'The 3-day totals match exactly and every "missing" id is present in fact_upi_txn, just under 2 December. Nothing was lost.' },
+      { id: 'late-data', text: 'Night-time transactions arrived late and were not loaded when the report ran.', why: 'The ids were loaded and sit in the previous day\'s partition. Late data would be absent, not filed under a different date.' },
+      { id: 'switch-dupes', text: 'The switch report double-counts retried transactions.', why: 'Totals across days are identical, and the gap is exactly the 00:00–05:29 IST window every day; duplicates would inflate totals.' },
+    ],
+    rootCause: 'A business-date definition mismatch. txn_ts is UTC and the model takes its date in a UTC session, so the IST day 3 December (2 Dec 18:30 UTC to 3 Dec 18:30 UTC) is split across two warehouse dates. Each warehouse day is shifted 5 h 30 min against the switch\'s day; totals match but daily counts never do.',
+    fix: 'Define the business date explicitly: txn_date_ist = CONVERT_TIMEZONE(\'UTC\', \'Asia/Kolkata\', txn_ts)::DATE, keep txn_ts in UTC, and partition and report by the IST business date. Restate the affected partitions (an idempotent rebuild by date), rerun the reconciliation by IST date and confirm zero difference with finance before closing.',
+    prevention: [
+      'Document the business date and timezone in the data contract and the model; never rely on the session timezone.',
+      'Reconcile by the same business date as the source, using counts, sums and key-level anti-joins in both directions.',
+      'A test that fails if txn_date differs from the IST conversion of txn_ts.',
+    ],
+    interviewAnswer: 'Situation: the warehouse showed 3.8% fewer UPI transactions than the switch for one day, blocking finance close. Task: explain and fix the mismatch. Action: compared daily counts and saw days alternately over and under while the 3-day total matched exactly, which pointed to a boundary problem, not data loss. The missing ids were all between 00:00 and 05:29 IST and sat in the previous warehouse day, while the next day\'s early-morning ids were filed under 3 December, because the model took dates in UTC. I added an explicit IST business date, restated the partitions idempotently and reconciled by IST date. Result: zero difference, finance closed the day, and we added a timezone rule to the contract and a test.',
+    followUps: [
+      'Which timezone should timestamps be stored in, and which should reports use? Why both?',
+      'How do you restate already-published daily numbers without double counting?',
+      'How would you reconcile at key level when each side has 4 million rows a day?',
+    ],
+  }),
+
+  incident({
+    id: 'inc-partial-delivery',
+    title: 'Finance loaded a half-written settlement file',
+    stack: ['Spark', 'AWS', 'Airflow'],
+    difficulty: 'Hard',
+    minutes: 25,
+    page: '09:30. The finance team says yesterday\'s merchant payouts were short by about 42%. Their 06:00 job loaded our daily settlement extract from S3. By the time we checked at 09:00, the extract in S3 was complete and correct.',
+    impact: 'About 18,000 merchants were underpaid for a day. Finance must run a manual correction and explain the gap to merchants.',
+    architecture: 'Our Spark job writes the daily extract to s3://settlements/daily/date=2026-12-07/ as Parquet part files at about 05:50. Finance\'s job, owned by another team, runs at 06:00 and reads every file under that prefix. There is no handshake between the two jobs.',
+    clues: [
+      {
+        title: 'S3 listing for date=2026-12-07',
+        kind: 'table',
+        columns: ['object', 'last modified (IST)'],
+        rows: [
+          ['part-00000 … part-00006 (7 files)', '05:58:41 – 05:59:57'],
+          ['part-00007 … part-00011 (5 files)', '06:03:12 – 06:07:30'],
+          ['_SUCCESS', '06:07:31'],
+        ],
+      },
+      {
+        title: 'Our Spark job log',
+        kind: 'log',
+        body: '05:49:02 job start\n05:57:10 stage 4 task 9 lost: executor 3 removed (spot instance reclaimed)\n05:57:15 stage 4 resubmitted for 5 tasks\n06:07:31 job committed output, wrote _SUCCESS',
+      },
+      {
+        title: 'Finance job log',
+        kind: 'log',
+        body: '06:00:12 listing s3://settlements/daily/date=2026-12-07/ -> 7 objects\n06:00:40 loaded 1,041,882 rows, total ₹61.3 crore\n(our extract at 06:07: 1,794,310 rows, total ₹105.6 crore)',
+      },
+    ],
+    options: [
+      { id: 'no-handshake', text: 'Finance read the prefix while our job was still writing it (delayed by a lost executor). Nothing told them when the extract was complete, so they loaded 7 of 12 files.', correct: true },
+      { id: 's3-consistency', text: 'S3 eventual consistency hid some objects from the finance listing.', why: 'S3 has been strongly consistent for reads and listings since December 2020. The 5 missing files did not exist yet at 06:00:12; they were written at 06:03–06:07.' },
+      { id: 'spark-dropped', text: 'Spark dropped rows when the executor was lost.', why: 'The committed extract at 06:07 has every row and matches the source total. Spark retried the lost tasks; the data was complete, just late.' },
+      { id: 'finance-filter', text: 'Finance\'s query filters out some merchants.', why: 'Rerunning finance\'s job at 09:00 on the same prefix produces the correct total. Their logic is fine; the input was incomplete.' },
+    ],
+    rootCause: 'There was no completion contract between producer and consumer. The consumer started on a time schedule and read a prefix the producer was still writing. A spot-instance loss delayed our job by 10 minutes, so the 06:00 read saw only the files written so far, and nothing flagged the delivery as partial.',
+    fix: 'Immediately: tell finance the correct totals, have them reload from the now-complete prefix and correct the payouts. Then change delivery: write to a temporary location and publish atomically (for example, write to _staging/run_id and then update a manifest or a "latest" pointer, or write a Delta table whose commit is atomic). Publish a manifest with the file list, row count and amount total, and have the consumer trigger on the manifest or _SUCCESS (an S3 or Airflow sensor) and verify counts before loading.',
+    prevention: [
+      'Event- or marker-driven handoff instead of fixed times: consumers wait for _SUCCESS or a manifest.',
+      'A delivery manifest with row count and control totals that the consumer must verify.',
+      'Atomic publish: readers only ever see a complete version (Delta or Iceberg commit, or a pointer swap).',
+      'A data SLA with the downstream team, and an alert when our extract is later than the agreed time.',
+    ],
+    interviewAnswer: 'Situation: finance underpaid merchants by 42% after loading our daily settlement extract, which looked complete when we checked later. Task: find out why and make the handoff safe. Action: the S3 timestamps showed 5 of 12 files written after finance\'s 06:00 listing; our job had lost a spot executor and finished at 06:07. Finance read on a clock with no completion signal. We gave finance the control totals to correct payouts, then moved to an atomic publish with a manifest of files, rows and amount totals, and finance switched to a sensor on the manifest that verifies totals. Result: no partial loads since, and late deliveries now raise an alert instead of silently underpaying.',
+    followUps: [
+      'How does a Delta Lake or Iceberg commit make partial reads impossible?',
+      'What should the manifest contain, and who checks it?',
+      'Your job will now miss the 06:00 slot some days. How do you agree an SLA with the downstream team?',
+    ],
+  }),
 ]
 
 export const incidentById = Object.fromEntries(incidents.map((item) => [item.id, item]))

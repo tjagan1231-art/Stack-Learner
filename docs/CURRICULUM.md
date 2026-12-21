@@ -8,7 +8,7 @@ Lab problem statements, data and hidden tests live in the app. Solutions are not
 
 ## How the planner uses this
 
-- Time per day: 30, 60, 90, 120, 180 minutes or a custom amount. The forecast covers the next 14 days and is rebuilt every day.
+- Time per day: 20, 30, 45, 60, 90, 120, 180 minutes or a custom amount. The forecast covers the next 14 days and is rebuilt every day.
 - Within a skill, lessons stay in the order below because each one is a prerequisite for the next.
 - Across skills, the day is shared by the starting priorities below, then shifted toward skills with lower readiness and skills you skipped in the last 7 days. SQL and Python get their share first.
 - Graded lab problems you solve come back for a timed re-solve after 3, 7, 21 and 60 days. A failed or assisted re-solve brings a problem back the next day.
@@ -17,17 +17,18 @@ Lab problem statements, data and hidden tests live in the app. Solutions are not
 | Skill | Starting share of study time |
 | --- | --- |
 | SQL | 28% |
-| Python | 20% |
-| Spark | 14% |
-| DSA | 10% |
-| Databricks | 8% |
-| AWS | 8% |
-| Snowflake | 7% |
-| Airflow | 5% |
+| Python | 18% |
+| Modeling & DE core | 10% |
+| Spark | 12% |
+| DSA | 8% |
+| Databricks | 7% |
+| AWS | 7% |
+| Snowflake | 6% |
+| Airflow | 4% |
 
 ## SQL
 
-### SQL Lab: 28 graded problems on PostgreSQL
+### SQL Lab: 30 graded problems on PostgreSQL
 
 | # | Problem | Level | Difficulty | Target | Concepts |
 | --- | --- | --- | --- | --- | --- |
@@ -53,12 +54,14 @@ Lab problem statements, data and hidden tests live in the app. Solutions are not
 | 20 | Account hierarchy roll-up | intermediate | Medium | 20 min | Recursive CTEs, GROUP BY and aggregates |
 | 21 | Median and p95 gateway latency | intermediate | Medium | 12 min | Percentiles and medians, GROUP BY and aggregates |
 | 22 | Convert payments with the FX rate in effect | intermediate | Medium | 20 min | As-of joins (value in effect at a time), INNER and LEFT joins |
-| 23 | Idempotent SCD Type 2 customer load | advanced | Hard | 30 min | SCD Type 2 loads, NULL logic and COALESCE, Anti-joins: NOT EXISTS vs NOT IN |
-| 24 | Late-arriving payment status upsert | advanced | Hard | 25 min | Idempotent MERGE and late data, Deduplication with ROW_NUMBER |
-| 25 | Card velocity rule: three merchants in an hour | advanced | Hard | 25 min | Self-joins over time windows, GROUP BY and aggregates |
-| 26 | Rewrite a slow report to read payments once | advanced | Medium | 20 min | Query rewrites that scan less, Conditional aggregation, INNER and LEFT joins |
-| 27 | Data quality violations report | advanced | Medium | 20 min | Data quality checks in SQL, Anti-joins: NOT EXISTS vs NOT IN, UNION vs UNION ALL, HAVING |
-| 28 | End-of-day balances with carry-forward | advanced | Hard | 25 min | Running totals and window frames, Dates, date_trunc and calendars, INNER and LEFT joins |
+| 23 | City revenue and delivery fees without fan-out | intermediate | Medium | 15 min | Grain and join fan-out, GROUP BY and aggregates, INNER and LEFT joins |
+| 24 | Idempotent SCD Type 2 customer load | advanced | Hard | 30 min | SCD Type 2 loads, NULL logic and COALESCE, Anti-joins: NOT EXISTS vs NOT IN |
+| 25 | Late-arriving payment status upsert | advanced | Hard | 25 min | Idempotent MERGE and late data, Deduplication with ROW_NUMBER |
+| 26 | Card velocity rule: three merchants in an hour | advanced | Hard | 25 min | Self-joins over time windows, GROUP BY and aggregates |
+| 27 | Rewrite a slow report to read payments once | advanced | Medium | 20 min | Query rewrites that scan less, Conditional aggregation, INNER and LEFT joins |
+| 28 | Data quality violations report | advanced | Medium | 20 min | Data quality checks in SQL, Anti-joins: NOT EXISTS vs NOT IN, UNION vs UNION ALL, HAVING |
+| 29 | End-of-day balances with carry-forward | advanced | Hard | 25 min | Running totals and window frames, Dates, date_trunc and calendars, INNER and LEFT joins |
+| 30 | Fact load: surrogate keys from an SCD Type 2 dimension | advanced | Hard | 20 min | Fact loads: surrogate keys and unknown members, As-of joins (value in effect at a time), NULL logic and COALESCE |
 
 ### SQL practice on public sites
 
@@ -286,7 +289,7 @@ Industry · Must know
 
 Ranking · Must know
 
-- Read: [Snowflake: QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
+- Read: [Snowflake QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
 - Practice: [Third Transaction](https://datalemur.com/questions/sql-third-transaction) (DataLemur, Interview), [Highest Grossing](https://datalemur.com/questions/sql-highest-grossing) (DataLemur, Interview), [Department Highest Salary](https://leetcode.com/problems/department-highest-salary/) (LeetCode, Medium)
 - Interview questions: What does QUALIFY do in Snowflake?
 - Real industry problem: Each user’s third transaction; top 2 products per category.
@@ -410,7 +413,7 @@ Industry · Must know
 
 Ranking · Must know
 
-- Read: [Snowflake: QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
+- Read: [Snowflake QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
 - Practice: [Frequently Purchased Pairs](https://datalemur.com/questions/frequently-purchased-pairs) (DataLemur, Interview), [Duplicate Emails](https://leetcode.com/problems/duplicate-emails/) (LeetCode, Easy)
 - Interview questions: How do you deduplicate a 1 TB table efficiently?
 - Real industry problem: Daily snapshot loads duplicate rows; keep the latest per key.
@@ -555,6 +558,20 @@ Must know · about 50 min
 - Outcome: Can make a script fail loudly and recover predictably.
 - Mastered when: Explain your error-handling strategy for a nightly job.
 
+#### Platform foundations: Git and GitHub for data engineers
+
+Must know · about 50 min
+
+- Learn: Commits, the staging area, branches, remotes, fetch vs pull, merge vs rebase, resolving conflicts, .gitignore (never commit secrets, data dumps or .env), reverting vs resetting, tags, and the pull-request flow with code review. Commit messages describe the why; one logical change per commit.
+- Read: [Pro Git book](https://git-scm.com/book/en/v2), [GitHub flow (branches and pull requests)](https://docs.github.com/en/get-started/using-github/github-flow), [Merging vs rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)
+- Watch: [ITVersity: search "git github tutorial"](https://www.youtube.com/@itversity/search?query=git%20github%20tutorial)
+- Code: In a practice repo: create a feature branch, make 3 commits, rebase onto an updated main, resolve a deliberate conflict in a SQL file, squash two commits and open a pull request with a clear description.
+- Mini project / lab: Put your P1 project on GitHub with a README (architecture diagram, how to run, data-quality checks, trade-offs), a .gitignore that excludes credentials and data, and a protected main branch that only accepts reviewed pull requests.
+- Common production failure: A credential pushed to a public repository. Fix: rotate the credential first (history rewriting does not make it safe), then remove it from history and add secret scanning plus a .gitignore rule.
+- Interview questions: Merge vs rebase: when would you use each? | You committed a secret: what do you do? | git revert vs git reset? | What do you look for when reviewing a teammate’s pipeline PR? | How do you resolve a merge conflict in a dbt model?
+- Outcome: Can work in a shared repository through branches and reviewed pull requests without losing work.
+- Mastered when: Without notes, recover from a bad commit on a branch (revert), resolve a conflict and explain merge vs rebase in 2 minutes.
+
 #### Python: APIs, boto3 and concurrency
 
 Good to know · about 50 min
@@ -612,14 +629,171 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: Navigate files and permissions; inspect processes and logs; use pipes, grep, find, curl, jq, environment variables, exit codes and safe shell quoting. Write Bash scripts with arguments, functions, conditionals, loops, traps, temporary files and explicit failure handling.
-- Read: [Ubuntu command line for beginners](https://ubuntu.com/tutorials/command-line-for-beginners)
+- Read: [Ubuntu command line for beginners](https://ubuntu.com/tutorials/command-line-for-beginners), [GNU Bash Reference Manual](https://www.gnu.org/software/bash/manual/bash.html)
 - Watch: [ITVersity: search "Linux Bash shell scripting data engineering"](https://www.youtube.com/@itversity/search?query=Linux%20Bash%20shell%20scripting%20data%20engineering)
 - Code: Write a reusable Bash script that finds failed ETL log lines, extracts timestamps, counts errors by component and exits non-zero when failures exceed a threshold.
 - Mini project / lab: Use a temporary folder of JSONL logs to combine find, jq, grep, sort and uniq; add argument validation, a cleanup trap and a dry-run option; document each pipeline stage.
-- b: a
 - Interview questions: How do pipes and exit codes affect a shell pipeline? | How do quoting and word splitting cause bugs? | How would you inspect a process consuming memory? | How do you make a scheduled shell task safe to rerun?
 - Outcome: Can inspect a Linux-based job and write a safe, repeatable shell automation script.
 - Mastered when: From a terminal, run the script on sample logs, handle an invalid argument and explain its exit code.
+
+## Modeling & DE core
+
+#### Modeling & DE core: OLTP vs OLAP, normalization and denormalization
+
+Must know · about 50 min
+
+- Learn: OLTP (many small writes, row stores, normalized to 3NF, strict constraints) vs OLAP (large scans and aggregates, columnar stores, denormalized for reads). 1NF, 2NF, 3NF with examples; update, insert and delete anomalies; why warehouses deliberately denormalize.
+- Read: [OLTP vs OLAP](https://aws.amazon.com/compare/the-difference-between-olap-and-oltp/), [Database normalization description (1NF-3NF)](https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description)
+- Watch: [Seattle Data Guy: search "OLTP vs OLAP, normalization and denormalization"](https://www.youtube.com/@SeattleDataGuy/search?query=OLTP%20vs%20OLAP%2C%20normalization%20and%20denormalization)
+- Code: Take a flat orders spreadsheet (order_id, customer_name, customer_city, product_name, category, qty, price) and normalize it to 3NF in PostgreSQL DDL with primary and foreign keys. Then write the denormalized reporting view.
+- Mini project / lab: Load 1,000 generated rows into both shapes; compare a revenue-by-city query on each with EXPLAIN and note the joins saved by the denormalized shape.
+- Example: OLTP: Swiggy order placement writes one order row in milliseconds.
+OLAP: "revenue per city per week for 2 years" scans millions of rows and reads 3 columns.
+- Interview questions: OLTP vs OLAP: give two examples of each from an e-commerce company. | What is 3NF and why do warehouses break it? | Row store vs column store: which for which workload? | What anomaly does normalization prevent?
+- Outcome: Can explain why an application database and an analytics warehouse are modeled differently.
+- Mastered when: Normalize a 7-column flat table to 3NF on paper in 5 minutes and name each functional dependency you removed.
+
+#### Modeling & DE core: Dimensional modeling: grain, facts, dimensions, star vs snowflake
+
+Must know · about 50 min
+
+- Learn: Kimball four-step design: choose the business process, declare the grain, identify dimensions, identify facts. Fact tables hold measurements at one grain; dimensions hold descriptive context. Star schema (denormalized dimensions, one join per dimension) vs snowflake schema (normalized dimensions, more joins, less redundancy).
+- Read: [Kimball dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/), [Kimball: declare the grain](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/)
+- Watch: [Seattle Data Guy: search "Dimensional modeling: grain, facts, dimensions, star vs snowflake"](https://www.youtube.com/@SeattleDataGuy/search?query=Dimensional%20modeling%3A%20grain%2C%20facts%2C%20dimensions%2C%20star%20vs%20snowflake)
+- Code: Design a star schema for food-delivery orders: fact_order_line at one row per item per order, with dim_customer, dim_restaurant, dim_date, dim_delivery_partner. Write the DDL and one example query per dimension.
+- Mini project / lab: Snowflake the restaurant dimension (restaurant -> area -> city) and compare query complexity and storage against the star version; write down which you would choose and why.
+- Common production failure: Revenue doubled after joining an order-level fact to an item-level table (grain mismatch / fan-out). Fix: aggregate to a common grain before joining and add a row-count reconciliation test.
+- Interview questions: What is grain and why must it be declared first? | Star vs snowflake schema: trade-offs? | Fact vs dimension table? | What happens if you mix two grains in one fact table?
+- Outcome: Can design a star schema for a business process with a single, explicit grain.
+- Mastered when: Given a new process (ride bookings), state the grain, 4 dimensions and 3 facts within 5 minutes.
+
+#### Modeling & DE core: Fact and dimension patterns: keys, fact types, additivity
+
+Must know · about 50 min
+
+- Learn: Transaction, periodic snapshot and accumulating snapshot facts; additive, semi-additive (balances) and non-additive (ratios) measures; factless facts; surrogate vs natural keys; conformed, degenerate, junk and role-playing dimensions; bridge tables for many-to-many; the unknown member row.
+- Read: [Kimball dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/), [Kimball: periodic snapshot fact tables](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table/)
+- Watch: [Seattle Data Guy: search "Fact and dimension patterns: keys, fact types, additivity"](https://www.youtube.com/@SeattleDataGuy/search?query=Fact%20and%20dimension%20patterns%3A%20keys%2C%20fact%20types%2C%20additivity)
+- Code: Model a bank account: a transaction fact, a daily balance periodic snapshot and an accumulating snapshot for loan applications (applied, approved, disbursed dates). Mark each measure additive, semi-additive or non-additive.
+- Mini project / lab: Generate surrogate keys for dim_customer, map late facts to an "unknown" member (key -1) and show that the fact load never drops rows.
+- Interview questions: Why use surrogate keys instead of natural keys? | Can you SUM an account balance across dates? Why not? | What is a degenerate dimension? | What is a role-playing dimension (order date vs ship date)? | When do you need a bridge table?
+- Outcome: Can choose the right fact type and key strategy for a given business question.
+- Mastered when: Explain the three fact table types with one fintech example each, without notes.
+
+#### Modeling & DE core: Slowly changing dimensions: Types 0, 1, 2, 3 and 6
+
+Must know · about 50 min
+
+- Learn: SCD Type 0 (never change), 1 (overwrite), 2 (new row with valid_from, valid_to, is_current), 3 (previous-value column) and 6 (hybrid). Choosing a type per attribute, point-in-time joins from facts to SCD2 dimensions, late-arriving dimension rows and hash-based change detection.
+- Read: [Kimball: Type 2 slowly changing dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/), [Snapshots](https://docs.getdbt.com/docs/build/snapshots)
+- Watch: [Seattle Data Guy: search "Slowly changing dimensions: Types 0, 1, 2, 3 and 6"](https://www.youtube.com/@SeattleDataGuy/search?query=Slowly%20changing%20dimensions%3A%20Types%200%2C%201%2C%202%2C%203%20and%206)
+- Code: In PostgreSQL write an SCD2 load for dim_customer in two statements (expire changed rows, insert new versions) and an SCD1 overwrite for email. Make it idempotent: running it twice produces the same table.
+- Mini project / lab: Replay 3 daily customer extracts with city changes; join a fact to the dimension "as of" the order date and prove that old orders keep the old city.
+- Example: -- expire changed rows
+UPDATE dim_customer d SET valid_to = s.load_date, is_current = false
+FROM stg_customer s
+WHERE d.customer_id = s.customer_id AND d.is_current AND d.row_hash <> s.row_hash;
+-- insert new versions (new and changed customers)
+INSERT INTO dim_customer (customer_id, city, row_hash, valid_from, valid_to, is_current)
+SELECT s.customer_id, s.city, s.row_hash, s.load_date, NULL, true
+FROM stg_customer s LEFT JOIN dim_customer d ON d.customer_id = s.customer_id AND d.is_current
+WHERE d.customer_id IS NULL;
+- Interview questions: SCD1 vs SCD2: when to use each? | How do you join a fact to an SCD2 dimension correctly? | How do you detect changes efficiently across 50 columns? | How do you handle a late-arriving dimension record? | How does a dbt snapshot implement SCD2?
+- Outcome: Can implement and query SCD Type 1 and Type 2 correctly and idempotently.
+- Mastered when: Write the SCD2 expire + insert SQL from memory in under 10 minutes and run it twice with the same input.
+
+#### Modeling & DE core: ETL vs ELT; data lake vs warehouse vs lakehouse; medallion
+
+Must know · about 50 min
+
+- Learn: ETL (transform before load) vs ELT (load raw, transform in the warehouse with SQL/dbt). Data lake (cheap object storage, any format, schema-on-read), data warehouse (managed, schema-on-write, fast SQL), lakehouse (open table formats such as Delta or Iceberg adding ACID, schema enforcement and time travel to the lake). Medallion layers: bronze (raw, append-only), silver (cleaned, deduplicated, conformed), gold (business-level marts).
+- Read: [ETL vs ELT](https://aws.amazon.com/compare/the-difference-between-etl-and-elt/), [Data warehouse vs data lake vs data mart](https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/), [What is a data lakehouse?](https://www.databricks.com/blog/what-is-data-lakehouse), [What is a medallion architecture?](https://www.databricks.com/blog/what-is-medallion-architecture)
+- Watch: [Seattle Data Guy: search "ETL vs ELT; data lake vs warehouse vs lakehouse; medallion"](https://www.youtube.com/@SeattleDataGuy/search?query=ETL%20vs%20ELT%3B%20data%20lake%20vs%20warehouse%20vs%20lakehouse%3B%20medallion)
+- Code: Draw one pipeline twice, as ETL (Python transforms then load) and as ELT (load raw to warehouse, dbt transforms). List what changes for reprocessing, cost, latency and who can change the logic.
+- Mini project / lab: Lay out S3 or local folders for bronze/silver/gold for an orders feed: file format, partition keys, retention and which layer each team reads.
+- Interview questions: ETL vs ELT: why has ELT become common? | Data lake vs data warehouse vs lakehouse? | What goes in bronze, silver and gold? | Why keep raw data immutable? | What does Delta Lake or Iceberg add to a data lake?
+- Outcome: Can choose and defend an architecture for a given team size, latency and budget.
+- Mastered when: Explain lake vs warehouse vs lakehouse in 2 minutes with one trade-off each, then sketch medallion layers for a payments feed.
+
+#### Modeling & DE core: Batch vs streaming, CDC, incremental loads and idempotency
+
+Must know · about 50 min
+
+- Learn: Batch vs micro-batch vs streaming and how freshness requirements decide. Full load vs incremental (high-water mark on updated_at, CDC). Query-based vs log-based CDC (Debezium reading the database log captures deletes). Idempotency: rerunning a load gives the same result (MERGE / delete-insert by partition, not blind INSERT). Late-arriving data with lookback windows; replay and recovery after a half-finished run.
+- Read: [Debezium: log-based change data capture features](https://debezium.io/documentation/reference/stable/features.html), [Dag Runs (catchup, backfill, data intervals)](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html)
+- Watch: [Seattle Data Guy: search "Batch vs streaming, CDC, incremental loads and idempotency"](https://www.youtube.com/@SeattleDataGuy/search?query=Batch%20vs%20streaming%2C%20CDC%2C%20incremental%20loads%20and%20idempotency)
+- Code: Write an incremental load in SQL using a watermark table: read rows with updated_at > last watermark minus a 2-day lookback, MERGE into the target and advance the watermark only after success.
+- Mini project / lab: Kill the load halfway (simulate an error after the MERGE but before the watermark update), rerun it and prove there are no duplicates and no missed rows with a reconciliation query.
+- Common production failure: Watermark advanced before the load committed; the rerun skipped a window and rows went missing. Fix: commit data and watermark in one transaction, or advance the watermark only after a successful, verified load.
+- Interview questions: Full vs incremental load: trade-offs? | How do you capture hard deletes from a source? | What makes a pipeline idempotent? | A job failed halfway: how do you recover without duplicates? | How do you handle late-arriving records in an incremental load? | When is streaming worth its cost?
+- Outcome: Can build an incremental, idempotent load and recover it safely after a failure.
+- Mastered when: Explain watermark + lookback + MERGE and walk through recovery from a half-finished run, without notes.
+
+#### Modeling & DE core: Data quality, validation and source-to-target reconciliation
+
+Must know · about 50 min
+
+- Learn: Quality dimensions: completeness, uniqueness, validity, consistency, accuracy, timeliness. Where checks run (ingest, transform, publish) and what happens on failure (block, quarantine, warn). Source-to-target reconciliation: row counts, sums of key measures, distinct keys, hash totals by partition. Data contracts between producers and consumers. Tools: dbt tests, Great Expectations, SQL assertions.
+- Read: [Great Expectations documentation](https://docs.greatexpectations.io/docs/home/), [Data tests](https://docs.getdbt.com/docs/build/data-tests), [Data Contract specification](https://datacontract.com/)
+- Watch: [Seattle Data Guy: search "Data quality, validation and source-to-target reconciliation"](https://www.youtube.com/@SeattleDataGuy/search?query=Data%20quality%2C%20validation%20and%20source-to-target%20reconciliation)
+- Code: Write 6 SQL checks for an orders table: no null order_id, unique order_id, amount >= 0, valid status values, every customer_id exists in dim_customer, and freshness (max(order_ts) within 2 hours).
+- Mini project / lab: Build a reconciliation report comparing a source and target table by day: counts, revenue sums and missing keys in each direction; seed 3 deliberate mismatches and find them all.
+- Interview questions: What data-quality checks do you run on every pipeline? | How do you investigate a source-to-target count mismatch? | Block vs warn vs quarantine: how do you decide? | What is a data contract? | How do you handle duplicates and missing records?
+- Outcome: Can design layered quality checks and investigate a source-to-target mismatch systematically.
+- Mastered when: Given a 2% revenue mismatch between source and warehouse, list your investigation steps in order in under 5 minutes.
+
+#### Modeling & DE core: Distributed fundamentals: ACID, CAP, partitioning, skew and file formats
+
+Must know · about 50 min
+
+- Learn: ACID and isolation levels (read committed, repeatable read, serializable) vs BASE; CAP and why partitions force a choice between consistency and availability; horizontal partitioning and sharding; replication; data skew and hot keys; row vs columnar formats (CSV, JSON, Avro, Parquet, ORC), compression, predicate pushdown and the small-files problem.
+- Read: [PostgreSQL: transaction isolation (ACID in practice)](https://www.postgresql.org/docs/current/transaction-iso.html), [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem), [Apache Parquet documentation](https://parquet.apache.org/docs/)
+- Watch: [Seattle Data Guy: search "Distributed fundamentals: ACID, CAP, partitioning, skew and file formats"](https://www.youtube.com/@SeattleDataGuy/search?query=Distributed%20fundamentals%3A%20ACID%2C%20CAP%2C%20partitioning%2C%20skew%20and%20file%20formats)
+- Code: Write a 1-page comparison of CSV, JSON, Avro and Parquet (schema, splittable, compression, read pattern, schema evolution). Show two PostgreSQL sessions producing a lost update at read committed and fix it with SELECT ... FOR UPDATE.
+- Mini project / lab: Partition a generated events dataset by date, measure files and sizes, then show how a skewed key (one customer with 40% of rows) would affect a distributed join and two ways to fix it.
+- Interview questions: What does each letter of ACID guarantee? | Explain CAP with a real system. | Why is Parquet faster than CSV for analytics? | What is data skew and how do you detect it? | Why are many small files bad? | Partitioning vs bucketing vs clustering?
+- Outcome: Can reason about correctness and performance of data on distributed systems.
+- Mastered when: Explain ACID, CAP and why columnar formats win for OLAP in 3 minutes total.
+
+#### Modeling & DE core: Data modeling interview round: case studies
+
+Must know · about 50 min
+
+- Learn: The 45-minute modeling round asked by many product companies: clarify business questions, declare grain, draw facts and dimensions, choose SCD types, write 2-3 queries the model must answer, then discuss scale, partitioning, late data and backfills. Practise on India-relevant domains: food delivery, UPI payments, e-commerce returns, ride-hailing, OTT watch history.
+- Read: [Kimball dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/), [donnemartin/system-design-primer](https://github.com/donnemartin/system-design-primer)
+- Watch: [Seattle Data Guy: search "Data modeling interview round: case studies"](https://www.youtube.com/@SeattleDataGuy/search?query=Data%20modeling%20interview%20round%3A%20case%20studies)
+- Code: Timebox 3 case studies to 30 minutes each: (1) UPI payments with refunds and failed transactions, (2) e-commerce orders with partial returns, (3) ride-hailing trips with surge pricing and cancellations. For each: grain, ERD, SCD choice and 2 SQL queries.
+- Mini project / lab: Implement case 1 in PostgreSQL with seed data and answer: daily success rate by bank, refund amount by merchant category, and users who failed 3+ times in 10 minutes.
+- Interview questions: Design a data model for a food delivery app. | How would you model refunds and partial returns? | How would your model change for real-time dashboards? | How do you backfill a new column across 2 years of facts? | Which metrics would break if the grain were wrong?
+- Outcome: Can lead a 45-minute modeling round from vague requirements to a defended schema and queries.
+- Mastered when: Do one case study out loud in 30 minutes with a timer, then score yourself on grain, keys, SCD choice and query correctness.
+
+#### Modeling & DE core: Explaining your pipeline work: project deep-dive and job search
+
+Must know · about 50 min
+
+- Learn: Interviewers at 2 years of experience probe ownership. Prepare STAR stories with numbers for: an ETL/ELT pipeline you designed; a large dataset processed efficiently; a slow SQL query you fixed (before/after time); duplicates and missing records you handled; quality checks you added; a source-to-target mismatch you investigated; scheduling and monitoring; a failed job you reprocessed; how you used Git and code reviews; what made your pipeline reliable. India job search: a one-page ATS-friendly resume with metrics, a complete Naukri and LinkedIn profile with the same keywords, referrals over cold applications, and an honest notice-period answer.
+- Read: [Tech Interview Handbook: behavioral interviews](https://www.techinterviewhandbook.org/behavioral-interview/), [Tech Interview Handbook: resume](https://www.techinterviewhandbook.org/resume/)
+- Watch: [Seattle Data Guy: search "Explaining your pipeline work: project deep-dive and job search"](https://www.youtube.com/@SeattleDataGuy/search?query=Explaining%20your%20pipeline%20work%3A%20project%20deep-dive%20and%20job%20search)
+- Code: Write 10 STAR stories (one per item above), each with a measurable result (rows, runtime, cost or incident count). Rewrite 5 resume bullets as action + tool + measurable impact.
+- Mini project / lab: Record a 3-minute walkthrough of your current or P1 pipeline: source, ingestion, transformation, quality, orchestration, failure handling and one trade-off you would change. Then ask 3 referral contacts at target companies, using the Career outreach drafts.
+- Interview questions: Walk me through a pipeline you built end to end. | Tell me about a time a pipeline failed in production. | How did you improve a slow query? Numbers? | How do you make sure your data is correct? | Why are you leaving and what is your notice period?
+- Outcome: Can tell a crisp, numbers-backed story for every "what companies expect beyond tools" area.
+- Mastered when: Deliver the 3-minute walkthrough and 2 STAR stories to a friend or recording without notes, under time.
+
+#### Modeling & DE core: Governance, lineage, schema evolution and PII
+
+Good to know · about 50 min
+
+- Learn: Data governance: ownership, catalogs, access control, PII classification, masking and retention (India DPDP Act awareness). Lineage: table and column level, why it matters for impact analysis and debugging. Schema evolution: additive vs breaking changes, backward and forward compatibility, schema registries and how Delta or Iceberg handle new columns.
+- Read: [OpenLineage documentation (data lineage)](https://openlineage.io/docs/), [Schema evolution and compatibility](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html), [What is Unity Catalog?](https://docs.databricks.com/aws/en/data-governance/unity-catalog/)
+- Watch: [Seattle Data Guy: search "Governance, lineage, schema evolution and PII"](https://www.youtube.com/@SeattleDataGuy/search?query=Governance%2C%20lineage%2C%20schema%20evolution%20and%20PII)
+- Code: Classify the columns of a customers table (public, internal, PII, sensitive); write a masked view that hides phone and email for analysts.
+- Mini project / lab: Simulate a source adding a column and renaming another; show which loads break, then make the pipeline tolerate additive changes and fail loudly on breaking ones.
+- Interview questions: What is data lineage and how have you used it? | How do you handle schema evolution? | Backward vs forward compatibility? | How do you protect PII in a warehouse? | What is a data catalog for?
+- Outcome: Can explain governance and schema change handling with concrete controls.
+- Mastered when: Describe your response to an upstream breaking schema change from detection to fix.
 
 ## DSA
 
@@ -1725,6 +1899,20 @@ Must know · about 50 min
 - Outcome: Can build event-driven ingestion safely.
 - Mastered when: Explain Lambda limits (time, memory, payload).
 
+#### AWS: Monitoring and alerting: CloudWatch, EventBridge, SNS
+
+Must know · about 50 min
+
+- Learn: CloudWatch metrics, logs (log groups, Logs Insights queries), alarms and dashboards; EventBridge rules on Glue job state changes (FAILED, TIMEOUT) and on Step Functions executions; SNS topics fanning out to email, Slack or PagerDuty; custom metrics for data signals (rows loaded, freshness lag, rejected rows) because "job succeeded" is not "data is right". Glue job bookmarks for safe reruns; timeouts and max concurrency to stop runaway or overlapping runs.
+- Read: [What is Amazon CloudWatch?](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html), [Using Amazon CloudWatch alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html), [Monitoring AWS Glue with CloudWatch metrics](https://docs.aws.amazon.com/glue/latest/dg/monitoring-awsglue-with-cloudwatch-metrics.html), [Automating AWS Glue with EventBridge](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html), [What is Amazon SNS?](https://docs.aws.amazon.com/sns/latest/dg/welcome.html)
+- Watch: [Darshil Parmar: search "aws cloudwatch glue monitoring"](https://www.youtube.com/@DarshilParmar/search?query=aws%20cloudwatch%20glue%20monitoring)
+- Code: Write a Logs Insights query that counts ERROR lines per Glue job per hour; publish a custom metric rows_loaded from a Python job with boto3 put_metric_data; define an alarm that fires when rows_loaded for the UPI settlement job is 0 or 40% below its 7-day average.
+- Mini project / lab: Wire an EventBridge rule for Glue "FAILED" or "TIMEOUT" to an SNS topic with an email subscription; trigger it with a job that raises; then add a freshness alarm (minutes since last successful load > 90) and write a 6-line runbook entry for each alarm.
+- Common production failure: A Glue job "succeeded" while reading zero new files because an upstream prefix changed; nobody noticed for 3 days. Fix: alarm on rows_loaded and freshness, not only on job state.
+- Interview questions: How do you know a pipeline failed at 3 a.m.? | Which metrics would you alarm on besides job failure? | How do Glue job bookmarks make a rerun safe, and when do they not? | How do you avoid alert fatigue? | CloudWatch metrics vs logs vs traces?
+- Outcome: Can make an AWS pipeline page the right person on failure, silent data loss and staleness, with a runbook.
+- Mastered when: Draw the alerting path for one Glue job (metric/event -> alarm/rule -> SNS -> on-call) and name 3 data-level alarms with thresholds.
+
 #### AWS: Orchestration on AWS: Step Functions, EMR
 
 Good to know · about 50 min
@@ -1812,7 +2000,7 @@ Optional · about 50 min
 - Watch: [Darshil Parmar: search "aws lake formation"](https://www.youtube.com/@DarshilParmar/search?query=aws%20lake%20formation)
 - Code: Write how you would give analysts column-level access to curated tables.
 - Mini project / lab: Compare Lake Formation with Unity Catalog.
-- Interview questions: What does Lake Formation add over IAM?
+- Interview questions: What does Lake Formation add over IAM? | How would you give analysts access to a payments table but hide card and phone columns?
 - Outcome: Can describe lake governance on AWS.
 - Mastered when: Explain LF-tags in one minute.
 
@@ -2090,6 +2278,20 @@ Good to know · about 50 min
 - Outcome: Can run dbt in CI with environments.
 - Mastered when: Explain state-based selection.
 
+#### Warehouse migration: Teradata to Snowflake, Databricks or Redshift
+
+Good to know · about 50 min
+
+- Learn: Map Teradata concepts to cloud warehouses: AMPs and primary index -> micro-partitions and clustering keys (Snowflake), distribution and sort keys (Redshift), partitioning and liquid clustering (Delta); SET vs MULTISET tables (SET silently drops duplicate rows); BTEQ, FastLoad, MultiLoad and TPT -> COPY INTO, Snowpipe, Auto Loader; QUALIFY, volatile tables, COLLECT STATISTICS and date/CHAR semantics that change on migration. Migration plan: inventory, convert (AWS SCT or scripts), parallel run and reconcile, cut over, decommission.
+- Read: [AWS SCT: using Teradata as a source](https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Source.Teradata.html), [Migrate data applications to Databricks](https://docs.databricks.com/aws/en/migration/), [Snowflake QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
+- Watch: [Seattle Data Guy: search "teradata to snowflake migration"](https://www.youtube.com/@SeattleDataGuy/search?query=teradata%20to%20snowflake%20migration)
+- Code: Convert 3 Teradata scripts to Snowflake SQL: a SET table DDL with a primary index, a BTEQ script with QUALIFY and a volatile table, and a date arithmetic query (DATE - 1, ADD_MONTHS). Note every semantic difference you hit.
+- Mini project / lab: Write the reconciliation pack for a migrated fact table: row counts by business date, SUM of 3 measures, COUNT(DISTINCT key) and a per-partition hash comparison between "Teradata" and "Snowflake" (use two PostgreSQL schemas to simulate), and a cut-over checklist.
+- Common production failure: Counts matched after migration but revenue did not: a Teradata SET table had silently removed exact-duplicate rows, while the new MULTISET-like table kept them. Fix: reconcile sums and distinct keys, not only counts, and decide duplicates explicitly.
+- Interview questions: How would you migrate a Teradata warehouse to Snowflake or Databricks? | What does a Teradata primary index map to in Snowflake and Redshift? | SET vs MULTISET: what breaks if you ignore it? | How do you prove the migrated data is correct? | What would you not lift and shift?
+- Outcome: Can turn Teradata experience into a credible cloud-migration story with a validation plan.
+- Mastered when: Explain your migration plan in 3 minutes, including how you reconcile and when you decide to cut over.
+
 ## Airflow
 
 #### Airflow: Architecture and quick start
@@ -2214,12 +2416,10 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Pull-request workflows, stages/jobs, runners or agents, dependency installation, lint/test/build gates, artifacts, environment promotion, approvals, secret handling and rollback; compare GitHub Actions, Azure Pipelines and Jenkins at the workflow-concept level.
-- Read: [GitHub Actions: understanding workflows](https://docs.github.com/en/actions/about-github-actions/understanding-github-actions)
+- Read: [GitHub Actions: understanding workflows](https://docs.github.com/en/actions/about-github-actions/understanding-github-actions), [Azure Pipelines: what is Azure Pipelines?](https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines), [Jenkins Pipeline documentation](https://www.jenkins.io/doc/book/pipeline/)
 - Watch: [ITVersity: search "CI CD GitHub Actions Azure Pipelines Jenkins data engineering"](https://www.youtube.com/@itversity/search?query=CI%20CD%20GitHub%20Actions%20Azure%20Pipelines%20Jenkins%20data%20engineering)
 - Code: Create a GitHub Actions workflow that installs Python dependencies and runs pytest plus a DAG import check on pull requests; sketch the equivalent stages in Azure Pipelines or a Jenkinsfile.
 - Mini project / lab: Add a failing test and verify the workflow blocks the merge; define a separate deployment stage with an approval gate and document short-lived credentials, artifact promotion and rollback.
-- a: z
-- j: e
 - Interview questions: What should run on every pull request? | How do GitHub Actions, Azure Pipelines and Jenkins represent stages and agents? | How do you keep credentials out of CI logs? | How would you test a data pipeline without production data?
 - Outcome: Can design portable CI/CD checks and explain how a tested artifact moves safely between environments.
 - Mastered when: Show a failing check that blocks promotion, then a passing pipeline and a safe rollback path.
@@ -2423,7 +2623,7 @@ AWS S3 + Snowflake + dbt + Airflow. An Airflow-orchestrated S3 -> Snowflake -> d
 
 ## Interview practice
 
-- Self-mocks (planned weekly on days with 2 hours or more, once you have evidence): SQL live-coding mock; PySpark and Spark internals mock; System design: batch lakehouse; Databricks and Delta mock; Snowflake and dbt mock; Airflow and AWS mock; Behavioral and project deep-dive; DSA timed round; Full loop; Weakest-skill mock.
+- Self-mocks (planned weekly on days with 2 hours or more, once you have evidence): SQL live-coding mock; Data modeling round; PySpark and Spark internals mock; System design: batch lakehouse; Databricks and Delta mock; Snowflake and dbt mock; Airflow and AWS mock; Behavioral and project deep-dive; DSA timed round; Full loop; Production troubleshooting round; Weakest-skill mock.
 - Mock panels: Senior Data Engineer, Staff Data Engineer, Principal Data Engineer, Engineering Manager, Data Platform Architect, SQL Specialist, Python Specialist. 30 AI-written questions with follow-ups; coding rounds are graded in the lab.
-- Incident labs: Revenue doubled overnight; A 5-minute Spark job now takes 45 minutes; Snowflake spend tripled in a week; Incremental load silently misses rows; A mobile release broke the JSON contract.
+- Incident labs: Revenue doubled overnight; A 5-minute Spark job now takes 45 minutes; Snowflake spend tripled in a week; Incremental load silently misses rows; A mobile release broke the JSON contract; A 20-second settlement query now takes 14 minutes; Warehouse UPI counts do not match the switch report; Finance loaded a half-written settlement file.
 - Every question in Stack is AI-written practice unless it shows a source link and a report date.

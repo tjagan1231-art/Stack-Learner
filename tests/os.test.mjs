@@ -68,6 +68,30 @@ test('unit order covers every unit exactly once', () => {
   assert.deepEqual([...UNIT_ORDER].sort(), units.map((u) => u.id).sort())
 })
 
+test('unit extras are label and text pairs, not resource ids', () => {
+  for (const unit of units)
+    for (const extra of unit.extras) assert.ok(Array.isArray(extra) && extra.length === 2 && extra.every((part) => typeof part === 'string'), unit.id)
+})
+
+test('every lesson teaches, practises, asks interview questions and has a mastery check', () => {
+  const skills = new Set(SKILLS.map((skill) => skill.id))
+  for (const unit of units) {
+    assert.ok(skills.has(unit.skill), `${unit.id} skill`)
+    for (const field of ['learn', 'code', 'lab', 'outcome', 'check']) assert.ok(unit[field]?.length > 20, `${unit.id} ${field}`)
+    assert.ok(unit.interview.length >= 2, `${unit.id} needs interview questions`)
+    assert.ok(unit.read.length >= 1, `${unit.id} needs a resource`)
+  }
+})
+
+test('the data modeling track is planned and its mastery checks build readiness', () => {
+  const modelingUnits = units.filter((u) => u.skill === 'modeling').map((u) => u.id)
+  assert.ok(minutesBy(planned(buildPlan(emptyOs(), DAY)), 'modeling') > 0, 'modeling lessons appear in the 14-day forecast')
+  const before = readiness(emptyOs(), [], DAY).skills.find((skill) => skill.id === 'modeling')
+  const after = readiness(withEvents(learnAll(modelingUnits, DAY)), [], DAY).skills.find((skill) => skill.id === 'modeling')
+  assert.equal(before.value, 0)
+  assert.equal(after.value, 100)
+})
+
 test('there is no end date: any day, including years ahead, gets a full rolling plan', () => {
   for (const date of ['2026-11-05', '2027-02-01', '2030-06-15']) {
     const plan = buildPlan(emptyOs(), date)
@@ -133,7 +157,7 @@ test('graded lab problems are planned, completed by an independent pass and come
   assert.ok(!today(state, addDays(DAY, 1)).blocks.some((item) => item.problemId === first.id && !item.review), 'not taught again')
   const review = today(state, addDays(DAY, 3)).blocks.find((item) => item.problemId === first.id)
   assert.equal(review?.review, true, 'due for a re-solve after 3 days')
-  const hinted = { ...state, lab: { ...state.lab, hints: { [sqlProblems[1].id]: 1 } } }
+  const hinted = { ...state, lab: { ...state.lab, hints: { [sqlProblems[1].id]: 1 }, helped: { [sqlProblems[1].id]: DAY } } }
   const assisted = pass(hinted, sqlProblems[1], DAY)
   assert.ok(!assisted.os.events.some((event) => event.k === `lp:${sqlProblems[1].id}`), 'a pass with hints is not an independent solve')
 })

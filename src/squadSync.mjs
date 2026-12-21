@@ -2,8 +2,10 @@
 // Opt-in only; without a squad nothing leaves the device.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { squadNews, squadStats } from './os/squad.mjs'
+import { CONFIG_EVENT, configProblem, connect, envConfig, isNetwork, readConfig, readJson, storeConfig, writeJson } from './supabaseClient.mjs'
 
-const CONFIG_KEY = 'stack-squad-config'
+export { configProblem }
+
 const SQUAD_KEY = 'stack-squad'
 const SOUND_KEY = 'stack-squad-sound'
 // Updates made offline wait here (survives app restarts) until they reach Supabase.
@@ -13,54 +15,6 @@ const FEED_LIMIT = 50
 const MEMBER_FIELDS = 'user_id, display_name, sharing, stats, updated_at'
 const EVENT_FIELDS = 'id, user_id, kind, title, created_at'
 
-const readJson = (key) => {
-  try {
-    return JSON.parse(localStorage.getItem(key))
-  } catch {
-    return null
-  }
-}
-const writeJson = (key, value) => (value ? localStorage.setItem(key, JSON.stringify(value)) : localStorage.removeItem(key))
-
-const envConfig = () => {
-  const url = import.meta.env.VITE_SUPABASE_URL
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY
-  return url && key ? { url, key, fromEnv: true } : null
-}
-
-const jwtRole = (key) => {
-  try {
-    return JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role
-  } catch {
-    return null
-  }
-}
-
-export function configProblem(url, key) {
-  let parsed
-  try {
-    parsed = new URL(url.trim())
-  } catch {
-    return 'Enter the Project URL, for example https://abcd.supabase.co'
-  }
-  if (parsed.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(parsed.hostname)) return 'The Project URL must start with https://'
-  const value = key.trim()
-  if (!/^[\w.-]{20,}$/.test(value)) return 'Paste the anon (public) or publishable key.'
-  // A secret key in a browser app would bypass every privacy rule.
-  if (value.startsWith('sb_secret_') || jwtRole(value) === 'service_role') return 'That is a secret key. Use the anon (public) or publishable key instead.'
-  return ''
-}
-
-let cached = null
-async function connect(config) {
-  if (cached?.url === config.url && cached.key === config.key) return cached.client
-  const { createClient } = await import('@supabase/supabase-js')
-  const client = createClient(config.url, config.key, { auth: { storageKey: 'stack-squad-auth', persistSession: true, autoRefreshToken: true } })
-  cached = { url: config.url, key: config.key, client }
-  return client
-}
-
-const isNetwork = (problem) => /failed to fetch|networkerror|load failed|network request failed/i.test(problem?.message || String(problem))
 const OFFLINE = "You're offline. Your ticks are saved and will be sent to the squad when you're back online."
 
 const outbox = () => readJson(OUTBOX_KEY) || []
@@ -154,7 +108,7 @@ function playChime(kind) {
 }
 
 export function useSquad(state, date) {
-  const [config, setConfig] = useState(() => envConfig() || readJson(CONFIG_KEY))
+  const [config, setConfig] = useState(readConfig)
   const [squad, setSquad] = useState(() => readJson(SQUAD_KEY))
   const [members, setMembers] = useState([])
   const [feed, setFeed] = useState([])
@@ -249,8 +203,17 @@ export function useSquad(state, date) {
 
   useEffect(() => {
     const back = () => setReconnect((count) => count + 1)
+    // Settings can connect a project too; pick it up without a reload.
+    const reconfigure = () => setConfig((current) => {
+      const next = readConfig()
+      return current?.url === next?.url && current?.key === next?.key ? current : next
+    })
     window.addEventListener('online', back)
-    return () => window.removeEventListener('online', back)
+    window.addEventListener(CONFIG_EVENT, reconfigure)
+    return () => {
+      window.removeEventListener('online', back)
+      window.removeEventListener(CONFIG_EVENT, reconfigure)
+    }
   }, [])
 
   const registerPush = useCallback(async () => {
@@ -410,14 +373,14 @@ export function useSquad(state, date) {
         return false
       }
       const value = { url: url.trim().replace(/\/+$/, ''), key: key.trim() }
-      writeJson(CONFIG_KEY, value)
       setConfig(value)
+      storeConfig(value)
       setError('')
       return true
     },
     forgetConfig() {
-      writeJson(CONFIG_KEY, null)
       setConfig(envConfig())
+      storeConfig(null)
     },
     create: (squadName, displayName, share) => enter('create_squad', { squad_name: squadName, member_name: displayName, share }, displayName, share),
     join: (code, displayName, share) => enter('join_squad', { invite: code, member_name: displayName, share }, displayName, share),
