@@ -5,6 +5,7 @@ import { concepts } from '../data/lab/concepts.mjs'
 import { labProblems } from '../lab/mastery.mjs'
 import { projectTasks, projectMeta } from '../data/os/projectTasks.mjs'
 import { incidents } from '../data/incidents.mjs'
+import { cases } from '../data/cases.mjs'
 import { questions } from '../data/questions.mjs'
 import { QUESTIONS } from '../data/simulator.mjs'
 import { skillName } from './describe.mjs'
@@ -15,6 +16,7 @@ export const SEARCH_TYPES = [
   ['concept', 'Concepts'],
   ['project', 'Projects'],
   ['incident', 'Incidents'],
+  ['case', 'Cases'],
   ['question', 'Interview questions'],
   ['note', 'Your notes'],
 ]
@@ -49,7 +51,7 @@ export function buildIndex(notes = {}) {
       title: task.title,
       subtitle: `${projectMeta[task.project].code} ${projectMeta[task.project].name}`,
       text: [task.deliverable, task.proof, ...task.checklist].join(' '),
-      route: ['build', null],
+      route: ['build', task.id],
     })),
     ...incidents.map((incident) => ({
       type: 'incident',
@@ -57,10 +59,18 @@ export function buildIndex(notes = {}) {
       title: incident.title,
       subtitle: `Incident lab · ${incident.stack.join(', ')}`,
       text: [incident.page, incident.architecture].join(' '),
-      route: ['interview', 'incidents'],
+      route: ['interview', `incidents:${incident.id}`],
     })),
-    ...questions.map((question) => ({ type: 'question', id: question.id, title: question.prompt, subtitle: `Recall card · ${question.area}`, text: question.spoken, route: ['interview', 'recall'] })),
-    ...QUESTIONS.map((question) => ({ type: 'question', id: question.id, title: question.prompt, subtitle: 'Mock panel question', text: (question.followUps || []).join(' '), route: ['interview', 'simulator'] })),
+    ...cases.map((item) => ({
+      type: 'case',
+      id: item.id,
+      title: item.title,
+      subtitle: `${item.kind === 'design' ? 'System design' : 'Data modeling'} · ${item.topic}`,
+      text: [item.prompt, ...item.constraints, notes[`case:${item.id}`] || ''].join(' '),
+      route: ['interview', `cases:${item.id}`],
+    })),
+    ...questions.map((question) => ({ type: 'question', id: question.id, title: question.prompt, subtitle: `Recall card · ${question.area}`, text: question.spoken, route: ['interview', `recall:${question.id}`] })),
+    ...QUESTIONS.map((question) => ({ type: 'question', id: question.id, title: question.prompt, subtitle: 'Mock panel question', text: (question.followUps || []).join(' '), route: ['interview', `simulator:${question.id}`] })),
     ...Object.entries(notes)
       .filter(([key, text]) => key.startsWith('lesson:') && unitById[key.slice(7)] && text.trim())
       .map(([key, text]) => ({ type: 'note', id: key, title: `Note: ${unitById[key.slice(7)].subtopic}`, subtitle: 'Your note', text, route: ['learn', key.slice(7)] })),

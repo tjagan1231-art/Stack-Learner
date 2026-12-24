@@ -2,12 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { addDays, initialState, validateBackup, GOAL_IDS, LEVEL_IDS } from '../src/engine.mjs'
 import { unitById } from '../src/data/os/units.mjs'
+import { fieldNotes } from '../src/data/os/fieldNotes.mjs'
+import { practiceLinks } from '../src/data/os/practiceLinks.mjs'
+import { sqlDays } from '../src/data/os/sql.mjs'
+import { dsaDays, problemList } from '../src/data/os/dsa.mjs'
+import { traces } from '../src/os/traces.mjs'
+import { SESSION_MODES } from '../src/os/validate.mjs'
 import { sqlProblems } from '../src/data/lab/sqlProblems.mjs'
 import { UNIT_ORDER, GOALS, LEVELS, buildPlan, today, emptyOs, indexEvents, setEvent } from '../src/os/engine.mjs'
 import { LADDER, rateRevision, revisionSchedule, dueRevisions } from '../src/os/revision.mjs'
-import { lessonSteps, dayOutline, completion, resumeTarget, skillReport, recommendations, dayFocus, consistency, MIN_EVIDENCE } from '../src/os/learn.mjs'
+import { lessonSteps, dayOutline, completion, resumeTarget, skillReport, recommendations, dayFocus, consistency, MIN_EVIDENCE, practiceAreas } from '../src/os/learn.mjs'
 import { buildIndex, search } from '../src/os/search.mjs'
-import { recordAttempt } from '../src/lab/mastery.mjs'
+import { labProblemById, recordAttempt } from '../src/lab/mastery.mjs'
+import { diagnostic } from '../src/lab/coaching.mjs'
 
 const DAY = '2026-12-07'
 const stateWith = (os, extra = {}) => ({ ...initialState(), os: { ...emptyOs(), ...os }, ...extra })
@@ -36,6 +43,101 @@ test('revision gaps grow 1, 3, 7, 14, 30, 60 days with good recall and reset aft
   const hard = rateRevision({ level: 2 }, 'Hard', DAY)
   assert.equal(hard.due, addDays(DAY, LADDER[1]), 'hard repeats the last gap instead of growing it')
   assert.equal(rateRevision({ level: 1 }, 'Easy', DAY).due, addDays(DAY, LADDER[3]), 'easy skips a step')
+})
+
+test('the skill check respects experience, skips independent passes and offers an unseen transfer', () => {
+  let state = initialState()
+  state.settings.level = 'expert'
+  const expert = diagnostic(state, 'sql', DAY)
+  assert.equal(expert.next.problem.level, 'advanced')
+  assert.equal(today(state, DAY).next.skill, 'sql')
+  assert.equal(labProblemById[today(state, DAY).next.problemId].level, 'advanced')
+  for (const step of expert.steps) state = pass(state, step.problem, DAY)
+  const completed = diagnostic(state, 'sql', DAY)
+  assert.equal(completed.next, undefined)
+  assert.ok(completed.transfer && !state.lab.attempts.some((item) => item.id === completed.transfer.id))
+  state.settings.coding = 'new'
+  assert.equal(diagnostic(state, 'python', DAY).next.problem.level, 'foundation')
+  assert.equal(validateBackup(state).settings.level, 'expert')
+})
+
+test('session styles fit the selected budget, keep review-only clean and survive a round trip', () => {
+  for (const level of LEVEL_IDS) for (const mode of Object.keys(SESSION_MODES)) for (const minutes of [10, 20, 45, 120]) {
+    const state = stateWith({ modes: { [DAY]: mode }, daily: { [DAY]: minutes }, events: learn(['py-01'], addDays(DAY, -1)) })
+    state.settings.level = level
+    const now = buildPlan(validateBackup(state).os, DAY, { settings: state.settings, horizon: 1 }).days[0]
+    assert.ok(now.blocks.reduce((n, b) => n + b.minutes, 0) <= minutes, `${level}/${mode}: ${minutes}`)
+    if (mode === 'review') assert.ok(now.blocks.every((b) => b.kind === 'revise' || b.kind.endsWith('resolve') || b.review))
+    if (mode === 'light') assert.equal(now.blocks.length, 1)
+    if (mode === 'interview') assert.ok(now.blocks.some((b) => b.kind === 'mock' || b.kind === 'drill'))
+  }
+  assert.throws(() => validateBackup(stateWith({ modes: { [DAY]: 'invalid' } })), /session mode/)
+})
+
+test('a recent unsolved draft takes precedence, not a submitted solution or an intentional session change', () => {
+  const state = stateWith({}, { lessons: { 'sp-05': { step: 1, at: DAY, edited: Date.parse(`${DAY}T08:00:00Z`) } } })
+  state.lab.drafts['sql-f01'] = 'SELECT 1'
+  state.lab.draftTimes['sql-f01'] = Date.parse(`${DAY}T09:00:00Z`)
+  assert.equal(resumeTarget(state, today(state, DAY)).kind, 'draft')
+  const done = pass(state, sqlProblems[0], DAY)
+  assert.equal(resumeTarget(done, today(done, DAY)).unitId, 'sp-05')
+  state.os.modes[DAY] = 'interview'
+  assert.equal(resumeTarget(state, today(state, DAY)).block.kind, 'mock')
+})
+
+test('every lesson has a distinct prediction and each simulation changes the worked example', () => {
+  for (const day of sqlDays) assert.equal(labProblemById[practiceLinks[day.id]].skill, 'sql')
+  for (const [id, problem] of Object.entries(practiceLinks)) if (id.startsWith('dsa-')) assert.equal(labProblemById[problem].skill, 'python')
+  const predictions = new Set()
+  for (const id of UNIT_ORDER) {
+    const item = fieldNotes[id]
+    assert.ok(item?.predict && item.decision && item.change, id)
+    assert.ok(!predictions.has(item.predict), id)
+    predictions.add(item.predict)
+  }
+  for (const trace of traces) {
+    assert.ok(trace.units.every((id) => unitById[id]) && labProblemById[trace.lab], trace.id)
+    assert.notDeepEqual(trace.run(false), trace.run(true), trace.id)
+  }
+  const frames = (id, flag) => traces.find((trace) => trace.id === id).run(flag)
+  assert.equal(frames('join', true).at(-1).output.length, 4)
+  assert.deepEqual(frames('replay', true).at(-1).output, ['Rows: 2', 'Total: 12'])
+  assert.deepEqual(frames('history', true).at(-1).output, ['East [01, 04)', 'North [04, 08)', 'West [08, ∞)'])
+})
+
+test('the advanced plan carries earlier practice into available project and mock slots without moving during the day', () => {
+  const state = stateWith({ events: learn(UNIT_ORDER.slice(0, 10), addDays(DAY, -1), ['learn', 'practice', 'check']) })
+  state.settings.level = 'advanced'
+  const before = today(state, DAY)
+  assert.ok(before.blocks.some((block) => block.kind === 'project'))
+  assert.ok(before.blocks.some((block) => block.kind === 'mock'))
+  const after = today(pass(state, sqlProblems[0], DAY), DAY)
+  assert.deepEqual(before.day.blocks, after.day.blocks.filter((block) => !block.extra))
+})
+
+test('ongoing arrivals consume replay capacity before recovery time is estimated', () => {
+  const trace = traces.find((entry) => entry.id === 'recovery')
+  const fast = trace.run(false)
+  assert.deepEqual(fast[0].output, ['Waiting: 72000 events'])
+  assert.deepEqual(fast[1].output, ['Net drain: 150/s', 'Catch-up: 8 min'])
+  assert.deepEqual(fast[2].output, ['Restored in 24 min'])
+  assert.match(trace.run(true)[2].output[0], /Target missed/)
+})
+
+test('progress counts individual DSA solves, custom SQL tasks and panel history once', () => {
+  const events = problemList(dsaDays[0]).map((item) => ({ k: `p:${item.id}`, d: DAY }))
+  const day = sqlDays.find((item) => item.custom)
+  for (const item of day.problems) events.push({ k: `p:${item.id}`, d: DAY })
+  const state = stateWith({ events })
+  const skill = (id) => skillReport(state, DAY).find((item) => item.id === id)
+  assert.equal(skill('dsa').external, 2)
+  assert.equal(skill('dsa').mastery, null)
+  assert.equal(skill('sql').lessons.checked, 0)
+  events.push({ k: `s:${day.id}`, d: DAY })
+  assert.equal(skill('sql').lessons.checked, 1)
+  state.sim.sessions.push({ id: 'panel' })
+  state.mocks.push({ date: DAY, average: 2, panelId: 'panel' })
+  assert.match(practiceAreas(state, DAY).at(-1).detail, /1 scored interview in total/)
 })
 
 test('revision schedules come from events, so older recall ticks keep working', () => {

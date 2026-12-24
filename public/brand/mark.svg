@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">
+  <title>Stack</title>
+  <g id="mark">
+      <defs>
+        <path id="plane" d="M11 16.3L43 5.1Q50 2.65 57 5.1L89 16.3Q99 19.8 89 23.3L57 34.5Q50 36.95 43 34.5L11 23.3Q1 19.8 11 16.3Z"/>
+      </defs>
+      <use href="#plane" fill="#129268"/>
+      <path fill="#07664E" d="M6 33Q6 28.25 11 30L43 41.2Q50 43.65 57 44.35L87 47.35Q94 48.05 94 55V67Q94 71.75 89 70L57 58.8Q50 56.35 43 55.65L13 52.65Q6 51.95 6 45Z"/>
+      <use href="#plane" transform="rotate(180 50 50)" fill="#103F39"/>
+    </g>
+</svg>

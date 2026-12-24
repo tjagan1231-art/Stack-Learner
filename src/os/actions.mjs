@@ -5,6 +5,10 @@ export function actionsFor(setState, date) {
   const update = (fn) => setState((previous) => ({ ...previous, os: fn(previous.os) }))
   const today = (field, fn) => update((os) => ({ ...os, [field]: { ...(os[field] || {}), [date]: fn(os[field]?.[date]) } }))
   return {
+    lesson(id, step) {
+      const edited = Date.now()
+      setState((previous) => ({ ...previous, lessons: { ...previous.lessons, [id]: { step, at: date, edited } } }))
+    },
     toggle: (key) => update((os) => toggleEvent(os, key, date)),
     set: (key, on) => update((os) => setEvent(os, key, date, on)),
     // Practising or passing a check implies the topic was studied.
@@ -28,13 +32,16 @@ export function actionsFor(setState, date) {
     // Today-only plan changes. They never touch evidence, and tomorrow's plan ignores them.
     skip: (key, on) => today('skip', (list = []) => (on ? [...new Set([...list, key])] : list.filter((item) => item !== key))),
     focus: (skill) => today('focus', () => skill || null),
+    mode: (mode) => today('modes', () => mode),
     resetToday: () =>
       update((os) => {
         const skip = { ...(os.skip || {}) }
         const focus = { ...(os.focus || {}) }
+        const modes = { ...os.modes }
         delete skip[date]
         delete focus[date]
-        return { ...os, skip, focus }
+        delete modes[date]
+        return { ...os, skip, focus, modes }
       }),
   }
 }

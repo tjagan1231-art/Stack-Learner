@@ -2,6 +2,7 @@
 // A revision is recorded as two events on the day: `rv:<unit>` (it happened) and `rq:<unit>:<rating>` (how it went).
 // Older progress only has `rv:` events; each one counts as a "Good" review, so existing learners keep their schedule.
 import { addDays } from '../engine.mjs'
+import { unitById } from '../data/os/units.mjs'
 
 // Days until the next review after 0, 1, 2 ... successful reviews in a row.
 export const LADDER = [1, 3, 7, 14, 30, 60]
@@ -51,6 +52,7 @@ export function revisionSchedule(ix, unitId) {
 // Units due on `date`: weak ones first, then the most overdue. `ids` limits the search (default: every studied unit).
 export function dueRevisions(ix, date, ids = null) {
   const list = (ids || [...ix.first.keys()].filter((key) => /^u:.+:learn$/.test(key)).map((key) => key.split(':')[1]))
+    .filter((id) => Object.hasOwn(unitById, id))
     .map((id) => revisionSchedule(ix, id))
     .filter((item) => item && item.due <= date)
   return list.sort((a, b) => Number(b.weak) - Number(a.weak) || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0))

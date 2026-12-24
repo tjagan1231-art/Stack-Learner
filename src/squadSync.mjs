@@ -2,6 +2,7 @@
 // Opt-in only; without a squad nothing leaves the device.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { squadNews, squadStats } from './os/squad.mjs'
+import { audioContext, chime } from './chime.mjs'
 import { CONFIG_EVENT, configProblem, connect, envConfig, isNetwork, readConfig, readJson, storeConfig, writeJson } from './supabaseClient.mjs'
 
 export { configProblem }
@@ -61,7 +62,7 @@ function friendly(problem) {
 
 function notifyDevice(text, tag) {
   if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible') return false
-  const options = { body: text, tag, icon: `${import.meta.env.BASE_URL}icon-192.png` }
+  const options = { body: text, tag, icon: `${import.meta.env.BASE_URL}icon-192.png`, badge: `${import.meta.env.BASE_URL}badge-96.png` }
   // Android Chrome only allows notifications through the service worker.
   Promise.resolve(navigator.serviceWorker?.getRegistration())
     .then((registration) => (registration ? registration.showNotification('Squad update', options) : new Notification('Squad update', options)))
@@ -69,42 +70,12 @@ function notifyDevice(text, tag) {
   return true
 }
 
-let audio = null
-const audioContext = () => {
-  const Context = window.AudioContext || window.webkitAudioContext
-  if (!Context) return null
-  audio ??= new Context()
-  return audio
-}
-// Soft, short, rising major-chord notes: a friend's win should feel like a small reward, not an alarm.
-const CHIMES = { small: [659.25, 987.77], big: [523.25, 659.25, 783.99, 1046.5] }
 let lastChime = 0
 function playChime(kind) {
-  const context = audioContext()
-  if (!context || context.state !== 'running') return
+  if (audioContext()?.state !== 'running') return
   if (Date.now() - lastChime < 2500) return
   lastChime = Date.now()
-  const notes = kind === 'plan' || kind === 'streak' ? CHIMES.big : CHIMES.small
-  const master = context.createGain()
-  master.gain.value = 0.16
-  master.connect(context.destination)
-  const start = context.currentTime + 0.02
-  notes.forEach((frequency, index) => {
-    const at = start + index * 0.11
-    // A quiet octave overtone gives a bell-like tone instead of a plain beep.
-    for (const [multiple, level] of [[1, 1], [2, 0.15]]) {
-      const oscillator = context.createOscillator()
-      const gain = context.createGain()
-      oscillator.type = 'sine'
-      oscillator.frequency.value = frequency * multiple
-      gain.gain.setValueAtTime(0.0001, at)
-      gain.gain.exponentialRampToValueAtTime(level, at + 0.015)
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.9)
-      oscillator.connect(gain).connect(master)
-      oscillator.start(at)
-      oscillator.stop(at + 0.95)
-    }
-  })
+  chime(kind === 'plan' || kind === 'streak')
 }
 
 export function useSquad(state, date) {
@@ -118,6 +89,7 @@ export function useSquad(state, date) {
   const [toast, setToast] = useState(null)
   const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'))
   const [sound, setSoundState] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off')
+  const badgeSound = state?.settings.celebrations && state.settings.badgeSound
   const soundRef = useRef(sound)
   const clientRef = useRef(null)
   const membersRef = useRef([])
@@ -296,15 +268,15 @@ export function useSquad(state, date) {
   // Browsers only allow audio after a user gesture, so unlock it on the first tap or key press.
   useEffect(() => {
     soundRef.current = sound
-    if (!sound) return
-    const unlock = () => audioContext()?.resume().catch(() => {})
+    if (!(squadId && sound) && !badgeSound) return
+    const unlock = () => audioContext()?.resume().catch((problem) => console.warn('Could not enable chimes:', problem))
     window.addEventListener('pointerdown', unlock, { once: true })
     window.addEventListener('keydown', unlock, { once: true })
     return () => {
       window.removeEventListener('pointerdown', unlock)
       window.removeEventListener('keydown', unlock)
     }
-  }, [sound])
+  }, [sound, badgeSound, squadId])
 
   // Queue new completions (even offline) and send them; stats follow after a short pause.
   useEffect(() => {

@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { addDays, initialState, validateBackup } from '../src/engine.mjs'
 import { units, unitById } from '../src/data/os/units.mjs'
 import { dsaDays, problems, problemList, PREMIUM } from '../src/data/os/dsa.mjs'
 import { sqlDays } from '../src/data/os/sql.mjs'
 import { projectTasks, taskById } from '../src/data/os/projectTasks.mjs'
+import { incidents } from '../src/data/incidents.mjs'
 import { resources, kits, SKILLS } from '../src/data/os/resources.mjs'
 import { sqlProblems } from '../src/data/lab/sqlProblems.mjs'
 import {
@@ -23,12 +25,19 @@ import {
   blockDone,
   emptyOs,
   milestones,
+  badges,
   trackWeights,
   budgetFor,
+  itemsForSkill,
+  tierLists,
+  itemScore,
+  planFor,
 } from '../src/os/engine.mjs'
 import { describe as describeBlock } from '../src/os/describe.mjs'
 import { squadNews, squadStats } from '../src/os/squad.mjs'
 import { recordAttempt, emptyLab, labProblemById } from '../src/lab/mastery.mjs'
+import { acknowledge, baselineBadges, trackAchievements } from '../src/os/achievements.mjs'
+import { awardFor, stories } from '../src/os/awardContent.mjs'
 
 const DAY = '2026-12-07'
 const withEvents = (events) => ({ ...emptyOs(), events })
@@ -39,6 +48,102 @@ const skillOf = (block) => block.skill || unitById[block.unitId]?.skill || (bloc
 const minutesBy = (blocks, skill) => blocks.filter((block) => skillOf(block) === skill).reduce((sum, block) => sum + block.minutes, 0)
 const pass = (state, problem, date, extra = {}) =>
   recordAttempt(state, problem, { status: 'pass', passed: 3, total: 3, mistakes: [], efficiency: [] }, { ms: 60_000, code: problem.solution, ...extra }, date, `${date}T10:00:00.000Z`)
+
+test('a local unlock queues once; undo, re-earn, preference changes and old backups do not replay it', () => {
+  const edit = (state) => trackAchievements(state, { ...state, os: toggleEvent(state.os, 'u:py-01:learn', DAY) }, DAY)
+  const earned = edit(initialState())
+  assert.deepEqual(earned.pendingBadges, ['first'])
+  assert.deepEqual(edit(earned).pendingBadges, [], 'an undone award is not presented')
+  const shown = acknowledge(earned, ['first'], awardFor(earned, DAY, 'first').wisdom.source)
+  assert.deepEqual(edit(edit(shown)).pendingBadges, [])
+  const old = initialState()
+  delete old.acknowledgedBadges
+  delete old.pendingBadges
+  old.os = earned.os
+  const restored = baselineBadges(validateBackup(old), DAY)
+  assert.deepEqual(restored.acknowledgedBadges, ['first'])
+  assert.deepEqual(edit(edit(restored)).pendingBadges, [])
+  const muted = initialState()
+  muted.settings.celebrations = false
+  const silent = edit(muted)
+  assert.deepEqual(silent.pendingBadges, [])
+  assert.deepEqual(silent.acknowledgedBadges, ['first'])
+  assert.throws(() => validateBackup({ ...shown, pendingBadges: [17] }), /badge history/)
+  assert.throws(() => validateBackup({ ...shown, settings: { ...shown.settings, badgeSound: 'on' } }), /celebration preferences/)
+})
+
+test('deferred awards survive a device restore in order and use current evidence for the next goal', () => {
+  const state = stateWith(withEvents(Array.from({ length: 6 }, (_, n) => ({ k: 'dr:cards', d: addDays(DAY, n - 6) }))))
+  const previous = baselineBadges(state, DAY)
+  const next = trackAchievements(previous, { ...previous, os: toggleEvent(previous.os, 'mk:today', DAY), mocks: [{ date: DAY, scores: [2, 2, 2, 2], average: 2 }] }, DAY)
+  const restored = baselineBadges(validateBackup(JSON.parse(JSON.stringify(next))), DAY)
+  assert.deepEqual(restored.pendingBadges, ['streak-7', 'mock-1'])
+  const award = awardFor(restored, DAY, restored.pendingBadges[0])
+  assert.equal(award.goal.label, '7/30')
+  const after = acknowledge(restored, [award.id], award.wisdom.source)
+  assert.deepEqual(after.pendingBadges, ['mock-1'])
+  assert.equal(awardFor(after, DAY, 'mock-1').goal.label, '1/3')
+  assert.notEqual(awardFor(after, DAY, 'streak-7').wisdom.source, award.wisdom.source)
+  assert.equal(awardFor(after, DAY, 'streak-30'), null)
+})
+
+test('every earned badge has its own evidence, named greeting and sourced wisdom', () => {
+  const events = [
+    ...learnAll(units.map((unit) => unit.id), DAY),
+    ...projectTasks.map(({ id }) => ({ k: `t:${id}`, d: DAY })),
+    ...[...Object.values(problems), ...sqlDays.flatMap((day) => day.problems)].map(({ id }) => ({ k: `p:${id}`, d: DAY })),
+    ...Array.from({ length: 29 }, (_, i) => ({ k: 'dr:cards', d: addDays(DAY, -i - 1) })),
+    ...Array.from({ length: 3 }, (_, i) => ({ k: 'rq:py-01:Good', d: addDays(DAY, -i) })),
+    { k: 'dr:cards', d: addDays(DAY, -40) },
+  ]
+  let state = stateWith(withEvents(events), { mocks: Array.from({ length: 3 }, () => ({ average: 2 })) })
+  state.settings.name = 'Jagan'
+  state.os.proofs = Object.fromEntries(projectTasks.map((task) => [task.id, 'Recorded test result']))
+  const incident = incidents[0]
+  const correct = incident.options.find((option) => option.correct).id
+  state.incidents[incident.id] = { firstChoice: correct, choice: correct, completed: DAY, fix: 'Repair the batch and compare totals.' }
+  const first = sqlProblems[0]
+  for (const hour of ['08', '09']) {
+    state = recordAttempt(state, first, { status: 'fail', passed: 0, total: 2, mistakes: [first.mistakes[0]] }, {}, DAY, `${DAY}T${hour}:00:00.000Z`)
+  }
+  state = pass(state, sqlProblems[1], addDays(DAY, -7))
+  for (const id of ['sql-i03', 'sql-i04', 'sql-i11']) state = pass(state, labProblemById[id], DAY)
+  for (const skill of ['sql', 'python']) {
+    for (const problem of Object.values(labProblemById).filter((item) => item.skill === skill).slice(0, 10)) state = pass(state, problem, DAY)
+  }
+  const evidence = new Set()
+  const portraits = new Map()
+  for (const badge of badges(state, DAY)) {
+    const award = awardFor(state, DAY, badge.id)
+    assert.ok(award && stories[badge.id], badge.title)
+    assert.match(award.greeting, /Jagan/)
+    assert.ok(award.wisdom.author && award.wisdom.source && award.wisdom.text)
+    const { portrait, author, source } = award.wisdom
+    assert.ok(source.endsWith(` ${stories[badge.id].passage}`), `${badge.id} has a matching passage`)
+    assert.ok(existsSync(new URL(`../public/mentors/${portrait}.png`, import.meta.url)), author)
+    portraits.set(author, portrait)
+    assert.ok(!evidence.has(award.evidence), badge.title)
+    evidence.add(award.evidence)
+  }
+  assert.equal(new Set(portraits.values()).size, 7)
+})
+
+test('the personal SQL award names the independent solve, not the earlier assisted pass', () => {
+  const state = initialState()
+  state.settings.name = '   '
+  const [assisted, independent] = sqlProblems
+  state.lab.hints[assisted.id] = 1
+  state.lab.helped[assisted.id] = DAY
+  const earned = pass(pass(state, assisted, DAY), independent, DAY)
+  const award = awardFor(earned, DAY, 'query')
+  assert.ok(award.evidence.includes(independent.title))
+  assert.ok(!award.evidence.includes(assisted.title))
+  assert.doesNotMatch(award.greeting, /,/)
+  const replay = awardFor(acknowledge(earned, ['query'], award.wisdom.source), DAY, 'query')
+  assert.equal(replay.wisdom.author, award.wisdom.author)
+  assert.notEqual(replay.wisdom.source, award.wisdom.source)
+  assert.equal(replay.evidence, award.evidence)
+})
 
 test('ids are unique and every reference resolves', () => {
   const ids = [...units.map((u) => u.id), ...dsaDays.map((d) => d.id), ...sqlDays.map((d) => d.id), ...projectTasks.map((t) => t.id)]
@@ -377,4 +482,88 @@ test('squad stats publish numbers only, never notes, proofs or code', () => {
   assert.deepEqual(Object.keys(stats).sort(), ['best', 'date', 'done', 'level', 'minutes', 'ready', 'streak', 'total', 'xp'])
   assert.ok(Object.values(stats).every((value) => typeof value === 'number' || value === DAY))
   assert.equal(stats.streak, 1)
+})
+
+test('the forecast carries unfitted and skipped graded reviews without moving the fixed day', () => {
+  let state = initialState()
+  const ids = ['sql-a01', 'sql-a02', 'sql-a03', 'sql-f01', 'sql-f02']
+  for (const id of ids) state = pass(state, labProblemById[id], addDays(DAY, -5))
+  state.os.daily[DAY] = 30
+  state.os.skip[DAY] = ['sql-f01']
+  const plan = planFor(state, DAY)
+  const reviews = planned(plan).filter((b) => b.review).map((b) => b.problemId)
+  assert.deepEqual(reviews.sort(), [...ids].sort())
+  assert.ok(!plan.days[0].blocks.some((b) => b.problemId === 'sql-f01'))
+  for (const day of plan.days) assert.ok(day.blocks.reduce((sum, block) => sum + block.minutes, 0) <= day.budget)
+  const scheduled = plan.days[0].blocks.find((b) => b.review)
+  const retried = pass(state, labProblemById[scheduled.problemId], DAY)
+  const updated = planFor(retried, DAY)
+  assert.deepEqual(updated.days[0].blocks, plan.days[0].blocks)
+  assert.ok(updated.days.slice(7).some((day) => day.blocks.some((b) => b.review && b.problemId === scheduled.problemId)))
+  const long = pass(initialState(), labProblemById['sql-a01'], addDays(DAY, -4))
+  long.os.daily[DAY] = 30
+  assert.equal(today(long, DAY).next.problemId, 'sql-a01')
+})
+
+test('unfinished lessons, real recall ratings and unplanned work affect future days only', () => {
+  const state = stateWith(withEvents([{ k: 'u:py-01:learn', d: addDays(DAY, -1) }]))
+  const initial = planFor(state, DAY)
+  assert.ok(planned(initial).some((b) => b.unitId === 'py-01'), 'a read-only lesson still needs practice')
+  state.os.events.push({ k: 'rv:py-01', d: DAY }, { k: 'rq:py-01:Again', d: DAY }, { k: 't:p1-00', d: DAY })
+  const after = planFor(state, DAY)
+  assert.deepEqual(after.days[0].blocks.filter((b) => !b.extra), initial.days[0].blocks)
+  assert.ok(after.days[0].blocks.some((b) => b.extra && b.chunks?.[0].taskId === 'p1-00'))
+  assert.ok(!after.days.slice(1).some((day) => day.blocks.some((b) => b.chunks?.some((c) => c.taskId === 'p1-00'))))
+  assert.ok(after.days[1].blocks.some((b) => b.unitIds?.includes('py-01')))
+  assert.equal(squadStats(state, DAY).total, initial.days[0].blocks.length)
+  const short = initialState()
+  short.settings.weekdayMinutes = short.settings.weekendMinutes = 30
+  assert.equal(today(short, DAY).pullNext, 'py-01')
+  for (const { id } of SKILLS.filter((skill) => !['sql', 'dsa'].includes(skill.id)))
+    assert.deepEqual(itemsForSkill(id).map((unit) => unit.id), UNIT_ORDER.filter((key) => unitById[key].skill === id))
+})
+
+test('weighted readiness, visible bands, priorities and failed recall agree with the dated evidence', () => {
+  const graded = pass(initialState(), labProblemById['sql-f01'], DAY)
+  const sql = readiness(graded.os, [], DAY, graded.lab).skills.find((s) => s.id === 'sql')
+  // (2 * 75 + 3 * 50) / 76 = 3.95; 70% of rounded 4 is 2.8.
+  assert.deepEqual([sql.graded, sql.value], [4, 3])
+  const aws = withEvents([...learnAll(['aws-01', 'aws-02', 'aws-03', 'aws-04', 'aws-05'], DAY), { k: 'u:aws-06:learn', d: DAY }])
+  const scored = readiness(aws, [], DAY).skills.find((s) => s.id === 'aws')
+  assert.deepEqual([scored.value, scored.band.label], [45, 'Building'])
+  const os = withEvents([...learnAll(units.filter((u) => u.skill === 'modeling').map((u) => u.id), DAY), { k: 't:p1-00', d: DAY }])
+  os.proofs['p1-00'] = 'Tested locally'
+  const result = readiness(os, [4, 1, 2, 3].map((average) => ({ date: DAY, average })), DAY)
+  assert.deepEqual(result.parts, { technical: 12, proof: 3, mock: 50 })
+  assert.equal(result.overall, 15, '0.75 * 12 + 15 / 30 + 0.10 * 50 = 14.5')
+  const score = (date) => tierLists(os, date).flatMap((tier) => tier.items).find((item) => item.id === 'dm-01').score
+  assert.equal(score(DAY), 1)
+  const later = addDays(DAY, 22)
+  assert.equal(score(later), 0.75)
+  os.events.push({ k: 'rv:dm-01', d: later }, { k: 'rq:dm-01:Again', d: later })
+  assert.equal(score(later), 0.5)
+  assert.equal(itemScore(unitById['dm-01'], indexEvents(os, DAY), DAY), 1)
+})
+
+test('completion, proof readiness and shipped medals remain distinct for each project', () => {
+  for (const [project, badge] of [['lakehouse', 'p1'], ['warehouse', 'p2'], ['stream', 'stream']]) {
+    const tasks = projectTasks.filter((task) => task.project === project)
+    const state = stateWith(withEvents(tasks.map(({ id }) => ({ k: `t:${id}`, d: DAY }))))
+    const earned = () => badges(state, DAY).find((item) => item.id === badge).earned
+    state.os.proofs[tasks[0].id] = '  '
+    assert.equal(earned(), false)
+    assert.equal(readiness(state.os, [], DAY).parts.proof, 0)
+    for (const task of tasks) state.os.proofs[task.id] = 'Local acceptance evidence'
+    assert.equal(earned(), true)
+    assert.equal(readiness(state.os, [], DAY).parts.proof, Math.round(100 * tasks.length / 30))
+  }
+})
+
+test('merged duplicate one-off evidence does not pay twice, while distinct review dates do', () => {
+  const later = addDays(DAY, 1)
+  const os = withEvents(['u:py-01:learn', 'rv:py-01'].flatMap((k) => [DAY, later].map((d) => ({ k, d }))))
+  assert.equal(xpTotal(os), 20)
+  assert.deepEqual(indexEvents(os).all.get('rv:py-01'), [DAY, later])
+  const shuffled = withEvents([...os.events].reverse())
+  assert.equal(indexEvents(shuffled).last('rv:py-01'), later)
 })

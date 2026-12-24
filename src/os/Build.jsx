@@ -1,17 +1,23 @@
-import { useMemo, useState } from 'react'
-import { ChevronDown, GitBranch, Lock } from 'lucide-react'
-import { projectMeta, projectTasks, taskById } from '../data/os/projectTasks.mjs'
-import { unitById } from '../data/os/units.mjs'
+import { useEffect, useMemo, useState } from 'react'
+import { ChevronDown, Download, GitBranch, Lock } from 'lucide-react'
+import { Architecture } from '../UI.jsx'
+import { projectMeta, projectTasks } from '../data/os/projectTasks.mjs'
 import { planFor, indexEvents, projectProgress, band } from './engine.mjs'
 import { actionsFor } from './actions.mjs'
 import { Meter, TaskBody } from './ui.jsx'
 
 const fmt = (date) => new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 
-export default function Build({ state, setState, date }) {
+export default function Build({ state, setState, date, sub }) {
   const os = state.os
-  const [openTask, setOpenTask] = useState(null)
+  const [openTask, setOpenTask] = useState(sub)
+  useEffect(() => {
+    if (sub) document.getElementById(`project-${sub}`)?.focus()
+  }, [sub])
   const ix = useMemo(() => indexEvents(os), [os])
+  const resume = projectTasks.find((task) => ix.has(`t:${task.id}`)
+    ? !os.proofs[task.id]?.trim()
+    : os.proofs[task.id]?.trim() || task.checklist.some((_, i) => ix.has(`c:${task.id}:${i}`)))
   const planned = useMemo(() => {
     const map = {}
     for (const day of planFor(state, date, { horizon: 42 }).days)
@@ -28,12 +34,26 @@ export default function Build({ state, setState, date }) {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">2 PORTFOLIO PROJECTS · {projectTasks.length} TASKS</p>
+          <p className="eyebrow">{Object.keys(projectMeta).length} PORTFOLIO PROJECTS · {projectTasks.length} TASKS</p>
           <h1>
             Build<span className="mint">.</span>
           </h1>
-          <p className="page-subtitle">Project sessions are planned on days with 3 hours or more. Each task has a deliverable, a proof and expected commits.</p>
+          <p className="page-subtitle">Pick a brief, run the small dataset first, then prove your pipeline handles change. Checkmarks track work, not independent verification.</p>
         </div>
+      </div>
+      <div className="button-row portfolio-links">
+        {resume && !openTask && (
+          <button className="primary" onClick={() => {
+            setOpenTask(resume.id)
+            document.getElementById(`project-${resume.id}`)?.focus()
+          }}>{ix.has(`t:${resume.id}`) ? 'Add proof' : 'Resume'}: {resume.title}</button>
+        )}
+        {Object.entries(projectMeta).map(([id, meta]) => (
+          <button key={id} className="secondary" onClick={() => document.getElementById(`project-${id}`)?.focus()}>{meta.code} · {meta.name}</button>
+        ))}
+      </div>
+      <div className="callout">
+        <b>Start locally.</b> Cloud trials can incur charges. Check pricing, set alerts and shut resources down after use. Keep credentials and private data out of proof.
       </div>
       {Object.entries(projectMeta).map(([id, meta]) => {
         const progress = projectProgress(os, id)
@@ -45,19 +65,31 @@ export default function Build({ state, setState, date }) {
               <p className="eyebrow">
                 {meta.code} · {meta.stack}
               </p>
-              <h2>{meta.name}</h2>
+              <h2 tabIndex={-1} id={`project-${id}`}>{meta.name}</h2>
               <p>{meta.outcome}</p>
               <div className="micro-row">
                 <span>
-                  {progress.done}/{progress.tasks} tasks · {progress.doneHours}/{progress.hours} h · {progress.proofs} proofs
+                  {progress.done}/{progress.tasks} tasks · {progress.doneHours}/{progress.hours} h · {progress.proofs} {progress.proofs === 1 ? 'proof' : 'proofs'}
                 </span>
-                <span>{ix.has(`t:${last.id}`) ? 'Shipped' : planned[last.id]?.end ? `Ships ${fmt(planned[last.id].end)}` : 'Queued'}</span>
+                <span>{progress.proofs === progress.tasks ? 'All evidence attached' : progress.done === progress.tasks ? 'Add missing proof' : planned[last.id]?.end ? `Forecast ${fmt(planned[last.id].end)}` : 'Queued'}</span>
               </div>
               <Meter value={progress.percent} band={band(progress.percent)} label={`${meta.name} progress`} />
               <p className="micro">
                 <GitBranch size={13} aria-hidden="true" /> Repo name: <code>{meta.repo}</code>
               </p>
             </header>
+            <details className="details-block project-brief">
+              <summary>Local setup, sample data and acceptance tests</summary>
+              <Architecture steps={meta.stages} />
+              <p>{meta.local}</p>
+              <p className="hint">For cloud-specific steps you can substitute the local equivalent. Record what you actually ran and the differences you did not verify.</p>
+              <pre className="code-block">{meta.sample}</pre>
+              <a className="button secondary" download={`${meta.repo}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(meta.sample)}`}><Download size={16} /> Download synthetic CSV</a>
+              <h3>Acceptance test</h3>
+              <p>{meta.acceptance}</p>
+              <h3>Defend your architecture</h3>
+              <p>{meta.defend}</p>
+            </details>
             <ol className="item-list">
               {tasks.map((task) => {
                 const done = ix.has(`t:${task.id}`)
@@ -68,7 +100,7 @@ export default function Build({ state, setState, date }) {
                 const when = planned[task.id]
                 return (
                   <li key={task.id} className={`item ${done ? 'is-done' : ''}`}>
-                    <button className="item-head" aria-expanded={isOpen} onClick={() => setOpenTask(isOpen ? null : task.id)}>
+                    <button id={`project-${task.id}`} className="item-head" aria-expanded={isOpen} onClick={() => setOpenTask(isOpen ? null : task.id)}>
                       <span className={`dot dot-${done ? 'green' : steps ? 'yellow' : 'none'}`} aria-hidden="true" />
                       <span className="item-title">
                         <strong>{task.title}</strong>
@@ -81,8 +113,6 @@ export default function Build({ state, setState, date }) {
                     </button>
                     {isOpen && (
                       <div className="block-body">
-                        {blockedBy.length > 0 && <p className="hint">Finish first: {blockedBy.map((dep) => taskById[dep].title).join(', ')}</p>}
-                        {learnFirst.length > 0 && <p className="hint">Learn first: {learnFirst.map((unit) => unitById[unit].subtopic).join(', ')}</p>}
                         <TaskBody task={task} ix={ix} actions={actions} proofs={os.proofs} />
                       </div>
                     )}

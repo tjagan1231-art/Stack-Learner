@@ -4,6 +4,11 @@
 // only test requisitions); both companies run their own careers systems.
 // Shape: { companyId, ats: 'greenhouse' | 'lever' | 'ashby' | 'smartrecruiters', token, confirmedOn: 'YYYY-MM-DD' }
 export const boards = [
+  { companyId: 'razorpay', ats: 'greenhouse', token: 'razorpaysoftwareprivatelimited', confirmedOn: '2026-12-24' },
+  { companyId: 'sigmoid', ats: 'greenhouse', token: 'sigmoid', confirmedOn: '2026-12-24' },
+  { companyId: 'bosch', ats: 'smartrecruiters', token: 'BoschGroup', confirmedOn: '2026-12-24' },
+  { companyId: 'nielseniq', ats: 'smartrecruiters', token: 'NielsenIQ', confirmedOn: '2026-12-24' },
+  { companyId: 'experian', ats: 'smartrecruiters', token: 'Experian', confirmedOn: '2026-12-24' },
   { companyId: 'paytm', ats: 'lever', token: 'paytm', confirmedOn: '2026-12-04' },
   { companyId: 'meesho', ats: 'lever', token: 'meesho', confirmedOn: '2026-12-04' },
   { companyId: 'cred', ats: 'lever', token: 'cred', confirmedOn: '2026-12-04' },

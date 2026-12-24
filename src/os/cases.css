@@ -1,0 +1,126 @@
+@layer components {
+  .case-studio {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .case-studio .case-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 6px 0;
+  }
+  .case-studio .case-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .case-studio .case-filters select,
+  .case-studio .search-field {
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+  }
+  .case-studio .item-list,
+  .case-studio .investigation,
+  .case-studio .root-cause {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-studio .item-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+  .case-studio .item-head > svg {
+    color: var(--blue);
+  }
+  .case-studio .item-title strong {
+    color: var(--text);
+  }
+  .case-studio .state-badge {
+    width: fit-content;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .case-studio .case-response,
+  .case-studio .case-rubric {
+    margin: 18px 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: clamp(12px, 2vw, 18px);
+  }
+  .case-studio .case-response .field-label,
+  .case-studio .case-rubric legend {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .case-studio .case-rubric legend {
+    width: auto;
+    padding: 0 6px;
+  }
+  .case-studio .case-response small {
+    display: block;
+    margin: 6px 0 10px;
+  }
+  .case-studio .case-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 14px;
+    line-height: 1.55;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .case-studio .case-check input,
+  .case-studio .option input {
+    margin: 2px 0 0;
+    accent-color: var(--mint);
+  }
+  .case-studio .hint {
+    margin: 8px 0;
+    color: var(--muted);
+  }
+  .case-studio .root-cause .option {
+    grid-template-columns: auto minmax(0, 1fr);
+    cursor: pointer;
+  }
+  .case-studio blockquote,
+  .case-studio .clue-log pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .case-studio .clue-log pre {
+    padding: 12px;
+  }
+  .case-studio [tabindex] {
+    scroll-margin-top: 96px;
+  }
+  .case-studio [tabindex]:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+  }
+}
+
+@layer responsive {
+  @media (max-width: 540px) {
+    .case-studio .item-head {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+    .case-studio .item-head .dot {
+      margin-top: 6px;
+    }
+    .case-studio .item-head .state-badge {
+      grid-column: 2;
+    }
+    .case-studio .case-response button {
+      width: 100%;
+    }
+  }
+}

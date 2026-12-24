@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import { ArrowDown, ArrowUpRight, X } from 'lucide-react'
 import { resources } from './data/curriculum.mjs'
 
@@ -71,10 +71,10 @@ export function Resource({ id, manifest }) {
     </a>
   )
 }
-export function Dialog({ title, children, onClose, wide = false }) {
+export function Dialog({ title, children, onClose, wide = false, className = '', describedBy, onKeyDown }) {
   const ref = useRef(null)
   const titleId = useId()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
     return () => dialog.close()
@@ -83,7 +83,9 @@ export function Dialog({ title, children, onClose, wide = false }) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={wide ? 'wide-dialog' : ''}
+      aria-describedby={describedBy}
+      className={wide ? 'wide-dialog' : className}
+      onKeyDown={onKeyDown}
       onCancel={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose()

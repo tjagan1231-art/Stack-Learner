@@ -46,5 +46,12 @@
     "sharp": "^0.35.5",
     "vite": "^8.3.5",
     "vite-plugin-pwa": "^2.0.0"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^14.0.6"
+    },
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.12"
   }
 }

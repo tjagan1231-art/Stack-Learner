@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { AlertTriangle, ArrowLeft, CheckCircle2, CircleDot, Clock3, Cpu, Eye, Lightbulb, Play, RotateCcw, Send, XCircle } from 'lucide-react'
-import { sqlProblems } from '../data/lab/sqlProblems.mjs'
-import { pyProblems, COMPLEXITIES } from '../data/lab/pyProblems.mjs'
+import { sqlProblems, sqlProblemById } from '../data/lab/sqlProblems.mjs'
+import { pyProblems, pyProblemById, COMPLEXITIES } from '../data/lab/pyProblems.mjs'
 import expectedOutput from '../data/lab/sqlExpected.json'
 import { concepts, conceptById } from '../data/lab/concepts.mjs'
-import { labProblemById, problemStats, conceptMastery, labMetrics, dueReviews, emptyLab, recordAttempt, independentPass, activeHelp, startLabDay, MASTERY_RULES } from '../lab/mastery.mjs'
+import { problemStats, conceptMastery, labMetrics, dueReviews, emptyLab, recordAttempt, independentPass, activeHelp, assistedPrefix, startLabDay, practiceCode, MASTERY_RULES, ATTEMPT_CAP, mistakeNotebook, transferProblem } from '../lab/mastery.mjs'
 import { callEngine, warmEngine, engineStatus, onEngineStatus, engineVersion } from '../lab/engines.mjs'
+import { Foundation, Notebook, SkillCheck } from './PracticeTools.jsx'
+import { diagnostic } from '../lab/coaching.mjs'
+import './practice.css'
 
 const LEVELS = [
   ['foundation', 'Foundation'],
@@ -27,6 +30,7 @@ const useEngine = (kind) => useSyncExternalStore(onEngineStatus, () => engineSta
 function statusOf(lab, problem, date) {
   const stats = problemStats(lab, problem.id, date)
   if (stats.due && stats.due <= date) return { id: 'due', label: 'Re-solve due', tone: 'yellow' }
+  if (stats.resolved) return { id: 'retained', label: 'Re-solved after a week', tone: 'green' }
   if (stats.timed > 0) return { id: 'timed', label: 'Solved in time', tone: 'green' }
   if (stats.solved) return { id: 'solved', label: 'Solved', tone: 'green' }
   if (stats.passes > 0) return { id: 'assisted', label: 'Solved with help', tone: 'yellow' }
@@ -34,10 +38,15 @@ function statusOf(lab, problem, date) {
   return { id: 'new', label: 'Not started', tone: 'none' }
 }
 
-export default function Lab({ state, setState, date, sub, navigate }) {
-  const problem = sub && labProblemById[sub]
+export default function Lab({ state, setState, date, sub, navigate, openSettings }) {
+  const problem = sub && (Object.hasOwn(sqlProblemById, sub) ? sqlProblemById[sub] : Object.hasOwn(pyProblemById, sub) ? pyProblemById[sub] : null)
   if (problem) return <Workspace key={`${problem.id}:${date}`} problem={problem} state={state} setState={setState} date={date} navigate={navigate} />
-  return <LabHome skill={sub === 'python' ? 'python' : 'sql'} state={state} date={date} navigate={navigate} />
+  const skill = sub === 'python' ? 'python' : 'sql'
+  const back = <button className="text-button back" onClick={() => navigate('practice')}><ArrowLeft size={16} /> Practice library</button>
+  if (sub === 'foundation') return <>{back}<Foundation navigate={navigate} /></>
+  if (sub === 'check') return <>{back}<SkillCheck state={state} date={date} navigate={navigate} openSettings={openSettings} /></>
+  if (sub === 'mistakes') return <>{back}<Notebook lab={state.lab} entries={mistakeNotebook(state.lab, date)} date={date} navigate={navigate} /></>
+  return <LabHome key={skill} skill={skill} state={state} date={date} navigate={navigate} />
 }
 
 function EngineCard({ kind }) {
@@ -49,14 +58,14 @@ function EngineCard({ kind }) {
       <Cpu size={18} aria-hidden="true" />
       <div>
         <strong>{info.name}</strong>
-        <small>
+        <small role="status">
           {status === 'ready'
-            ? `Ready${engineVersion(kind) ? ` · ${kind === 'sql' ? 'PostgreSQL' : 'Python'} ${engineVersion(kind)}` : ''}. Runs on this device; your code never leaves it.`
+            ? `Ready${engineVersion(kind) ? ` · ${kind === 'sql' ? 'PostgreSQL' : 'Python'} ${engineVersion(kind)}` : ''}. Runs locally. Signed-in drafts sync with your account.`
             : status === 'loading'
               ? `Downloading (${info.size}, once). It is kept for offline use.`
-              : `Not loaded. First use downloads ${info.size} and keeps it for offline practice.`}
+              : `Loads on first run (${info.size}). Cached for offline practice.`}
         </small>
-        {error && <small className="error-text">{error}</small>}
+        {status === 'idle' && error && <small className="error-text" role="alert">{error}</small>}
       </div>
       {status !== 'ready' && (
         <button className="secondary" disabled={status === 'loading'} onClick={() => warmEngine(kind).then(() => setError(''), (problem) => setError(problem.message))}>
@@ -70,6 +79,28 @@ function EngineCard({ kind }) {
 function LabHome({ skill, state, date, navigate }) {
   const lab = state.lab || emptyLab()
   const list = skill === 'sql' ? sqlProblems : pyProblems
+  const [query, setQuery] = useState('')
+  const [tier, setTier] = useState('all')
+  const [difficulty, setDifficulty] = useState('')
+  const [concept, setConcept] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [limit, setLimit] = useState(10)
+  const errors = useMemo(() => mistakeNotebook(lab, date).filter((entry) => !entry.resolved), [lab, date])
+  const { next, transfer } = diagnostic(state, skill, date)
+  const recommended = errors.find((entry) => entry.problem.skill === skill)?.problem || next?.problem || transfer
+  const filtered = list.filter((problem) => {
+    if (tier !== 'all' && tier !== problem.level) return false
+    if (difficulty && problem.difficulty !== difficulty) return false
+    if (concept && !problem.concepts.includes(concept)) return false
+    if (filter !== 'all') {
+      const stats = problemStats(lab, problem.id, date)
+      if (filter === 'new' && stats.attempts) return false
+      if (filter === 'retry' && (!stats.attempts || stats.solved)) return false
+      if (filter === 'solved' && !stats.solved) return false
+    }
+    const terms = [problem.title, problem.domain, ...problem.concepts.map((id) => conceptById[id].name)].join(' ').toLowerCase()
+    return query.trim().toLowerCase().split(/\s+/).every((word) => terms.includes(word))
+  })
   const metrics = useMemo(() => labMetrics(lab, date), [lab, date])
   const skillMetrics = metrics[skill]
   const due = useMemo(() => dueReviews(lab, date, skill), [lab, date, skill])
@@ -78,12 +109,17 @@ function LabHome({ skill, state, date, navigate }) {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">GRADED ON THIS DEVICE · HIDDEN TESTS · NO ANSWERS BEFORE YOU TRY</p>
+          <p className="eyebrow">Practice library · Real engines</p>
           <h1>
             Practice<span className="mint">.</span>
           </h1>
-          <p className="page-subtitle">Write the query or function yourself. It runs on real {skill === 'sql' ? 'PostgreSQL' : 'Python 3'} against visible and hidden data, and only an unassisted pass counts as evidence.</p>
+          <p className="page-subtitle">Try the sample, then submit against hidden cases. Use hints to learn and come back for a clean solve.</p>
         </div>
+      </div>
+      <div className="button-row practice-tools">
+        <button className="secondary" onClick={() => navigate('practice', 'check')}>Skill check</button>
+        <button className="secondary" onClick={() => navigate('practice', 'mistakes')}>Mistake notebook {errors.length > 0 && `· ${errors.length}`}</button>
+        <button className="text-button" onClick={() => navigate('practice', 'foundation')}>Guided start</button>
       </div>
       <div className="tabs" role="tablist" aria-label="Practice language">
         {[
@@ -95,8 +131,35 @@ function LabHome({ skill, state, date, navigate }) {
           </button>
         ))}
       </div>
-      <EngineCard kind={skill} />
-      <div className="summary-grid">
+      {recommended && <button className="recommended-task" onClick={() => navigate('practice', recommended.id)}>
+        <span><small>{problemStats(lab, recommended.id, date).attempts ? 'Revisit a gap' : next ? 'Suggested skill check' : 'Try a new variation'} · {recommended.minutes} min</small>
+          <strong>{recommended.title}</strong></span>
+        <Play size={20} aria-hidden="true" />
+      </button>}
+      <div className="library-filters">
+        <input type="search" aria-label="Find a problem" placeholder="Search topic or problem" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <select aria-label="Problem level" value={tier} onChange={(event) => setTier(event.target.value)}>
+          <option value="all">All levels</option>
+          {LEVELS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+        <select aria-label="Attempt status" value={filter} onChange={(event) => setFilter(event.target.value)}>
+          <option value="all">All attempts</option><option value="new">Unseen</option><option value="retry">Try again</option><option value="solved">Independent</option>
+        </select>
+        <select aria-label="Problem difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+          <option value="">All difficulties</option>
+          {['Easy', 'Medium', 'Hard'].map((label) => <option key={label}>{label}</option>)}
+        </select>
+        <select aria-label="Problem concept" value={concept} onChange={(event) => setConcept(event.target.value)}>
+          <option value="">All concepts</option>
+          {conceptStates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </div>
+      <p className="hint" role="status">{filtered.length} of {list.length} problems · {skillMetrics.independent} solved independently</p>
+      {!filtered.length && <button className="secondary" onClick={() => { setQuery(''); setTier('all'); setFilter('all'); setDifficulty(''); setConcept('') }}>No matches · Reset filters</button>}
+      <details className="details-block">
+        <summary>Practice evidence and offline engine</summary>
+        <EngineCard kind={skill} />
+        <div className="summary-grid">
         <div>
           <small>Attempted</small>
           <b>
@@ -115,7 +178,8 @@ function LabHome({ skill, state, date, navigate }) {
           <small>First-attempt accuracy</small>
           <b>{skillMetrics.firstAccuracy === null ? '–' : `${skillMetrics.firstAccuracy}%`}</b>
         </div>
-      </div>
+        </div>
+      </details>
       {due.length > 0 && (
         <section className="panel due-panel" aria-labelledby="due-title">
           <p className="eyebrow">SPACED RE-SOLVES</p>
@@ -134,16 +198,16 @@ function LabHome({ skill, state, date, navigate }) {
         </section>
       )}
       {LEVELS.map(([level, label]) => {
-        const items = list.filter((problem) => problem.level === level)
+        const items = filtered.filter((problem) => problem.level === level)
         if (!items.length) return null
         return (
           <section key={level} aria-label={`${label} problems`}>
             <p className="eyebrow lab-level">{label.toUpperCase()}</p>
             <ol className="item-list">
-              {items.map((problem) => {
+              {items.slice(0, limit).map((problem) => {
                 const status = statusOf(lab, problem, date)
                 return (
-                  <li key={problem.id} className={`item ${['solved', 'timed'].includes(status.id) ? 'is-done' : ''}`}>
+                  <li key={problem.id} className={`item ${['solved', 'timed', 'retained'].includes(status.id) ? 'is-done' : ''}`}>
                     <button className="item-head" onClick={() => navigate('practice', problem.id)}>
                       <span className={`dot dot-${status.tone}`} aria-hidden="true" />
                       <span className="item-title">
@@ -158,6 +222,7 @@ function LabHome({ skill, state, date, navigate }) {
                 )
               })}
             </ol>
+            {items.length > limit && <button className="text-button" onClick={() => setLimit(limit + 10)}>Show more {label.toLowerCase()} problems ({items.length - limit} more)</button>}
           </section>
         )
       })}
@@ -292,19 +357,40 @@ function PythonBrief({ problem }) {
   )
 }
 
-function Editor({ value, onChange, label, rows = 14 }) {
+function CodeSample({ text }) {
+  const terms = text.split(/(--[^\n]*|#[^\n]*|'(?:''|[^'\n])*'|"[^"\n]*"|(?:\b(?:select|from|where|order|group|by|join|left|right|full|inner|outer|case|when|then|else|end|with|as|distinct|union|over|partition|having|limit|on|and|or|not|null|is|merge|into|insert|update|values|delete|return|yield|def|for|in|if|elif|class|import|raise|try|except|while|break|continue|none|true|false|lambda|async|await)\b))/gi)
+  return (
+    <pre className="code-block" tabIndex={0}>
+      <code>{terms.map((term, index) => {
+        if (index % 2 === 0) return term
+        const token = /^(#|--)/.test(term) ? 'comment' : /^['"]/.test(term) ? 'string' : 'keyword'
+        return <span className={`syntax-${token}`} key={index}>{term}</span>
+      })}</code>
+    </pre>
+  )
+}
+
+function Editor({ value, onChange, label, busy, rows = 14 }) {
   const ref = useRef(null)
-  const onKeyDown = (event) => {
-    if (event.key !== 'Tab' || event.shiftKey) return
-    event.preventDefault()
-    const { selectionStart, selectionEnd } = event.target
+  const [preview, setPreview] = useState(false)
+  const indent = () => {
+    const { selectionStart, selectionEnd } = ref.current
     const next = `${value.slice(0, selectionStart)}    ${value.slice(selectionEnd)}`
     onChange(next)
-    requestAnimationFrame(() => {
-      if (ref.current) ref.current.selectionStart = ref.current.selectionEnd = selectionStart + 4
-    })
+    ref.current.focus()
+    requestAnimationFrame(() => ref.current?.setSelectionRange(selectionStart + 4, selectionStart + 4))
   }
-  return <textarea ref={ref} className="code-input lab-editor" aria-label={label} rows={rows} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={value} onChange={(event) => onChange(event.target.value)} onKeyDown={onKeyDown} />
+  return (
+    <div className="code-surface">
+      <div className="editor-caption">
+        <span>{label}</span>
+        <button className="text-button" aria-pressed={preview} onClick={() => setPreview(!preview)}>Highlight</button>
+        <button className="text-button" onClick={indent} disabled={busy || value.length > 19996}>Indent +4</button>
+      </div>
+      <textarea ref={ref} className="code-input lab-editor" aria-label={label} rows={rows} maxLength={20000} readOnly={busy} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={value} onChange={(event) => onChange(event.target.value)} />
+      {preview && <CodeSample text={value} />}
+    </div>
+  )
 }
 
 function SqlRunResult({ result }) {
@@ -343,7 +429,7 @@ function SqlTest({ test, expectedColumns, onPeek }) {
       <div className="test-line">
         {icon}
         <strong>{test.hidden ? `Hidden: ${test.name}` : test.name}</strong>
-        {test.ranTwice && <small>ran twice</small>}
+        {test.ranTwice && <small>ran twice{!test.passed && (test.firstFailed ? ' · first load failed' : ' · retry failed')}</small>}
       </div>
       {test.note && !test.passed && <small>{test.note}</small>}
       {detail && <small>{detail}</small>}
@@ -410,12 +496,13 @@ function Report({ problem, report, peek, onPeek, lab, date, navigate }) {
   const pass = report.status === 'pass'
   const attempt = lab.attempts.findLast((item) => item.id === problem.id && item.d === date && item.at === report.at)
   const independent = attempt && independentPass(attempt)
+  const related = transferProblem(lab, problem, date, !pass)
   const expectedColumns = problem.skill === 'sql' ? expectedOutput[problem.id].columns.map((column) => column.name) : []
   return (
     <section className={`report ${pass ? 'pass' : 'fail'}`} aria-live="polite">
       <h3>
         {pass ? <CheckCircle2 size={18} aria-hidden="true" /> : <CircleDot size={18} aria-hidden="true" />}
-        {pass ? (attempt ? (independent ? 'Passed without help' : 'Passed with help') : 'Passed') : `${report.passed} of ${report.total} tests passed`}
+        {pass ? (attempt ? (independent ? 'Passed without help' : 'Passed with help') : 'Result not saved') : `${report.passed} of ${report.total} tests passed`}
       </h3>
       {pass && independent && (
         <>
@@ -425,8 +512,13 @@ function Report({ problem, report, peek, onPeek, lab, date, navigate }) {
       )}
       {pass && attempt && !independent && <p className="hint">This pass doesn't check off a step in Today's plan because a hint or the solution was used. Try again on another day when help resets.</p>}
       {pass && !attempt && <p className="error-text" role="alert">This pass is not in your saved attempts. Submit again to update your plan.</p>}
+      {attempt?.confidence && <p className="hint">Prediction: {attempt.confidence}. {independent ? 'Which assumption did your tests confirm?' : 'What would you test before submitting again?'}</p>}
+      {!pass && !report.mistakes?.length && (
+        <p className="callout">Start with one failing case. {report.tests.some((item) => item.reason === 'order') ? 'Compare the sort keys and decide how to break ties.' : `Check the expected shape, then trace this edge case: ${problem.edgeCases[0]}`}</p>
+      )}
       {report.mistakes?.length > 0 && (
         <div className="callout warn">
+          <small>Your results match this pattern. Check the cause against your code.</small>
           {report.mistakes.map((mistake) => (
             <p key={mistake.id}>
               <strong>Known mistake: {mistake.label}.</strong> {mistake.explain}
@@ -464,6 +556,11 @@ function Report({ problem, report, peek, onPeek, lab, date, navigate }) {
           ),
         )}
       </ul>
+      <div className="button-row">
+        {!pass && <button className="text-button" onClick={() => navigate('practice', 'mistakes')}>Open mistake notebook</button>}
+        {related && <button className="text-button" onClick={() => navigate('practice', related.id)}>Try a variation: {related.title}</button>}
+        <button className="text-button" onClick={() => navigate('practice', 'check')}>Review skill check</button>
+      </div>
     </section>
   )
 }
@@ -473,9 +570,7 @@ function Debrief({ problem }) {
     <section className="debrief" aria-labelledby="debrief-title">
       <p className="eyebrow">AFTER YOUR ATTEMPT</p>
       <h2 id="debrief-title">Reference solution and interview debrief</h2>
-      <pre className="code-block">
-        <code>{problem.solution}</code>
-      </pre>
+      <CodeSample text={problem.solution} />
       <p>{problem.explanation}</p>
       {problem.complexity && (
         <p className="hint">
@@ -485,9 +580,7 @@ function Debrief({ problem }) {
       {problem.alternatives.map((alternative) => (
         <details key={alternative.title} className="details-block">
           <summary>Alternative: {alternative.title}</summary>
-          <pre className="code-block">
-            <code>{alternative.sql || alternative.code}</code>
-          </pre>
+          <CodeSample text={alternative.sql || alternative.code} />
           <p>{alternative.note}</p>
         </details>
       ))}
@@ -545,8 +638,33 @@ function Workspace({ problem, state, setState, date, navigate }) {
   const kind = problem.skill
   const starter = kind === 'sql' ? `-- ${problem.kind === 'dml' ? 'Write the statements. They run twice, like a retried job.' : 'Write one query.'}\n` : problem.starter
   const [newDay] = useState(() => activeHelp(lab, problem.id, date).stale)
-  const [code, setCode] = useState(() => (newDay ? starter : (lab.drafts[problem.id] ?? starter)))
-  const [userTests, setUserTests] = useState(() => lab.drafts[`${problem.id}:tests`] ?? '')
+  const code = practiceCode(lab, problem.id, date, starter)
+  const userTests = lab.drafts[`${problem.id}:tests`] ?? ''
+  const prefix = assistedPrefix(problem.id)
+  const priorDrafts = Object.keys(lab.drafts).filter((key) => key.startsWith(prefix)).sort().reverse()
+  const [previewDraft, setPreviewDraft] = useState(null)
+  const [confidence, setConfidence] = useState('')
+  const [layout, setLayout] = useState('balanced')
+  const [dataOpen, setDataOpen] = useState(() => matchMedia('(min-width: 961px)').matches)
+  const question = useRef(null)
+  const sample = useRef(null)
+  const editor = useRef(null)
+  const results = useRef(null)
+  const jump = (ref) => {
+    if (ref === sample) setDataOpen(true)
+    const node = ref === editor ? editor.current.querySelector('.lab-editor') : ref.current
+    node.focus({ preventScroll: true })
+    node.scrollIntoView({ block: ref === editor ? 'center' : 'start' })
+  }
+  useEffect(() => {
+    const fitEditor = () => {
+      const active = document.activeElement
+      if (active?.matches('.lab-editor') && editor.current?.contains(active))
+        active.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+    window.visualViewport?.addEventListener('resize', fitEditor)
+    return () => window.visualViewport?.removeEventListener('resize', fitEditor)
+  }, [])
   const [complexity, setComplexity] = useState({ time: '', space: '' })
   const [runResult, setRunResult] = useState(null)
   const [report, setReport] = useState(null)
@@ -554,7 +672,7 @@ function Workspace({ problem, state, setState, date, navigate }) {
   const [peek, setPeek] = useState([])
   const [now, setNow] = useState(Date.now)
   const [submittedElapsed, setSubmittedElapsed] = useState(null)
-  const status = useEngine(kind)
+  const full = lab.attempts.length >= ATTEMPT_CAP
   const stats = problemStats(lab, problem.id, date)
   const help = activeHelp(lab, problem.id, date)
   const hints = help.hints
@@ -581,17 +699,12 @@ function Workspace({ problem, state, setState, date, navigate }) {
     })
   }, [problem.id, date, starter, setState])
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setState((previous) => {
-        const current = previous.lab || emptyLab()
-        if (current.drafts[problem.id] === code && (current.drafts[`${problem.id}:tests`] ?? '') === userTests) return previous
-        const drafts = { ...current.drafts, [problem.id]: code.slice(0, 20_000) }
-        if (userTests) drafts[`${problem.id}:tests`] = userTests.slice(0, 20_000)
-        return { ...previous, lab: { ...current, drafts } }
-      })
-    }, 800)
-    return () => clearTimeout(timer)
-  }, [code, userTests, problem.id, setState])
+    if (!report && !runResult) return
+    const frame = requestAnimationFrame(() => {
+      if (results.current && !document.querySelector('dialog[open]')) jump(results)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [report, runResult])
 
   const updateLab = (fn) => setState((previous) => ({ ...previous, lab: fn({ ...emptyLab(), ...(previous.lab || {}) }) }))
   const startClock = (at = Date.now()) => {
@@ -600,9 +713,17 @@ function Workspace({ problem, state, setState, date, navigate }) {
       updateLab((current) => ({ ...current, opened: { ...current.opened, [problem.id]: at } }))
     }
   }
-  const edit = (value) => {
-    startClock()
-    setCode(value)
+  const edit = (value, id = problem.id) => {
+    const time = Date.now()
+    setNow(time)
+    setReport(null)
+    setRunResult(null)
+    updateLab((current) => ({
+      ...current,
+      drafts: { ...current.drafts, [id]: value },
+      draftTimes: { ...current.draftTimes, [id]: time },
+      opened: current.opened[problem.id] ? current.opened : { ...current.opened, [problem.id]: time },
+    }))
   }
   const takeHint = () =>
     updateLab((current) => ({
@@ -617,25 +738,24 @@ function Workspace({ problem, state, setState, date, navigate }) {
   const fresh = () => {
     const at = Date.now()
     setNow(at)
-    setCode(starter)
     setReport(null)
     setRunResult(null)
     setPeek([])
     updateLab((current) => ({
       ...current,
       drafts: { ...current.drafts, [problem.id]: starter },
-      hints: { ...current.hints, [problem.id]: 0 },
-      revealed: { ...current.revealed, [problem.id]: false },
-      helped: Object.fromEntries(Object.entries(current.helped || {}).filter(([key]) => key !== problem.id)),
+      draftTimes: { ...current.draftTimes, [problem.id]: at },
       opened: { ...current.opened, [problem.id]: at },
     }))
   }
   const onPeek = (name) => {
     setPeek((list) => [...list, name])
     takeHint()
+    if (kind === 'sql') jump(sample)
   }
   async function run() {
     startClock()
+    setReport(null)
     setBusy('run')
     try {
       setRunResult(await callEngine(kind, kind === 'sql' ? { type: 'run', problemId: problem.id, sql: code } : { type: 'run', problemId: problem.id, code }))
@@ -650,6 +770,7 @@ function Workspace({ problem, state, setState, date, navigate }) {
     const ms = finishedElapsed ?? Math.max(0, submittedAt - (opened ?? submittedAt))
     startClock(submittedAt)
     setSubmittedElapsed(ms)
+    setRunResult(null)
     setBusy('grade')
     try {
       const message =
@@ -658,7 +779,7 @@ function Workspace({ problem, state, setState, date, navigate }) {
           : { type: 'grade', problemId: problem.id, code, userTests, complexity: complexity.time || complexity.space ? complexity : null }
       const result = await callEngine(kind, message)
       const at = new Date().toISOString()
-      setState((previous) => recordAttempt(previous, problem, result, { ms, code }, date, at))
+      setState((previous) => recordAttempt(previous, problem, result, { ms, code, confidence }, date, at))
       setReport({ ...result, at })
     } catch (error) {
       setReport({ engineError: error.message, tests: [] })
@@ -670,13 +791,20 @@ function Workspace({ problem, state, setState, date, navigate }) {
 
   const elapsed = finishedElapsed ?? (busy === 'grade' ? submittedElapsed : null) ?? (opened ? now - opened : 0)
   const lastPass = lab.attempts.filter((attempt) => attempt.id === problem.id && attempt.status === 'pass').at(-1)
-  const freshSession = Boolean(opened && lastPass && Date.parse(lastPass.at) < opened)
+  const freshSession = Boolean(lastPass && (lastPass.d < date || (opened && Date.parse(lastPass.at) < opened)))
   const showDebrief = revealed || (stats.passes > 0 && !freshSession)
   return (
-    <article className="workspace-lab">
+    <article className={`workspace-lab layout-${layout}`} onKeyDown={(event) => {
+      if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey) || busy || !code.trim() || event.target.tagName !== 'TEXTAREA') return
+      event.preventDefault()
+      if (event.shiftKey && full) return
+      if (event.shiftKey) submit()
+      else run()
+    }}>
       <button className="text-button back" onClick={() => navigate('practice', kind)}>
         <ArrowLeft size={16} aria-hidden="true" /> All {kind === 'sql' ? 'SQL' : 'Python'} problems
       </button>
+      {state.sim.draft && <button className="secondary" onClick={() => navigate('interview', 'simulator')}>Return to mock panel</button>}
       <header className="lab-head">
         <p className="eyebrow">
           {problem.level.toUpperCase()} · {problem.difficulty.toUpperCase()} · {problem.domain.toUpperCase()}
@@ -692,10 +820,20 @@ function Workspace({ problem, state, setState, date, navigate }) {
             <Clock3 size={12} aria-hidden="true" /> {problem.minutes} min target
           </span>
         </div>
-        <p className="provenance">Original Stack practice problem. Not presented as a question any company asked.</p>
+        <p className="provenance">Original practice · Local {kind === 'sql' ? 'PostgreSQL' : 'Python'} execution</p>
       </header>
+      <div className="lab-jump" role="group" aria-label="Workspace shortcuts">
+        {[['Question', question], ['Data', sample], ['Code', editor], ['Results', results]].map(([label, ref]) => (
+          <button key={label} onClick={() => jump(ref)}>{label}</button>
+        ))}
+        <select aria-label="Workspace layout" value={layout} onChange={(event) => setLayout(event.target.value)}>
+          <option value="balanced">Side by side</option>
+          <option value="wide">Wide editor</option>
+          <option value="stacked">Stacked</option>
+        </select>
+      </div>
       <div className="lab-grid">
-        <section className="lab-brief" aria-label="Problem">
+        <section className="lab-brief" ref={question} tabIndex={-1} aria-label="Problem">
           <p className="lab-context">{problem.context}</p>
           <p className="lab-prompt">
             <strong>Task.</strong> {problem.prompt}
@@ -708,17 +846,20 @@ function Workspace({ problem, state, setState, date, navigate }) {
               <p>{problem.primer}</p>
             </details>
           )}
-          {kind === 'sql' ? <SqlBrief problem={problem} peek={peek} /> : <PythonBrief problem={problem} />}
+          <details className="sample-panel" ref={sample} open={dataOpen} onToggle={(event) => setDataOpen(event.currentTarget.open)} tabIndex={-1}>
+            <summary>{kind === 'sql' ? 'Tables and expected output' : 'Signature and visible tests'}</summary>
+            {kind === 'sql' ? <SqlBrief problem={problem} peek={peek} /> : <PythonBrief problem={problem} />}
+          </details>
           {problem.constraints?.length > 0 && <p className="hint">Constraints: {problem.constraints.join(' ')}</p>}
         </section>
-        <section className="lab-work" aria-label="Your solution">
+        <section className="lab-work" ref={editor} tabIndex={-1} aria-label="Your solution">
           <div className="lab-toolbar">
             <span className={`lab-clock ${opened && elapsed > limit ? 'over' : ''}`} role="timer" aria-label="Time spent">
               <Clock3 size={14} aria-hidden="true" /> {opened ? clock(elapsed) : 'starts when you type'} / {problem.minutes}:00
               {sessionPass && ' · finished'}
             </span>
             {stats.solved && (
-              <button className="secondary" onClick={fresh} disabled={busy === 'grade'}>
+              <button className="secondary" onClick={fresh} disabled={Boolean(busy)}>
                 <RotateCcw size={15} /> Re-solve from blank
               </button>
             )}
@@ -728,8 +869,22 @@ function Workspace({ problem, state, setState, date, navigate }) {
               Fresh attempt: help you used on an earlier day no longer counts, so the editor and clock start from blank. Pass without hints or the solution to count it as solved and tick your plan.
             </p>
           )}
-          {status !== 'ready' && <EngineCard kind={kind} />}
-          <Editor value={code} onChange={edit} label={kind === 'sql' ? 'Your SQL' : 'Your Python code'} />
+          <EngineCard kind={kind} />
+          {code === starter && lastPass?.d < date && !newDay && <p className="hint">Fresh re-solve. Your earlier pass is saved; write a new solution from memory.</p>}
+          {priorDrafts.length > 0 && (
+            <details className="details-block">
+              <summary>Earlier assisted drafts</summary>
+              <p className="hint">Your editor will not change. Viewing earlier code uses a hint and makes today's attempt assisted.</p>
+              {priorDrafts.map((key) => (
+                <button key={key} className="text-button" onClick={() => {
+                  if (!hints) takeHint()
+                  setPreviewDraft(key)
+                }}>View draft: {key.slice(prefix.length)}</button>
+              ))}
+              {previewDraft && hints > 0 && <pre className="code-block">{lab.drafts[previewDraft]}</pre>}
+            </details>
+          )}
+          <Editor value={code} onChange={edit} busy={Boolean(busy)} label={kind === 'sql' ? 'Your SQL' : 'Your Python code'} />
           {kind === 'python' && (
             <>
               <div className="form-grid">
@@ -754,22 +909,34 @@ function Workspace({ problem, state, setState, date, navigate }) {
               </div>
               <details className="details-block" open={Boolean(userTests)}>
                 <summary>My tests (pytest style: def test_...(): assert ...)</summary>
-                <Editor value={userTests} onChange={setUserTests} label="Your tests" rows={6} />
+                <Editor value={userTests} onChange={(value) => edit(value, `${problem.id}:tests`)} busy={Boolean(busy)} label="Your tests" rows={6} />
               </details>
             </>
           )}
-          <div className="button-row">
+          <div className="grade-controls">
             <button className="secondary" onClick={run} disabled={Boolean(busy)}>
               <Play size={16} /> {busy === 'run' ? 'Running…' : kind === 'sql' ? 'Run on sample' : 'Run code'}
             </button>
-            <button className="primary" onClick={submit} disabled={Boolean(busy) || !code.trim()}>
+            <button className="primary" onClick={submit} disabled={Boolean(busy) || full || !code.trim()}>
               <Send size={16} /> {busy === 'grade' ? 'Grading…' : 'Submit for grading'}
             </button>
           </div>
+          {full && <p role="alert">Your {ATTEMPT_CAP} attempts are saved. You can still run samples. Export a backup before starting a new workspace to record more submissions.</p>}
+          <div className="prediction">
+            <select value={confidence} onChange={(event) => setConfidence(event.target.value)} aria-label="Confidence before submitting">
+              <option value="">Predict a pass? (optional)</option>
+              <option value="unsure">Unsure</option>
+              <option value="likely">Likely</option>
+              <option value="certain">Certain</option>
+            </select>
+            <small>Ctrl / Cmd + Enter runs · Add Shift to grade</small>
+          </div>
+          <div className="lab-results" ref={results} tabIndex={-1} role="region" aria-label="Results">
+          {!runResult && !report && <p className="hint" role="status">{busy ? 'Working locally…' : 'Run the sample to inspect output. Submit to check hidden cases.'}</p>}
           {runResult && !report && <p className="hint">This run does not update Today's plan. Select Submit for grading to check all tests.</p>}
           {runResult && kind === 'sql' && <SqlRunResult result={runResult} />}
           {runResult && kind === 'python' && (
-            <div className={runResult.ok ? '' : 'result-error'}>
+            <div className={runResult.ok ? '' : 'result-error'} role={runResult.ok ? 'status' : 'alert'}>
               {runResult.stdout && <pre className="stdout">{runResult.stdout}</pre>}
               {runResult.error && (
                 <p>
@@ -781,6 +948,7 @@ function Workspace({ problem, state, setState, date, navigate }) {
             </div>
           )}
           {report && <Report problem={problem} report={report} peek={peek} onPeek={onPeek} lab={lab} date={date} navigate={navigate} />}
+          </div>
           <div className="hint-box">
             <p className="eyebrow">HINTS · {hints}/{problem.hints.length} USED</p>
             {problem.hints.slice(0, hints).map((hint, index) => (

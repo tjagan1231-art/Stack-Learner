@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { fieldNotes } from '../data/os/fieldNotes.mjs'
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye } from 'lucide-react'
 import { addDays } from '../engine.mjs'
 import { unitById } from '../data/os/units.mjs'
@@ -15,9 +16,10 @@ export default function Revision({ state, setState, date, navigate }) {
   // The list is fixed from the start of the day, so rating a card does not reshuffle the session.
   const due = useMemo(() => dueRevisions(indexEvents(state.os, addDays(date, -1)), date), [state.os, date])
   const ix = useMemo(() => indexEvents(state.os), [state.os])
-  const ratedToday = (id) => ratingsFor(ix, id)[date] || null
+  const ratedToday = (id) => ix.on(`rv:${id}`, date) ? (ratingsFor(ix, id)[date] || 'Good') : null
   const pending = due.filter((item) => !ratedToday(item.unitId))
   const [revealed, setRevealed] = useState(false)
+  const [prediction, setPrediction] = useState('')
   const actions = actionsFor(setState, date)
   const current = pending[0]
   const resolves = dueReviews(state.lab, date)
@@ -30,6 +32,7 @@ export default function Revision({ state, setState, date, navigate }) {
   const rate = (rating) => {
     actions.revise(current.unitId, rating)
     setRevealed(false)
+    setPrediction('')
   }
 
   return (
@@ -56,8 +59,12 @@ export default function Revision({ state, setState, date, navigate }) {
           <h2 id="revise-title">{unitById[current.unitId].subtopic}</h2>
           <ol className="question-list">
             <li>{unitById[current.unitId].check}</li>
+            <li>{fieldNotes[current.unitId].predict}</li>
             <li>{unitById[current.unitId].interview[current.attempts % unitById[current.unitId].interview.length]}</li>
           </ol>
+          <label className="field-label">Recall in your own words (optional, not saved)
+            <textarea rows={3} value={prediction} onChange={(event) => setPrediction(event.target.value)} maxLength={2000} />
+          </label>
           {!revealed ? (
             <button className="primary" onClick={() => setRevealed(true)}>
               <Eye size={17} /> I have answered from memory: show key points
@@ -66,6 +73,7 @@ export default function Revision({ state, setState, date, navigate }) {
             <>
               <div className="callout">
                 <b>Key points:</b> {unitById[current.unitId].learn}
+                <p><b>Compare your decision:</b> {fieldNotes[current.unitId].decision}</p>
                 <p>
                   <b>You should be able to:</b> {unitById[current.unitId].outcome}
                 </p>
@@ -90,7 +98,7 @@ export default function Revision({ state, setState, date, navigate }) {
       ) : (
         <section className="revise-card done" aria-live="polite">
           <CheckCircle2 size={28} aria-hidden="true" />
-          <h2>{due.length ? 'Revision done for today.' : 'Nothing to revise today.'}</h2>
+          <h2>{resolves.length || cards ? 'No lesson reviews left. Other reviews are below.' : due.length ? 'Revision done for today.' : 'Nothing to revise today.'}</h2>
           <p>{upcoming ? `Next revision: ${unitById[upcoming.unitId].subtopic} on ${fmt(upcoming.due)}.` : 'Lessons appear here one day after you study them.'}</p>
           {due.length > 0 && (
             <ul className="compact-list">

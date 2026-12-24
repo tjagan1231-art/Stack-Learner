@@ -65,10 +65,13 @@ for (const [id, resource] of entries) {
     console.log(`${id}: UNVERIFIED ${error.message}`)
   }
 }
-await writeFile(
-  new URL('../public/resource-status.json', import.meta.url),
-  JSON.stringify({ generatedAt: new Date().toISOString(), results }, null, 2),
-)
+const checkOnly = process.argv.includes('--check-only')
+if (!checkOnly) {
+  await writeFile(
+    new URL('../public/resource-status.json', import.meta.url),
+    JSON.stringify({ generatedAt: new Date().toISOString(), results }, null, 2),
+  )
+}
 console.log(
-  `${results.filter((value) => value.verified).length}/${results.length} links verified. Report: public/resource-status.json`,
+  `${results.filter((value) => value.verified).length}/${results.length} links verified. ${checkOnly ? 'Saved report unchanged.' : 'Report: public/resource-status.json'}`,
 )

@@ -10,6 +10,7 @@ Lab problem statements, data and hidden tests live in the app. Solutions are not
 
 - Time per day: 20, 30, 45, 60, 90, 120, 180 minutes or a custom amount. The forecast covers the next 14 days and is rebuilt every day.
 - Within a skill, lessons stay in the order below because each one is a prerequisite for the next.
+- Foundation has a guided introduction, Intermediate balances theory and practice, Advanced and Expert can lead with graded challenges. The skill check uses evidence from your previous submissions.
 - Across skills, the day is shared by the starting priorities below, then shifted toward skills with lower readiness and skills you skipped in the last 7 days. SQL and Python get their share first.
 - Graded lab problems you solve come back for a timed re-solve after 3, 7, 21 and 60 days. A failed or assisted re-solve brings a problem back the next day.
 - Today's plan is fixed from the evidence you had at the start of the day, so ticking blocks never reorders it.
@@ -26,9 +27,23 @@ Lab problem statements, data and hidden tests live in the app. Solutions are not
 | Snowflake | 6% |
 | Airflow | 4% |
 
+## Interactive walkthroughs
+
+- LEFT JOIN and fan-out: One match versus Duplicate match
+- GROUP BY and NULL: All present versus Missing amount
+- Sliding window frames: All present versus Missing amount
+- Python references: Assignment versus Shallow copy
+- Counting with a dictionary: New key versus Repeated key
+- Partition routing and skew: Balanced versus Hot partition
+- SCD2 validity timeline: In order versus Late change
+- Retry-safe ingestion: Append versus Keyed write
+- Kafka offsets and recovery: Write first versus Commit first
+- DAG dependencies: Checks pass versus One check fails
+- Recovery under live traffic: Spare capacity versus At capacity
+
 ## SQL
 
-### SQL Lab: 30 graded problems on PostgreSQL
+### SQL Lab: 100 graded problems on PostgreSQL
 
 | # | Problem | Level | Difficulty | Target | Concepts |
 | --- | --- | --- | --- | --- | --- |
@@ -62,6 +77,76 @@ Lab problem statements, data and hidden tests live in the app. Solutions are not
 | 28 | Data quality violations report | advanced | Medium | 20 min | Data quality checks in SQL, Anti-joins: NOT EXISTS vs NOT IN, UNION vs UNION ALL, HAVING |
 | 29 | End-of-day balances with carry-forward | advanced | Hard | 25 min | Running totals and window frames, Dates, date_trunc and calendars, INNER and LEFT joins |
 | 30 | Fact load: surrogate keys from an SCD Type 2 dimension | advanced | Hard | 20 min | Fact loads: surrogate keys and unknown members, As-of joins (value in effect at a time), NULL logic and COALESCE |
+| 31 | Resolve an alert owner from two catalogs | foundation | Easy | 8 min | NULL logic and COALESCE, SELECT, WHERE and ORDER BY |
+| 32 | Build a due-now retry queue | foundation | Easy | 10 min | SELECT, WHERE and ORDER BY, NULL logic and COALESCE, Dates, date_trunc and calendars |
+| 33 | Quarantine malformed shard labels | foundation | Easy | 10 min | SELECT, WHERE and ORDER BY, NULL logic and COALESCE, CASE bucketing |
+| 34 | Measure throughput over unequal batch durations | foundation | Easy | 12 min | GROUP BY and aggregates, NULL logic and COALESCE, SELECT, WHERE and ORDER BY |
+| 35 | Route parcels with tenant-local codes | foundation | Easy | 10 min | INNER and LEFT joins, NULL logic and COALESCE, CASE bucketing |
+| 36 | Find conflicting file-size declarations | foundation | Easy | 11 min | GROUP BY and aggregates, HAVING, NULL logic and COALESCE |
+| 37 | List missing region partitions before publish | foundation | Easy | 14 min | INNER and LEFT joins, Anti-joins: NOT EXISTS vs NOT IN, Dates, date_trunc and calendars |
+| 38 | Select destinations supported at both ends | foundation | Easy | 12 min | UNION vs UNION ALL, NULL logic and COALESCE |
+| 39 | Unpivot failed validation counters | foundation | Easy | 12 min | UNION vs UNION ALL, SELECT, WHERE and ORDER BY, NULL logic and COALESCE |
+| 40 | Build a deterministic release-blocker digest | foundation | Easy | 13 min | GROUP BY and aggregates, Conditional aggregation, NULL logic and COALESCE |
+| 41 | Resume a bounded export without skipping ties | intermediate | Medium | 15 min | SELECT, WHERE and ORDER BY, Dates, date_trunc and calendars, Query rewrites that scan less |
+| 42 | Roll UTC telemetry into local service days | intermediate | Medium | 18 min | Dates, date_trunc and calendars, GROUP BY and aggregates, NULL logic and COALESCE |
+| 43 | Reconstruct a catalog at a log cut | intermediate | Medium | 17 min | Deduplication with ROW_NUMBER, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, SELECT, WHERE and ORDER BY |
+| 44 | Emit transitions from noisy health probes | intermediate | Medium | 15 min | LAG and LEAD, NULL logic and COALESCE, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER |
+| 45 | Gate a schema change against a consumer contract | intermediate | Medium | 22 min | Reconciliation with FULL OUTER JOIN, INNER and LEFT joins, CASE bucketing |
+| 46 | Separate recovered runs from first-try successes | intermediate | Medium | 18 min | GROUP BY and aggregates, INNER and LEFT joins, Conditional aggregation |
+| 47 | Align two sensor clocks by nearest observation | intermediate | Medium | 22 min | Self-joins over time windows, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, INNER and LEFT joins |
+| 48 | Normalize dataset tags without inflating adoption | intermediate | Medium | 18 min | GROUP BY and aggregates, Deduplication with ROW_NUMBER, NULL logic and COALESCE |
+| 49 | Prove every release gate is satisfied | intermediate | Medium | 20 min | Anti-joins: NOT EXISTS vs NOT IN, INNER and LEFT joins, GROUP BY and aggregates |
+| 50 | Publish storage subtotals without losing unknown regions | intermediate | Medium | 20 min | GROUP BY and aggregates, NULL logic and COALESCE, UNION vs UNION ALL |
+| 51 | Find the shards behind the first 80% of traffic | intermediate | Medium | 23 min | Running totals and window frames, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, GROUP BY and aggregates |
+| 52 | Carry the last observed quota across sparse probes | intermediate | Medium | 20 min | Running totals and window frames, NULL logic and COALESCE |
+| 53 | Count distinct writers across overlapping report windows | intermediate | Medium | 19 min | Moving averages over a calendar, Self-joins over time windows, GROUP BY and aggregates |
+| 54 | Resolve due dates on regional work calendars | intermediate | Medium | 18 min | Dates, date_trunc and calendars, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, INNER and LEFT joins |
+| 55 | Pair repeated handoffs by occurrence | intermediate | Medium | 22 min | Reconciliation with FULL OUTER JOIN, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, Grain and join fan-out |
+| 56 | Trace downstream rebuilds through a cyclic catalog | intermediate | Medium | 23 min | Recursive CTEs, UNION vs UNION ALL, Deduplication with ROW_NUMBER |
+| 57 | Compare a worker with its peers, not itself | intermediate | Medium | 18 min | GROUP BY and aggregates, NULL logic and COALESCE, Moving averages over a calendar |
+| 58 | Sample a fair round-robin review queue | intermediate | Medium | 17 min | Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, SELECT, WHERE and ORDER BY, NULL logic and COALESCE |
+| 59 | Coalesce nested maintenance windows after clipping | advanced | Hard | 28 min | Gaps and islands, Running totals and window frames, NULL logic and COALESCE |
+| 60 | Measure peak concurrency and time at peak | advanced | Hard | 30 min | UNION vs UNION ALL, Running totals and window frames, LAG and LEAD, Dates, date_trunc and calendars |
+| 61 | Stop the SLA clock outside staffed shifts | advanced | Hard | 26 min | Self-joins over time windows, Dates, date_trunc and calendars, GROUP BY and aggregates, NULL logic and COALESCE |
+| 62 | Subtract planned maintenance from outage timelines | advanced | Hard | 32 min | Self-joins over time windows, LAG and LEAD, Anti-joins: NOT EXISTS vs NOT IN, UNION vs UNION ALL |
+| 63 | Replay a price as it was known at quote time | advanced | Hard | 32 min | As-of joins (value in effect at a time), Deduplication with ROW_NUMBER, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, Fact loads: surrogate keys and unknown members |
+| 64 | Compress corrected snapshots into validity periods | advanced | Hard | 30 min | SCD Type 2 loads, Deduplication with ROW_NUMBER, LAG and LEAD, NULL logic and COALESCE |
+| 65 | Split metered runs across rate changes | advanced | Hard | 30 min | As-of joins (value in effect at a time), Self-joins over time windows, LAG and LEAD, GROUP BY and aggregates |
+| 66 | Audit late events against the prior watermark | advanced | Hard | 25 min | Running totals and window frames, Dates, date_trunc and calendars, NULL logic and COALESCE, Data quality checks in SQL |
+| 67 | Recover counter deltas across wraps and reboots | advanced | Hard | 27 min | LAG and LEAD, Conditional aggregation, NULL logic and COALESCE, Data quality checks in SQL |
+| 68 | Interpolate sensor values only across safe gaps | advanced | Hard | 30 min | As-of joins (value in effect at a time), Self-joins over time windows, NULL logic and COALESCE, Dates, date_trunc and calendars |
+| 69 | Advance checkpoints only through contiguous acknowledgments | advanced | Hard | 25 min | Gaps and islands, Deduplication with ROW_NUMBER, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, Idempotent MERGE and late data |
+| 70 | Cut a micro-batch without splitting source transactions | advanced | Hard | 28 min | Running totals and window frames, Conditional aggregation, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER |
+| 71 | Reconcile duplicate-preserving migration extracts | advanced | Hard | 25 min | UNION vs UNION ALL, Reconciliation with FULL OUTER JOIN, NULL logic and COALESCE, GROUP BY and aggregates |
+| 72 | Reject invalid journals before currency netting | advanced | Hard | 25 min | Conditional aggregation, Data quality checks in SQL, NULL logic and COALESCE, GROUP BY and aggregates |
+| 73 | Expand nested order lines without unsafe casts | advanced | Hard | 30 min | Data quality checks in SQL, Grain and join fan-out, Conditional aggregation, NULL logic and COALESCE |
+| 74 | Distinguish missing JSON fields from explicit nulls | advanced | Hard | 27 min | Data quality checks in SQL, Conditional aggregation, NULL logic and COALESCE, INNER and LEFT joins |
+| 75 | Count missed delivery slots in a live schedule | advanced | Hard | 30 min | Dates, date_trunc and calendars, Self-joins over time windows, Conditional aggregation, Data quality checks in SQL |
+| 76 | Enumerate dependency loops without rotated duplicates | advanced | Hard | 38 min | Recursive CTEs, Deduplication with ROW_NUMBER, Data quality checks in SQL |
+| 77 | Find each pipeline sink’s critical path | advanced | Hard | 35 min | Recursive CTEs, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, Anti-joins: NOT EXISTS vs NOT IN |
+| 78 | Explode a bill of materials through shared subassemblies | advanced | Hard | 30 min | Recursive CTEs, Grain and join fan-out, GROUP BY and aggregates, Anti-joins: NOT EXISTS vs NOT IN |
+| 79 | Allocate shared charges down to the last cent | advanced | Hard | 35 min | Running totals and window frames, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, GROUP BY and aggregates, Grain and join fan-out |
+| 80 | Price individual events across monthly usage tiers | advanced | Hard | 28 min | Running totals and window frames, LAG and LEAD, Dates, date_trunc and calendars, CASE bucketing |
+| 81 | Match inventory picks to FIFO lots | advanced | Hard | 35 min | Running totals and window frames, INNER and LEFT joins, Grain and join fan-out |
+| 82 | Attribute conversions without reusing an earlier journey | advanced | Hard | 28 min | As-of joins (value in effect at a time), LAG and LEAD, Self-joins over time windows, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER |
+| 83 | Build a maturity-aware cohort triangle | advanced | Hard | 32 min | Cohort retention, Dates, date_trunc and calendars, Grain and join fan-out, GROUP BY and aggregates |
+| 84 | Reset a checkout attempt on every new view | advanced | Hard | 30 min | Funnel analysis, LAG and LEAD, Self-joins over time windows, Conditional aggregation |
+| 85 | Calculate regional basket lift without duplicate items | advanced | Hard | 32 min | Grain and join fan-out, Deduplication with ROW_NUMBER, INNER and LEFT joins, GROUP BY and aggregates |
+| 86 | Measure conversion on uncontaminated experiment assignments | advanced | Hard | 30 min | Cohort retention, Self-joins over time windows, Grain and join fan-out, HAVING |
+| 87 | Detect volume anomalies with a prior-run MAD baseline | advanced | Hard | 35 min | Percentiles and medians, Moving averages over a calendar, Data quality checks in SQL, NULL logic and COALESCE |
+| 88 | Pool latency histograms without expanding samples | advanced | Hard | 25 min | Percentiles and medians, Running totals and window frames, GROUP BY and aggregates, Query rewrites that scan less |
+| 89 | Plan next-fit compaction without splitting files | advanced | Hard | 35 min | Recursive CTEs, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, GROUP BY and aggregates |
+| 90 | Forecast join fan-out from key frequencies | advanced | Hard | 27 min | Query rewrites that scan less, Grain and join fan-out, INNER and LEFT joins, GROUP BY and aggregates |
+| 91 | Replace only certified partitions, including empty ones | advanced | Hard | 25 min | Idempotent MERGE and late data, GROUP BY and aggregates, Anti-joins: NOT EXISTS vs NOT IN, Dates, date_trunc and calendars |
+| 92 | Apply sparse CDC patches with explicit field clears | advanced | Hard | 35 min | Idempotent MERGE and late data, Deduplication with ROW_NUMBER, NULL logic and COALESCE |
+| 93 | Repair unknown fact keys only on an unambiguous match | advanced | Hard | 27 min | Fact loads: surrogate keys and unknown members, SCD Type 2 loads, Data quality checks in SQL, HAVING |
+| 94 | Apply inventory deltas once with a receipt ledger | advanced | Hard | 35 min | Idempotent MERGE and late data, Deduplication with ROW_NUMBER, GROUP BY and aggregates, Reconciliation with FULL OUTER JOIN |
+| 95 | Splice backdated corrections into a price history | advanced | Hard | 38 min | SCD Type 2 loads, Idempotent MERGE and late data, Deduplication with ROW_NUMBER, LAG and LEAD |
+| 96 | Prune run logs while preserving recovery anchors | advanced | Hard | 25 min | Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, Anti-joins: NOT EXISTS vs NOT IN, NULL logic and COALESCE, Data quality checks in SQL |
+| 97 | Maintain an accumulating fulfillment snapshot | advanced | Hard | 28 min | Idempotent MERGE and late data, Conditional aggregation, NULL logic and COALESCE |
+| 98 | Seed inferred dimension members for early facts | advanced | Hard | 27 min | Fact loads: surrogate keys and unknown members, Anti-joins: NOT EXISTS vs NOT IN, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, Deduplication with ROW_NUMBER |
+| 99 | Refresh both sides of a moved aggregate key | advanced | Hard | 35 min | Idempotent MERGE and late data, UNION vs UNION ALL, GROUP BY and aggregates, Grain and join fan-out |
+| 100 | Resume a partially claimed dispatch batch | advanced | Hard | 30 min | Idempotent MERGE and late data, Top-N per group: RANK, DENSE_RANK, ROW_NUMBER, Conditional aggregation, NULL logic and COALESCE |
 
 ### SQL practice on public sites
 
@@ -382,8 +467,8 @@ Optimization · Must know
 
 - Read: [PostgreSQL: Indexes](https://www.postgresql.org/docs/current/indexes.html)
 - Practice: [User Activity for the Past 30 Days I](https://leetcode.com/problems/user-activity-for-the-past-30-days-i/) (LeetCode, Easy), [List the Products Ordered in a Period](https://leetcode.com/problems/list-the-products-ordered-in-a-period/) (LeetCode, Easy)
-- Exercise: Rewrite: WHERE DATE(created_at) = '2026-01-05' -> WHERE created_at >= '2026-01-05' AND created_at < '2026-01-06'. Then rewrite SELECT * with an OR across two columns into a UNION ALL and explain when that helps.
-- Interview questions: Why does WHERE YEAR(order_date) = 2024 skip the index? | Clustered vs non-clustered? | How does partition pruning work in Snowflake or Spark?
+- Exercise: Rewrite DATE(created_at) = '2026-01-05' as a half-open range in the reporting time zone. Compare WHERE a = 1 OR b = 1 with disjoint UNION ALL branches: a = 1, then b = 1 AND (a = 1) IS NOT TRUE. Test (1,1), (NULL,1), (1,NULL), (1,1): preserve all four input rows, not six. Check EXCEPT ALL both ways before comparing plans.
+- Interview questions: Why can a function on order_date prevent an index range scan? | Clustered vs non-clustered? | How does partition pruning work in Snowflake or Spark?
 - Real industry problem: A daily report scans 2 years of data because of a function on the date column.
 - Outcome: Can rewrite non-sargable predicates and pick an index.
 
@@ -432,7 +517,7 @@ Industry · Must know
 
 ## Python
 
-### Python Lab: 15 graded problems on Python 3
+### Python Lab: 75 graded problems on Python 3
 
 | # | Problem | Level | Difficulty | Target | Concepts |
 | --- | --- | --- | --- | --- | --- |
@@ -451,6 +536,66 @@ Industry · Must know
 | 13 | Retry decorator with exponential backoff | intermediate | Medium | 20 min | Decorators, retries and backoff |
 | 14 | LRU cache for profile lookups | intermediate | Medium | 20 min | Classes and data structures, Hash maps and counting |
 | 15 | Paginated API ingestion with rate limits | advanced | Hard | 30 min | API pagination and incremental ingestion, Hash maps and counting, Record validation and error handling |
+| 16 | Allocate collision-free column names | foundation | Medium | 16 min | String parsing, Hash maps and counting |
+| 17 | Parse invoice amounts without floating point | foundation | Easy | 12 min | String parsing, Record validation and error handling |
+| 18 | Debug a nullable snapshot diff | foundation | Easy | 12 min | Hash maps and counting, Record validation and error handling |
+| 19 | Decode escaped routing labels | foundation | Medium | 15 min | String parsing, Record validation and error handling |
+| 20 | Reconcile duplicate parcel scans | foundation | Easy | 12 min | Hash maps and counting |
+| 21 | Read a typed path through JSON | foundation | Easy | 12 min | Record validation and error handling, Hash maps and counting |
+| 22 | Audit tenant-scoped foreign keys | foundation | Easy | 12 min | Hash maps and counting, Record validation and error handling |
+| 23 | Decode repeated campaign parameters | intermediate | Medium | 15 min | String parsing, Hash maps and counting |
+| 24 | Mask nested fields without aliasing | intermediate | Medium | 18 min | Recursion on nested data, Hash maps and counting |
+| 25 | Resolve retired product aliases | intermediate | Hard | 25 min | Hash maps and counting, Stacks and queues |
+| 26 | Import quoted contact notes | foundation | Easy | 12 min | String parsing, Record validation and error handling |
+| 27 | Quarantine malformed JSON Lines | foundation | Easy | 13 min | Record validation and error handling, String parsing |
+| 28 | Assign the UTC settlement day | foundation | Medium | 14 min | String parsing, Record validation and error handling |
+| 29 | Write a fixed-schema CSV stream | foundation | Medium | 15 min | String parsing, Generators and lazy pipelines |
+| 30 | Reassemble UTF-8 lines across byte chunks | intermediate | Medium | 22 min | Generators and lazy pipelines, String parsing |
+| 31 | Read length-prefixed binary frames | intermediate | Hard | 24 min | Generators and lazy pipelines, Record validation and error handling |
+| 32 | Debug a destructive file preview | intermediate | Medium | 14 min | Record validation and error handling |
+| 33 | Find duplicate keys before JSON overwrites them | intermediate | Medium | 18 min | Hash maps and counting, Record validation and error handling |
+| 34 | Capture bounded incident context | intermediate | Medium | 16 min | Stacks and queues, Generators and lazy pipelines |
+| 35 | Validate control totals before publishing blocks | advanced | Hard | 28 min | Record validation and error handling, Generators and lazy pipelines, API pagination and incremental ingestion |
+| 36 | Convert device counters to increments | foundation | Medium | 14 min | Generators and lazy pipelines, Hash maps and counting |
+| 37 | Find the first replica divergence | foundation | Easy | 12 min | Generators and lazy pipelines, Record validation and error handling |
+| 38 | Pack uploads by UTF-8 byte budget | intermediate | Medium | 20 min | Generators and lazy pipelines, String parsing, Record validation and error handling |
+| 39 | Summarize contiguous machine states | intermediate | Medium | 15 min | Generators and lazy pipelines |
+| 40 | Drain shard iterators fairly | intermediate | Medium | 18 min | Stacks and queues, Generators and lazy pipelines |
+| 41 | Flush independent destination buffers | intermediate | Medium | 19 min | Generators and lazy pipelines, Hash maps and counting |
+| 42 | Sample a stream of unknown length | intermediate | Hard | 22 min | Generators and lazy pipelines |
+| 43 | Merge ordered log shards lazily | intermediate | Hard | 22 min | Heaps and top-K, Generators and lazy pipelines, Sorting with keys |
+| 44 | Subtract sorted acknowledgement files | intermediate | Medium | 20 min | Sliding windows and two pointers, Generators and lazy pipelines |
+| 45 | Resequence out-of-order worker results | advanced | Hard | 26 min | Generators and lazy pipelines, Hash maps and counting, Record validation and error handling |
+| 46 | Route a key through range partitions | foundation | Easy | 12 min | Sorting with keys, Interval merging |
+| 47 | Co-locate two files under a byte cap | intermediate | Medium | 16 min | Sliding windows and two pointers, Sorting with keys |
+| 48 | Count matching ledger segments | intermediate | Medium | 18 min | Hash maps and counting |
+| 49 | Trace the shortest lineage path | intermediate | Medium | 20 min | Stacks and queues, Hash maps and counting |
+| 50 | Stream rolling latency maxima | intermediate | Hard | 22 min | Sliding windows and two pointers, Stacks and queues, Generators and lazy pipelines |
+| 51 | Attribute exclusive time in nested traces | intermediate | Hard | 22 min | Stacks and queues, Hash maps and counting, Record validation and error handling |
+| 52 | Assign the lowest available worker | intermediate | Hard | 24 min | Heaps and top-K, Interval merging, Sorting with keys |
+| 53 | Choose the most valuable maintenance windows | advanced | Hard | 30 min | Interval merging, Sorting with keys |
+| 54 | Plan a dependency-safe deployment | advanced | Hard | 27 min | Heaps and top-K, Hash maps and counting, Record validation and error handling |
+| 55 | Minimize the busiest backfill worker | advanced | Hard | 28 min | Interval merging, Sorting with keys |
+| 56 | Align fixed windows to a custom origin | foundation | Easy | 12 min | Interval merging, Hash maps and counting |
+| 57 | Compress missing source offsets into ranges | foundation | Medium | 15 min | Interval merging, Sliding windows and two pointers |
+| 58 | Debug a regressing event-time watermark | intermediate | Medium | 16 min | Hash maps and counting, API pagination and incremental ingestion |
+| 59 | Suppress duplicate alerts until expiry | intermediate | Medium | 19 min | Stacks and queues, Hash maps and counting, Generators and lazy pipelines |
+| 60 | Enrich orders with an as-of price | intermediate | Hard | 24 min | Sorting with keys, Hash maps and counting, Interval merging |
+| 61 | Integrate a changing meter rate | intermediate | Medium | 19 min | Interval merging, Generators and lazy pipelines |
+| 62 | Audit pipeline run transitions | intermediate | Medium | 18 min | Hash maps and counting, Record validation and error handling |
+| 63 | Apply versioned patches and tombstones | advanced | Hard | 28 min | API pagination and incremental ingestion, Hash maps and counting, Sorting with keys |
+| 64 | Measure peak warehouse load and duration | advanced | Hard | 24 min | Interval merging, Sorting with keys, Hash maps and counting |
+| 65 | Enforce per-tenant upload budgets | advanced | Hard | 25 min | Classes and data structures, Hash maps and counting, API pagination and incremental ingestion |
+| 66 | Debug late-bound column extractors | foundation | Medium | 12 min | Hash maps and counting |
+| 67 | Instrument successful and failed calls | intermediate | Medium | 19 min | Decorators, retries and backoff, Record validation and error handling |
+| 68 | Debug a transactional write context | intermediate | Medium | 18 min | Record validation and error handling, API pagination and incremental ingestion |
+| 69 | Write a contract test that catches regressions | intermediate | Medium | 20 min | Record validation and error handling, String parsing, Hash maps and counting |
+| 70 | Build a fault-injecting recording sink | intermediate | Medium | 19 min | Classes and data structures, Record validation and error handling |
+| 71 | Debug checkpoint-before-write data loss | intermediate | Hard | 23 min | API pagination and incremental ingestion, Generators and lazy pipelines, Record validation and error handling |
+| 72 | Isolate poison rows by bisecting failed writes | intermediate | Hard | 23 min | Recursion on nested data, Record validation and error handling, API pagination and incremental ingestion |
+| 73 | Retry only unresolved bulk items | advanced | Hard | 25 min | API pagination and incremental ingestion, Hash maps and counting, Record validation and error handling |
+| 74 | Protect a failing connector with a circuit breaker | advanced | Hard | 27 min | Classes and data structures, Record validation and error handling, API pagination and incremental ingestion |
+| 75 | Bound in-flight reads and restore input order | advanced | Hard | 32 min | API pagination and incremental ingestion, Hash maps and counting, Generators and lazy pipelines |
 
 ### Lessons
 
@@ -459,6 +604,8 @@ Industry · Must know
 Must know · about 50 min
 
 - Learn: Python lists vs tuples, slicing, list methods and their costs.
+- Predict: A queue holds a million IDs. What moves when you remove the first item?
+- Transfer: Would converting a list of lists to a tuple make its contents immutable?
 - Read: [Data Structures (lists, dicts, sets, comprehensions)](https://docs.python.org/3/tutorial/datastructures.html), [Built-in Types (str, dict, set methods)](https://docs.python.org/3/builtins/stdtypes.html)
 - Watch: [ITVersity: search "python lists tuples"](https://www.youtube.com/@itversity/search?query=python%20lists%20tuples)
 - Code: Write 5 functions: chunk(list, n), flatten(list_of_lists), rotate(list, k), dedupe_keep_order(list), pairwise_diff(list). Add asserts for empty input.
@@ -472,6 +619,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: dict and set operations, dict.get, setdefault, Counter, defaultdict and hashing rules.
+- Predict: IDs A, B, A arrive. Can one set give you the counts?
+- Transfer: How would you bound memory if almost every ID were distinct?
 - Read: [Data Structures (lists, dicts, sets, comprehensions)](https://docs.python.org/3/tutorial/datastructures.html), [collections: Counter, defaultdict, deque](https://docs.python.org/3/library/collections.html)
 - Watch: [ITVersity: search "python dictionaries"](https://www.youtube.com/@itversity/search?query=python%20dictionaries)
 - Code: Practice 5 exercises: word frequency with Counter; group records by key with defaultdict(list); invert a dict; find keys present in two dicts; merge two dicts summing values.
@@ -485,6 +634,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Reading and writing JSON/CSV, nested JSON flattening, datetime parsing, time zones (zoneinfo).
+- Predict: An event arrives at 00:15 in a local timezone. Is its UTC date the same?
+- Transfer: Test two local timestamps on either side of midnight.
 - Read: [json](https://docs.python.org/3/library/json.html), [csv](https://docs.python.org/3/library/csv.html), [datetime](https://docs.python.org/3/library/datetime.html)
 - Watch: [ITVersity: search "python json csv"](https://www.youtube.com/@itversity/search?query=python%20json%20csv)
 - Code: Flatten a nested JSON order (customer, items[]) into rows; convert UTC timestamps to Asia/Kolkata.
@@ -498,6 +649,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: List/dict/set comprehensions, generator expressions, yield, lazy evaluation, itertools.islice/groupby/chain.
+- Predict: A generator feeds a row counter and then a writer. What does the writer see?
+- Transfer: How could you retry just the last failed batch?
 - Read: [Functional Programming HOWTO (iterators, generators)](https://docs.python.org/3/howto/functional.html), [itertools](https://docs.python.org/3/library/itertools.html)
 - Watch: [ITVersity: search "python generators"](https://www.youtube.com/@itversity/search?query=python%20generators)
 - Code: Write a generator read_in_batches(path, size) that yields lists of lines; write a dict comprehension filtering None values.
@@ -511,6 +664,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: *args/**kwargs, default-argument pitfalls, closures, decorators with functools.wraps, lru_cache.
+- Predict: Three callbacks are created in a loop. Why might all three read the last file?
+- Transfer: Write a test that calls the callbacks in reverse order.
 - Read: [More Control Flow Tools (functions, match, args)](https://docs.python.org/3/tutorial/controlflow.html), [functools (wraps, lru_cache, partial)](https://docs.python.org/3/library/functools.html)
 - Watch: [ITVersity: search "python decorators"](https://www.youtube.com/@itversity/search?query=python%20decorators)
 - Code: Write @retry(times=3, delay=1) and @timed decorators; apply them to a flaky function that fails twice.
@@ -524,6 +679,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: str methods, f-strings, split/join, regex basics (match, search, findall, groups).
+- Predict: A product description contains a quoted comma. How many columns does a split produce?
+- Transfer: Test a quoted newline and an escaped quote. Where should a malformed record go?
 - Read: [Built-in Types (str, dict, set methods)](https://docs.python.org/3/builtins/stdtypes.html), [Regular Expression HOWTO](https://docs.python.org/3/howto/regex.html)
 - Watch: [ITVersity: search "python string methods regex"](https://www.youtube.com/@itversity/search?query=python%20string%20methods%20regex)
 - Code: Parse 10 log lines "2026-11-05 10:01:02 ERROR [etl] msg" into dicts with a regex; count errors per component.
@@ -537,6 +694,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Classes, __init__, properties, inheritance vs composition, @dataclass, type hints.
+- Predict: Two batches unexpectedly share a list of rejected rows. Where could state have leaked?
+- Transfer: Where would you validate a malformed date before constructing the record?
 - Read: [Classes](https://docs.python.org/3/tutorial/classes.html), [typing](https://docs.python.org/3/library/typing.html)
 - Watch: [ITVersity: search "python dataclasses"](https://www.youtube.com/@itversity/search?query=python%20dataclasses)
 - Code: Model a Pipeline with Step objects (dataclass) and a run() that executes steps in order and records status.
@@ -550,6 +709,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: try/except/else/finally, custom exceptions, raising from, logging levels and handlers, with statements.
+- Predict: A parser fails after opening a large file. Is closing at the bottom enough?
+- Transfer: Which failures should stop publication rather than quarantine one row?
 - Read: [Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html), [logging](https://docs.python.org/3/library/logging.html)
 - Watch: [ITVersity: search "python logging"](https://www.youtube.com/@itversity/search?query=python%20logging)
 - Code: Add custom DataQualityError, log at INFO/WARNING/ERROR, and a context manager timer() using contextlib.
@@ -563,6 +724,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Commits, the staging area, branches, remotes, fetch vs pull, merge vs rebase, resolving conflicts, .gitignore (never commit secrets, data dumps or .env), reverting vs resetting, tags, and the pull-request flow with code review. Commit messages describe the why; one logical change per commit.
+- Predict: A bad change has already reached a shared branch. How do you undo it without losing later work?
+- Transfer: How would you roll back an incompatible table change independently of application code?
 - Read: [Pro Git book](https://git-scm.com/book/en/v2), [GitHub flow (branches and pull requests)](https://docs.github.com/en/get-started/using-github/github-flow), [Merging vs rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)
 - Watch: [ITVersity: search "git github tutorial"](https://www.youtube.com/@itversity/search?query=git%20github%20tutorial)
 - Code: In a practice repo: create a feature branch, make 3 commits, rebase onto an updated main, resolve a deliberate conflict in a SQL file, squash two commits and open a pull request with a clear description.
@@ -577,6 +740,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: Calling REST APIs with pagination, boto3 clients for S3, ThreadPoolExecutor for I/O-bound work.
+- Predict: The server repeats a continuation token. Should a worker keep fetching?
+- Transfer: How would you preserve output order while allowing responses to arrive out of order?
 - Read: [Boto3 Quickstart](https://docs.aws.amazon.com/boto3/latest/guide/quickstart.html), [concurrent.futures](https://docs.python.org/3/library/concurrent.futures.html)
 - Watch: [ITVersity: search "boto3 s3"](https://www.youtube.com/@itversity/search?query=boto3%20s3)
 - Code: Write list_all_keys(bucket, prefix) with a boto3 paginator; download 20 files concurrently with ThreadPoolExecutor.
@@ -590,6 +755,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: pytest functions, fixtures, parametrize, testing pure transformation functions.
+- Predict: A retry test depends on a real timeout. Why does it become flaky?
+- Transfer: Which integration test would catch a changed payload schema that the mock cannot?
 - Read: [pytest: Get Started](https://docs.pytest.org/en/stable/getting-started.html)
 - Watch: [ITVersity: search "pytest tutorial"](https://www.youtube.com/@itversity/search?query=pytest%20tutorial)
 - Code: Write 6 parametrized tests for your flatten() and dedupe functions, including edge cases.
@@ -603,6 +770,8 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: DataFrame selection, filtering, groupby, merge, pivot, missing values.
+- Predict: A pandas merge returns more rows than either input. Is that necessarily wrong?
+- Transfer: Compare memory use before and after selecting just the columns you need.
 - Read: [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html)
 - Watch: [ITVersity: search "pandas tutorial"](https://www.youtube.com/@itversity/search?query=pandas%20tutorial)
 - Code: Recreate 3 SQL queries in pandas: GROUP BY with SUM, LEFT JOIN, and top-N per group.
@@ -616,6 +785,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: sorted with key, stable sort, heapq.nlargest, merging sorted streams with heapq.merge.
+- Predict: You need the ten largest values from a stream. Do you need to sort every row?
+- Transfer: How would you make ties deterministic and keep all ties at the cutoff?
 - Read: [Sorting Techniques](https://docs.python.org/3/howto/sorting.html), [heapq](https://docs.python.org/3/library/heapq.html)
 - Watch: [ITVersity: search "python heapq"](https://www.youtube.com/@itversity/search?query=python%20heapq)
 - Code: Return top 5 products by revenue with heapq.nlargest; merge 3 sorted lists of timestamps.
@@ -629,6 +800,8 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: Navigate files and permissions; inspect processes and logs; use pipes, grep, find, curl, jq, environment variables, exit codes and safe shell quoting. Write Bash scripts with arguments, functions, conditionals, loops, traps, temporary files and explicit failure handling.
+- Predict: A log scan reports success but an upstream process failed. Why?
+- Transfer: How do quoted paths change the result for filenames containing spaces?
 - Read: [Ubuntu command line for beginners](https://ubuntu.com/tutorials/command-line-for-beginners), [GNU Bash Reference Manual](https://www.gnu.org/software/bash/manual/bash.html)
 - Watch: [ITVersity: search "Linux Bash shell scripting data engineering"](https://www.youtube.com/@itversity/search?query=Linux%20Bash%20shell%20scripting%20data%20engineering)
 - Code: Write a reusable Bash script that finds failed ETL log lines, extracts timestamps, counts errors by component and exits non-zero when failures exceed a threshold.
@@ -644,6 +817,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: OLTP (many small writes, row stores, normalized to 3NF, strict constraints) vs OLAP (large scans and aggregates, columnar stores, denormalized for reads). 1NF, 2NF, 3NF with examples; update, insert and delete anomalies; why warehouses deliberately denormalize.
+- Predict: An order edit and a year of revenue reporting share a table. Which access pattern dominates?
+- Transfer: When is a single relational database simpler and sufficient?
 - Read: [OLTP vs OLAP](https://aws.amazon.com/compare/the-difference-between-olap-and-oltp/), [Database normalization description (1NF-3NF)](https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description)
 - Watch: [Seattle Data Guy: search "OLTP vs OLAP, normalization and denormalization"](https://www.youtube.com/@SeattleDataGuy/search?query=OLTP%20vs%20OLAP%2C%20normalization%20and%20denormalization)
 - Code: Take a flat orders spreadsheet (order_id, customer_name, customer_city, product_name, category, qty, price) and normalize it to 3NF in PostgreSQL DDL with primary and foreign keys. Then write the denormalized reporting view.
@@ -659,6 +834,8 @@ OLAP: "revenue per city per week for 2 years" scans millions of rows and reads 3
 Must know · about 50 min
 
 - Learn: Kimball four-step design: choose the business process, declare the grain, identify dimensions, identify facts. Fact tables hold measurements at one grain; dimensions hold descriptive context. Star schema (denormalized dimensions, one join per dimension) vs snowflake schema (normalized dimensions, more joins, less redundancy).
+- Predict: One order has three lines and a delivery fee of 5. What happens when the fee joins every line?
+- Transfer: Model a refund applying to just one line.
 - Read: [Kimball dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/), [Kimball: declare the grain](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/)
 - Watch: [Seattle Data Guy: search "Dimensional modeling: grain, facts, dimensions, star vs snowflake"](https://www.youtube.com/@SeattleDataGuy/search?query=Dimensional%20modeling%3A%20grain%2C%20facts%2C%20dimensions%2C%20star%20vs%20snowflake)
 - Code: Design a star schema for food-delivery orders: fact_order_line at one row per item per order, with dim_customer, dim_restaurant, dim_date, dim_delivery_partner. Write the DDL and one example query per dimension.
@@ -673,6 +850,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Transaction, periodic snapshot and accumulating snapshot facts; additive, semi-additive (balances) and non-additive (ratios) measures; factless facts; surrogate vs natural keys; conformed, degenerate, junk and role-playing dimensions; bridge tables for many-to-many; the unknown member row.
+- Predict: Can you add daily account balances to calculate the monthly balance?
+- Transfer: How would you handle an account closed halfway through the month?
 - Read: [Kimball dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/), [Kimball: periodic snapshot fact tables](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table/)
 - Watch: [Seattle Data Guy: search "Fact and dimension patterns: keys, fact types, additivity"](https://www.youtube.com/@SeattleDataGuy/search?query=Fact%20and%20dimension%20patterns%3A%20keys%2C%20fact%20types%2C%20additivity)
 - Code: Model a bank account: a transaction fact, a daily balance periodic snapshot and an accumulating snapshot for loan applications (applied, approved, disbursed dates). Mark each measure additive, semi-additive or non-additive.
@@ -686,6 +865,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: SCD Type 0 (never change), 1 (overwrite), 2 (new row with valid_from, valid_to, is_current), 3 (previous-value column) and 6 (hybrid). Choosing a type per attribute, point-in-time joins from facts to SCD2 dimensions, late-arriving dimension rows and hash-based change detection.
+- Predict: An address changes at noon. Which version owns a purchase at exactly noon?
+- Transfer: A correction arrives for last month. Which facts must be restated?
 - Read: [Kimball: Type 2 slowly changing dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/), [Snapshots](https://docs.getdbt.com/docs/build/snapshots)
 - Watch: [Seattle Data Guy: search "Slowly changing dimensions: Types 0, 1, 2, 3 and 6"](https://www.youtube.com/@SeattleDataGuy/search?query=Slowly%20changing%20dimensions%3A%20Types%200%2C%201%2C%202%2C%203%20and%206)
 - Code: In PostgreSQL write an SCD2 load for dim_customer in two statements (expire changed rows, insert new versions) and an SCD1 overwrite for email. Make it idempotent: running it twice produces the same table.
@@ -708,6 +889,8 @@ WHERE d.customer_id IS NULL;
 Must know · about 50 min
 
 - Learn: ETL (transform before load) vs ELT (load raw, transform in the warehouse with SQL/dbt). Data lake (cheap object storage, any format, schema-on-read), data warehouse (managed, schema-on-write, fast SQL), lakehouse (open table formats such as Delta or Iceberg adding ACID, schema enforcement and time travel to the lake). Medallion layers: bronze (raw, append-only), silver (cleaned, deduplicated, conformed), gold (business-level marts).
+- Predict: The transform changed. Can you rebuild the report without asking the source to resend everything?
+- Transfer: Where would you remove sensitive fields if policy forbids landing them?
 - Read: [ETL vs ELT](https://aws.amazon.com/compare/the-difference-between-etl-and-elt/), [Data warehouse vs data lake vs data mart](https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/), [What is a data lakehouse?](https://www.databricks.com/blog/what-is-data-lakehouse), [What is a medallion architecture?](https://www.databricks.com/blog/what-is-medallion-architecture)
 - Watch: [Seattle Data Guy: search "ETL vs ELT; data lake vs warehouse vs lakehouse; medallion"](https://www.youtube.com/@SeattleDataGuy/search?query=ETL%20vs%20ELT%3B%20data%20lake%20vs%20warehouse%20vs%20lakehouse%3B%20medallion)
 - Code: Draw one pipeline twice, as ETL (Python transforms then load) and as ELT (load raw to warehouse, dbt transforms). List what changes for reprocessing, cost, latency and who can change the logic.
@@ -721,6 +904,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Batch vs micro-batch vs streaming and how freshness requirements decide. Full load vs incremental (high-water mark on updated_at, CDC). Query-based vs log-based CDC (Debezium reading the database log captures deletes). Idempotency: rerunning a load gives the same result (MERGE / delete-insert by partition, not blind INSERT). Late-arriving data with lookback windows; replay and recovery after a half-finished run.
+- Predict: A process wrote the target but crashed before saving the watermark. What happens on retry?
+- Transfer: Design a backfill that cannot overwrite a newer correction.
 - Read: [Debezium: log-based change data capture features](https://debezium.io/documentation/reference/stable/features.html), [Dag Runs (catchup, backfill, data intervals)](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html)
 - Watch: [Seattle Data Guy: search "Batch vs streaming, CDC, incremental loads and idempotency"](https://www.youtube.com/@SeattleDataGuy/search?query=Batch%20vs%20streaming%2C%20CDC%2C%20incremental%20loads%20and%20idempotency)
 - Code: Write an incremental load in SQL using a watermark table: read rows with updated_at > last watermark minus a 2-day lookback, MERGE into the target and advance the watermark only after success.
@@ -735,6 +920,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Quality dimensions: completeness, uniqueness, validity, consistency, accuracy, timeliness. Where checks run (ingest, transform, publish) and what happens on failure (block, quarantine, warn). Source-to-target reconciliation: row counts, sums of key measures, distinct keys, hash totals by partition. Data contracts between producers and consumers. Tools: dbt tests, Great Expectations, SQL assertions.
+- Predict: Two loads have equal counts and totals. Can they still disagree?
+- Transfer: Which mismatches should block downstream publication?
 - Read: [Great Expectations documentation](https://docs.greatexpectations.io/docs/home/), [Data tests](https://docs.getdbt.com/docs/build/data-tests), [Data Contract specification](https://datacontract.com/)
 - Watch: [Seattle Data Guy: search "Data quality, validation and source-to-target reconciliation"](https://www.youtube.com/@SeattleDataGuy/search?query=Data%20quality%2C%20validation%20and%20source-to-target%20reconciliation)
 - Code: Write 6 SQL checks for an orders table: no null order_id, unique order_id, amount >= 0, valid status values, every customer_id exists in dim_customer, and freshness (max(order_ts) within 2 hours).
@@ -748,6 +935,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: ACID and isolation levels (read committed, repeatable read, serializable) vs BASE; CAP and why partitions force a choice between consistency and availability; horizontal partitioning and sharding; replication; data skew and hot keys; row vs columnar formats (CSV, JSON, Avro, Parquet, ORC), compression, predicate pushdown and the small-files problem.
+- Predict: Two replicas cannot communicate. Can both accept every request and always agree on the latest write?
+- Transfer: Would you choose the same behaviour for a balance and a recommendation list?
 - Read: [PostgreSQL: transaction isolation (ACID in practice)](https://www.postgresql.org/docs/current/transaction-iso.html), [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem), [Apache Parquet documentation](https://parquet.apache.org/docs/)
 - Watch: [Seattle Data Guy: search "Distributed fundamentals: ACID, CAP, partitioning, skew and file formats"](https://www.youtube.com/@SeattleDataGuy/search?query=Distributed%20fundamentals%3A%20ACID%2C%20CAP%2C%20partitioning%2C%20skew%20and%20file%20formats)
 - Code: Write a 1-page comparison of CSV, JSON, Avro and Parquet (schema, splittable, compression, read pattern, schema evolution). Show two PostgreSQL sessions producing a lost update at read committed and fix it with SELECT ... FOR UPDATE.
@@ -761,6 +950,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: The 45-minute modeling round asked by many product companies: clarify business questions, declare grain, draw facts and dimensions, choose SCD types, write 2-3 queries the model must answer, then discuss scale, partitioning, late data and backfills. Practise on India-relevant domains: food delivery, UPI payments, e-commerce returns, ride-hailing, OTT watch history.
+- Predict: A delivery can be reassigned twice. Can a single driver column support historical attribution?
+- Transfer: How would you test assignment overlap and unassigned periods?
 - Read: [Kimball dimensional modeling techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/), [donnemartin/system-design-primer](https://github.com/donnemartin/system-design-primer)
 - Watch: [Seattle Data Guy: search "Data modeling interview round: case studies"](https://www.youtube.com/@SeattleDataGuy/search?query=Data%20modeling%20interview%20round%3A%20case%20studies)
 - Code: Timebox 3 case studies to 30 minutes each: (1) UPI payments with refunds and failed transactions, (2) e-commerce orders with partial returns, (3) ride-hailing trips with surge pricing and cancellations. For each: grain, ERD, SCD choice and 2 SQL queries.
@@ -773,11 +964,13 @@ Must know · about 50 min
 
 Must know · about 50 min
 
-- Learn: Interviewers at 2 years of experience probe ownership. Prepare STAR stories with numbers for: an ETL/ELT pipeline you designed; a large dataset processed efficiently; a slow SQL query you fixed (before/after time); duplicates and missing records you handled; quality checks you added; a source-to-target mismatch you investigated; scheduling and monitoring; a failed job you reprocessed; how you used Git and code reviews; what made your pipeline reliable. India job search: a one-page ATS-friendly resume with metrics, a complete Naukri and LinkedIn profile with the same keywords, referrals over cold applications, and an honest notice-period answer.
+- Learn: Explain your ownership with a concrete situation, task, action and result (STAR). Choose a pipeline you built, a failed run, a slow query, a quality check or a reconciliation discrepancy. Distinguish your own contribution from the team’s. Name a constraint, a rejected alternative and the test that shows the outcome.
+- Predict: A pipeline became faster. What makes the claim credible?
+- Transfer: Explain the same decision to a platform engineer and to a finance lead.
 - Read: [Tech Interview Handbook: behavioral interviews](https://www.techinterviewhandbook.org/behavioral-interview/), [Tech Interview Handbook: resume](https://www.techinterviewhandbook.org/resume/)
 - Watch: [Seattle Data Guy: search "Explaining your pipeline work: project deep-dive and job search"](https://www.youtube.com/@SeattleDataGuy/search?query=Explaining%20your%20pipeline%20work%3A%20project%20deep-dive%20and%20job%20search)
-- Code: Write 10 STAR stories (one per item above), each with a measurable result (rows, runtime, cost or incident count). Rewrite 5 resume bullets as action + tool + measurable impact.
-- Mini project / lab: Record a 3-minute walkthrough of your current or P1 pipeline: source, ingestion, transformation, quality, orchestration, failure handling and one trade-off you would change. Then ask 3 referral contacts at target companies, using the Career outreach drafts.
+- Code: Write two STAR examples from your own work. Use observed results and a comparison window when available. Label a portfolio exercise as practice rather than production work.
+- Mini project / lab: Record a 3-minute walkthrough of a pipeline: source, ingestion, transformation, quality, orchestration, failure handling and one trade-off you would change. Remove private data and rehearse a follow-up about cost or scale.
 - Interview questions: Walk me through a pipeline you built end to end. | Tell me about a time a pipeline failed in production. | How did you improve a slow query? Numbers? | How do you make sure your data is correct? | Why are you leaving and what is your notice period?
 - Outcome: Can tell a crisp, numbers-backed story for every "what companies expect beyond tools" area.
 - Mastered when: Deliver the 3-minute walkthrough and 2 STAR stories to a friend or recording without notes, under time.
@@ -787,6 +980,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: Data governance: ownership, catalogs, access control, PII classification, masking and retention (India DPDP Act awareness). Lineage: table and column level, why it matters for impact analysis and debugging. Schema evolution: additive vs breaking changes, backward and forward compatibility, schema registries and how Delta or Iceberg handle new columns.
+- Predict: A producer adds a personal field. Should automatic schema evolution publish it everywhere?
+- Transfer: Trace a deletion request through raw, curated and cached copies.
 - Read: [OpenLineage documentation (data lineage)](https://openlineage.io/docs/), [Schema evolution and compatibility](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html), [What is Unity Catalog?](https://docs.databricks.com/aws/en/data-governance/unity-catalog/)
 - Watch: [Seattle Data Guy: search "Governance, lineage, schema evolution and PII"](https://www.youtube.com/@SeattleDataGuy/search?query=Governance%2C%20lineage%2C%20schema%20evolution%20and%20PII)
 - Code: Classify the columns of a customers table (public, internal, PII, sensitive); write a masked view that hides phone and email for analysts.
@@ -1418,6 +1613,8 @@ Importance Low
 Must know · about 50 min
 
 - Learn: Driver, executors, cluster manager, jobs/stages/tasks, partitions.
+- Predict: A job fails on collect even though each executor has free memory. Why?
+- Transfer: Which Spark UI metrics distinguish driver collection from a slow executor task?
 - Read: [Cluster Mode Overview](https://spark.apache.org/docs/latest/cluster-overview.html), [PySpark Getting Started](https://spark.apache.org/docs/latest/api/python/getting_started/index.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark architecture"](https://www.youtube.com/@ScholarNest/search?query=spark%20architecture)
 - Code: Draw the path of df.groupBy("k").count().show() through driver, stages and tasks.
@@ -1435,6 +1632,8 @@ print(df.rdd.getNumPartitions())
 Must know · about 50 min
 
 - Learn: DataFrame API, column expressions, F.col, F.when, casting, schemas.
+- Predict: An input has 80 columns and the output needs three. When should you drop the others?
+- Transfer: Which change could prevent a predicate reaching the file reader?
 - Read: [PySpark Quickstart: DataFrame](https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html), [pyspark.sql.functions API](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "pyspark dataframe"](https://www.youtube.com/@ScholarNest/search?query=pyspark%20dataframe)
 - Code: Load a CSV with an explicit StructType schema; add derived columns with F.when; filter invalid rows.
@@ -1451,6 +1650,8 @@ clean = df.withColumn("amount", F.col("amount").cast("decimal(12,2)")).filter(F.
 Must know · about 50 min
 
 - Learn: Narrow vs wide transformations, actions, DAG, explain().
+- Predict: Two actions reference the same transformed DataFrame. Does the second always reuse the first result?
+- Transfer: Compare two actions with and without persistence, including the cost to materialise it.
 - Read: [RDD Programming Guide (lazy evaluation, persistence)](https://spark.apache.org/docs/latest/rdd-programming-guide.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark lazy evaluation"](https://www.youtube.com/@ScholarNest/search?query=spark%20lazy%20evaluation)
 - Code: For a 4-step pipeline, mark each step narrow/wide/action; run df.explain("formatted") and find Exchange nodes.
@@ -1467,6 +1668,8 @@ df.groupBy("k").agg(F.sum("v")).explain("formatted")  # shows Exchange
 Must know · about 50 min
 
 - Learn: File formats, Parquet columnar storage, partitionBy, save modes, small files.
+- Predict: A table is partitioned by user ID with millions of values. What is the operational cost?
+- Transfer: Compare two layouts using files read and bytes scanned for the same query.
 - Read: [Parquet Files](https://spark.apache.org/docs/latest/sql-data-sources-parquet.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark parquet partitioning"](https://www.youtube.com/@ScholarNest/search?query=spark%20parquet%20partitioning)
 - Code: Write orders as Parquet partitioned by order_date; read back with a filter and confirm partition pruning in explain().
@@ -1483,13 +1686,15 @@ spark.read.parquet(out).filter("order_date = '2026-11-05'").explain()
 Must know · about 50 min
 
 - Learn: groupBy/agg, Window.partitionBy().orderBy(), row_number, lag, running totals.
+- Predict: You need a customer total beside every order. Is GROUP BY sufficient?
+- Transfer: When is aggregating first and joining back cheaper than a wide window?
 - Read: [pyspark.sql.Window API](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/window.html), [pyspark.sql.functions API](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "pyspark window functions"](https://www.youtube.com/@ScholarNest/search?query=pyspark%20window%20functions)
-- Code: Top 3 products per category with row_number; 7-day rolling revenue with rowsBetween(-6, 0).
+- Code: Rank products by revenue with a stable product ID tie-break. For 7-day revenue, aggregate by customer and date, join to a complete daily calendar and zero-fill missing days before rowsBetween(-6, 0). Test two sales exactly seven days apart: the older sale must drop out.
 - Mini project / lab: Dedupe CDC events: keep the latest record per key using row_number over sequence desc.
-- Example: w = Window.partitionBy("id").orderBy(F.col("seq").desc())
+- Example: w = Window.partitionBy("id").orderBy(F.col("seq").desc(), F.col("event_id").desc())
 latest = df.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn")
-- Common production failure: A window with no partitionBy moves all data to one partition and the task never finishes. Fix: always partition windows.
+- Common production failure: A global window can force one partition. Partition by the business key for per-key results. For a truly global ranking, changing the partition key would change the answer.
 - Interview questions: How do you dedupe in PySpark? | Window without partitionBy: what happens?
 - Outcome: Can write SQL window logic in PySpark.
 - Mastered when: Write the dedupe window from memory.
@@ -1499,6 +1704,8 @@ latest = df.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn")
 Must know · about 50 min
 
 - Learn: Join types, sort-merge vs broadcast hash join, autoBroadcastJoinThreshold, join hints.
+- Predict: A large fact table joins a dimension that is small only after filtering. What goes over the network?
+- Transfer: What if decoded dimension rows exceed memory, or a single key dominates the fact table?
 - Read: [Spark SQL Performance Tuning (AQE, joins, skew)](https://spark.apache.org/docs/latest/sql-performance-tuning.html), [Spark SQL Hints (BROADCAST, REPARTITION)](https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-hints.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark broadcast join"](https://www.youtube.com/@ScholarNest/search?query=spark%20broadcast%20join)
 - Code: Join a 10M-row fact with a 1k-row dimension; compare plans with and without F.broadcast().
@@ -1514,6 +1721,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: Read modes (PERMISSIVE, DROPMALFORMED, FAILFAST), _corrupt_record, mergeSchema.
+- Predict: A numeric column suddenly contains text. Should bad records disappear?
+- Transfer: What proportion or type of failures would halt the batch?
 - Read: [Spark SQL Getting Started](https://spark.apache.org/docs/latest/sql-getting-started.html), [Parquet Files](https://spark.apache.org/docs/latest/sql-data-sources-parquet.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark corrupt records"](https://www.youtube.com/@ScholarNest/search?query=spark%20corrupt%20records)
 - Code: Read a JSON file with 3 malformed rows in each mode; route bad rows to a quarantine table.
@@ -1529,13 +1738,15 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: spark.sql.shuffle.partitions, repartition vs coalesce, partition sizing (~128 MB).
+- Predict: A stage shuffles 48 GiB across 12 equal buckets. How large is each one?
+- Transfer: What would tell you that adding partitions made the job slower?
 - Read: [Spark SQL Performance Tuning (AQE, joins, skew)](https://spark.apache.org/docs/latest/sql-performance-tuning.html), [Spark Configuration](https://spark.apache.org/docs/latest/configuration.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark shuffle partitions"](https://www.youtube.com/@ScholarNest/search?query=spark%20shuffle%20partitions)
 - Code: Run the same aggregation with shuffle partitions 8, 200, 2000; record task counts and time.
 - Mini project / lab: Write output with coalesce(4) vs repartition(4, "date") and compare file layout.
 - Example: spark.conf.set("spark.sql.shuffle.partitions", 64)
 df.repartition(64, "customer_id")
-- Common production failure: Default 200 shuffle partitions on 2 TB create 10 GB partitions and spill to disk. Fix: raise partitions or enable AQE coalescing.
+- Common production failure: At 2 TB across 200 partitions the mean is 10 GB. Compare median and max shuffle bytes. Start with more partitions if most spill; AQE coalescing combines small partitions, it does not split large ones. Investigate hot keys separately.
 - Interview questions: repartition vs coalesce? | How many shuffle partitions should you use?
 - Outcome: Can size partitions from data volume.
 - Mastered when: Calculate partitions for 50 GB of shuffle data.
@@ -1545,6 +1756,8 @@ df.repartition(64, "customer_id")
 Must know · about 50 min
 
 - Learn: Skew symptoms, AQE skew join, salting, coalescing partitions.
+- Predict: One reducer takes ten minutes and the others take seconds. Will doubling the partition count fix it?
+- Transfer: How would you handle a hot NULL key without changing outer join semantics?
 - Read: [Spark SQL Performance Tuning (AQE, joins, skew)](https://spark.apache.org/docs/latest/sql-performance-tuning.html), [Adaptive query execution](https://docs.databricks.com/aws/en/optimizations/aqe)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark data skew"](https://www.youtube.com/@ScholarNest/search?query=spark%20data%20skew)
 - Code: Create a skewed dataset (90% one key); join and watch one long task; fix with salting; compare with AQE skewJoin on.
@@ -1561,6 +1774,8 @@ small_x = small.crossJoin(spark.range(10).withColumnRenamed("id","salt"))
 Must know · about 50 min
 
 - Learn: Jobs, stages, tasks, SQL tab, spill, GC time, skew in task metrics.
+- Predict: CPU is low and tasks are slow. Which Spark UI view should you open?
+- Transfer: Describe one controlled change to separate network wait from CPU cost.
 - Read: [Spark Web UI](https://spark.apache.org/docs/latest/web-ui.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark ui"](https://www.youtube.com/@ScholarNest/search?query=spark%20ui)
 - Code: Open the Spark UI for your skew lab; screenshot the stage with max task time; write 3 findings.
@@ -1576,6 +1791,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Temp views, spark.sql, Catalyst phases, predicate pushdown, column pruning.
+- Predict: The logical query lists three joins. Is the written order the executed order?
+- Transfer: Which estimates would you check before forcing a strategy?
 - Read: [Spark SQL Getting Started](https://spark.apache.org/docs/latest/sql-getting-started.html), [Spark SQL Performance Tuning (AQE, joins, skew)](https://spark.apache.org/docs/latest/sql-performance-tuning.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark catalyst"](https://www.youtube.com/@ScholarNest/search?query=spark%20catalyst)
 - Code: Write the same query in SQL and DataFrame API; compare explain plans; confirm PushedFilters.
@@ -1592,6 +1809,8 @@ spark.sql("SELECT customer_id, SUM(amount) FROM orders WHERE order_date >= '2026
 Good to know · about 50 min
 
 - Learn: cache vs persist storage levels, when caching hurts, unpersist.
+- Predict: Why can a cached job get slower?
+- Transfer: What changes if only a narrow aggregate is reused?
 - Read: [RDD Programming Guide (lazy evaluation, persistence)](https://spark.apache.org/docs/latest/rdd-programming-guide.html), [Tuning Spark (memory, serialization)](https://spark.apache.org/docs/latest/tuning.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark cache persist"](https://www.youtube.com/@ScholarNest/search?query=spark%20cache%20persist)
 - Code: Cache a DataFrame reused by 3 actions; compare runtime with and without; check Storage tab.
@@ -1610,6 +1829,8 @@ df.unpersist()
 Must know · about 50 min
 
 - Learn: Python UDF serialization cost, pandas UDFs (Arrow), prefer built-ins.
+- Predict: A Python function lowercases each row. What boundary does the data cross?
+- Transfer: When would a vectorised UDF justify the extra data movement?
 - Read: [pyspark.sql.functions API](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html), [PySpark User Guide](https://spark.apache.org/docs/latest/api/python/user_guide/index.html)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "pyspark udf"](https://www.youtube.com/@ScholarNest/search?query=pyspark%20udf)
 - Code: Write a Python UDF to clean phone numbers; rewrite with regexp_replace; compare runtime on 5M rows.
@@ -1625,10 +1846,12 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: Micro-batches, sources/sinks, checkpoints, watermarks, output modes, exactly-once with idempotent sinks.
+- Predict: An event arrives after its window was finalised. Will a watermark always rescue it?
+- Transfer: Trade state size against lateness using a measured delay distribution.
 - Read: [Structured Streaming Programming Guide](https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html), [Structured Streaming concepts](https://docs.databricks.com/aws/en/structured-streaming/concepts)
 - Watch: [ScholarNest (Prashanth Kumar Pandey): search "spark structured streaming"](https://www.youtube.com/@ScholarNest/search?query=spark%20structured%20streaming)
 - Code: Stream files from a folder, aggregate per 5-minute window with a 10-minute watermark, write to console.
-- Mini project / lab: Kill and restart the stream; prove it resumes from the checkpoint without duplicates.
+- Mini project / lab: Use the console only to observe updates. Restart from a durable checkpoint with a keyed sink. Replay a batch after the sink commit and compare window keys and totals against a batch calculation. A restarted console is not proof of exactly-once delivery.
 - Example: q = (spark.readStream.schema(s).json(src)
   .withWatermark("ts","10 minutes")
   .groupBy(F.window("ts","5 minutes")).count()
@@ -1645,6 +1868,8 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: Free Edition limits, serverless vs classic compute, notebooks, catalogs/schemas, DBFS vs volumes.
+- Predict: A notebook works interactively but breaks as a job. What is different?
+- Transfer: Which settings belong in deployment configuration rather than the notebook?
 - Read: [Sign up for Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition), [Compute](https://docs.databricks.com/aws/en/compute/)
 - Watch: [Databricks For Professionals: search "databricks free edition"](https://www.youtube.com/@DatabricksPro/search?query=databricks%20free%20edition)
 - Code: Create a catalog/schema (or use the default), upload a CSV to a volume, read it in a notebook.
@@ -1661,6 +1886,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Transaction log, ACID, schema enforcement and evolution, DESCRIBE HISTORY.
+- Predict: A writer stops halfway through writing data files. Should a reader see half the new batch?
+- Transfer: How would you verify which version was visible to a reader?
 - Read: [What is Delta Lake in Databricks?](https://docs.databricks.com/aws/en/delta/)
 - Watch: [Databricks For Professionals: search "delta lake"](https://www.youtube.com/@DatabricksPro/search?query=delta%20lake)
 - Code: Create a Delta table; append twice; try writing a wrong schema; then use mergeSchema.
@@ -1677,6 +1904,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: cloudFiles source, schema inference/evolution, checkpoints, trigger availableNow.
+- Predict: Why can resetting an ingestion checkpoint duplicate records?
+- Transfer: How would you replay one corrected file without resetting every stream?
 - Read: [What is Auto Loader?](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/)
 - Watch: [Databricks For Professionals: search "auto loader"](https://www.youtube.com/@DatabricksPro/search?query=auto%20loader)
 - Code: Ingest a folder of JSON with Auto Loader into bronze using trigger(availableNow=True).
@@ -1693,6 +1922,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: MERGE INTO syntax, matched/not matched clauses, deduping source first, SCD2 with MERGE.
+- Predict: Two updates match a target ID in one MERGE. Which update should win?
+- Transfer: When would latest-only reduction lose required history?
 - Read: [Upsert into a Delta table using MERGE](https://docs.databricks.com/aws/en/delta/merge)
 - Watch: [Databricks For Professionals: search "delta merge"](https://www.youtube.com/@DatabricksPro/search?query=delta%20merge)
 - Code: Upsert a CDC batch into customers with MERGE; dedupe the source with row_number first.
@@ -1709,6 +1940,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: VERSION AS OF, TIMESTAMP AS OF, RESTORE, retention.
+- Predict: A repair restores an older table version. What should downstream consumers do?
+- Transfer: How does missing historical file retention constrain recovery?
 - Read: [Work with table history (time travel)](https://docs.databricks.com/aws/en/tables/history)
 - Watch: [Databricks For Professionals: search "delta time travel"](https://www.youtube.com/@DatabricksPro/search?query=delta%20time%20travel)
 - Code: Delete rows by mistake, find the version in DESCRIBE HISTORY, RESTORE the table.
@@ -1725,6 +1958,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Bronze/silver/gold responsibilities, data quality gates, idempotent layers.
+- Predict: A bad exchange rate changes last week’s revenue. Which layers should be rebuilt?
+- Transfer: Which identifiers let you trace one report value back to the source?
 - Read: [Medallion lakehouse architecture](https://docs.databricks.com/aws/en/lakehouse/medallion)
 - Watch: [Databricks For Professionals: search "medallion architecture"](https://www.youtube.com/@DatabricksPro/search?query=medallion%20architecture)
 - Code: Design bronze/silver/gold for the retail project with columns and checks per layer.
@@ -1741,6 +1976,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Small-file problem, OPTIMIZE compaction, Z-ORDER vs liquid clustering, data skipping.
+- Predict: A query scans many tiny files for one date. Which change would you try first?
+- Transfer: Which filter pattern would justify reorganising the layout?
 - Read: [Optimize data file layout](https://docs.databricks.com/aws/en/tables/operations/optimize), [Use liquid clustering for tables](https://docs.databricks.com/aws/en/tables/clustering), [Control data file size](https://docs.databricks.com/aws/en/tables/tune-file-size)
 - Watch: [Databricks For Professionals: search "delta optimize liquid clustering"](https://www.youtube.com/@DatabricksPro/search?query=delta%20optimize%20liquid%20clustering)
 - Code: Create 200 small appends; OPTIMIZE; compare numFiles and query time; enable liquid clustering on a filter column.
@@ -1757,6 +1994,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Multi-task jobs, task dependencies, retries, parameters, declarative pipelines with expectations.
+- Predict: One branch of a four-task workflow failed. Should every branch rerun?
+- Transfer: How would you prevent two repairs from publishing competing results?
 - Read: [Lakeflow Jobs](https://docs.databricks.com/aws/en/jobs/), [Spark Declarative Pipelines on Lakeflow](https://docs.databricks.com/aws/en/ldp)
 - Watch: [Databricks For Professionals: search "databricks jobs"](https://www.youtube.com/@DatabricksPro/search?query=databricks%20jobs)
 - Code: Create a 3-task job: bronze -> silver -> gold with retries and a failure email.
@@ -1773,6 +2012,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Metastore, catalog.schema.table, grants, lineage, external locations, service principals.
+- Predict: A dashboard needs two columns from a table containing private records. What should it read?
+- Transfer: How will access be removed when the dashboard retires?
 - Read: [What is Unity Catalog?](https://docs.databricks.com/aws/en/data-governance/unity-catalog/)
 - Watch: [Databricks For Professionals: search "unity catalog"](https://www.youtube.com/@DatabricksPro/search?query=unity%20catalog)
 - Code: Write GRANT statements for analysts (read gold) and engineers (write silver).
@@ -1789,6 +2030,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: Enabling CDF, reading table_changes, propagating changes downstream.
+- Predict: A consumer sees both preimage and postimage rows for an update. Should it append both?
+- Transfer: How would you rebuild if required change versions were no longer retained?
 - Read: [Change data feed](https://docs.databricks.com/aws/en/tables/features/change-data-feed)
 - Watch: [Databricks For Professionals: search "delta change data feed"](https://www.youtube.com/@DatabricksPro/search?query=delta%20change%20data%20feed)
 - Code: Enable CDF on silver; update rows; read changes between versions.
@@ -1805,6 +2048,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: Photon, disk cache, AQE, predictive optimization, cluster sizing.
+- Predict: A faster cluster costs more per hour. Did the optimisation save money?
+- Transfer: What if a faster batch causes a downstream queue to grow?
 - Read: [Optimization recommendations on Databricks](https://docs.databricks.com/aws/en/optimizations/), [Disk cache on Databricks](https://docs.databricks.com/aws/en/optimizations/disk-cache), [Adaptive query execution](https://docs.databricks.com/aws/en/optimizations/aqe)
 - Watch: [Databricks For Professionals: search "databricks performance"](https://www.youtube.com/@DatabricksPro/search?query=databricks%20performance)
 - Code: Profile a slow query in the query profile; apply one fix; record the result.
@@ -1821,6 +2066,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: Removing unreferenced files, retention threshold, impact on time travel and readers.
+- Predict: A slow reader still uses an old snapshot. What risk comes with shortening retention?
+- Transfer: Which recovery options remain after the data files are gone?
 - Read: [Remove unused data files with VACUUM](https://docs.databricks.com/aws/en/tables/operations/vacuum)
 - Watch: [Databricks For Professionals: search "delta vacuum"](https://www.youtube.com/@DatabricksPro/search?query=delta%20vacuum)
 - Code: Run VACUUM with DRY RUN; explain why the default retention exists.
@@ -1839,6 +2086,8 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: Users, roles, policies, least privilege, assume role, service roles for Glue/Lambda.
+- Predict: A service lists a bucket but cannot read a file. Are the permissions equivalent?
+- Transfer: How would you demonstrate least privilege for an ingestion job?
 - Read: [What is IAM?](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html), [Security best practices in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
 - Watch: [Darshil Parmar: search "aws iam"](https://www.youtube.com/@DarshilParmar/search?query=aws%20iam)
 - Code: Write a JSON policy allowing read on s3://bucket/raw/* and write on s3://bucket/curated/*.
@@ -1852,6 +2101,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Buckets, prefixes, storage classes, lifecycle rules, partitioned layouts, performance.
+- Predict: A producer writes a thousand objects. Does listing the prefix prove the batch is complete?
+- Transfer: How would a consumer distinguish a replacement from a replay?
 - Read: [What is Amazon S3?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html), [Optimizing Amazon S3 performance](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html)
 - Watch: [Darshil Parmar: search "aws s3 data lake"](https://www.youtube.com/@DarshilParmar/search?query=aws%20s3%20data%20lake)
 - Code: Design a raw/curated/analytics layout with date partitions; write lifecycle rules to move raw to infrequent access after 30 days.
@@ -1865,19 +2116,23 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Data Catalog, crawlers, tables and partitions, Glue ETL jobs (Spark), job bookmarks.
+- Predict: A crawler inferred an integer ID, then a value arrived with leading zeros. What went wrong?
+- Transfer: How would you restore affected partitions without changing older interpretations?
 - Read: [What is AWS Glue?](https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html), [AWS Glue components (Data Catalog, crawlers, jobs)](https://docs.aws.amazon.com/glue/latest/dg/components-overview.html)
 - Watch: [Darshil Parmar: search "aws glue"](https://www.youtube.com/@DarshilParmar/search?query=aws%20glue)
 - Code: Crawl your curated prefix; inspect detected schema and partitions.
 - Mini project / lab: Write a Glue job (or read aws-glue-samples) converting CSV to Parquet with bookmarks.
 - Interview questions: What is the Glue Data Catalog? | What are job bookmarks? | Glue vs EMR vs Databricks?
 - Outcome: Can catalog lake data and explain Glue jobs.
-- Mastered when: Explain bookmarks and why reruns don’t duplicate.
+- Mastered when: Explain what a Glue bookmark tracks. Show how a sink write followed by a failed job commit can duplicate output and how to make that retry safe.
 
 #### AWS: Athena and partitioned queries
 
 Must know · about 50 min
 
 - Learn: Serverless SQL on S3, partitions, partition projection, columnar formats, cost per TB scanned.
+- Predict: Why might LIMIT 10 still read a lot of data?
+- Transfer: Which layout reduces scans for frequent weekly reports?
 - Read: [What is Amazon Athena?](https://docs.aws.amazon.com/athena/latest/ug/what-is.html), [Athena: Partition your data](https://docs.aws.amazon.com/athena/latest/ug/partitions.html), [Optimize Athena performance](https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html)
 - Watch: [Darshil Parmar: search "aws athena"](https://www.youtube.com/@DarshilParmar/search?query=aws%20athena)
 - Code: Query CSV vs Parquet versions of the same data in Athena; compare data scanned.
@@ -1891,6 +2146,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Event-driven ingestion, Lambda limits, idempotency, retries and DLQs.
+- Predict: One object triggers two deliveries. Should both invoke a second business action?
+- Transfer: How do you handle an older notification arriving after a newer one?
 - Read: [What is AWS Lambda?](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html), [Tutorial: Using an Amazon S3 trigger to invoke Lambda](https://docs.aws.amazon.com/lambda/latest/dg/with-s3-example.html), [S3 Event Notifications](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html)
 - Watch: [Darshil Parmar: search "aws lambda s3 trigger"](https://www.youtube.com/@DarshilParmar/search?query=aws%20lambda%20s3%20trigger)
 - Code: Follow the official S3-trigger Lambda tutorial; log the object key on upload.
@@ -1904,6 +2161,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: CloudWatch metrics, logs (log groups, Logs Insights queries), alarms and dashboards; EventBridge rules on Glue job state changes (FAILED, TIMEOUT) and on Step Functions executions; SNS topics fanning out to email, Slack or PagerDuty; custom metrics for data signals (rows loaded, freshness lag, rejected rows) because "job succeeded" is not "data is right". Glue job bookmarks for safe reruns; timeouts and max concurrency to stop runaway or overlapping runs.
+- Predict: Every scheduled job is green but the dashboard is stale. What alarm is missing?
+- Transfer: How would you avoid a false alert on an expected holiday?
 - Read: [What is Amazon CloudWatch?](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html), [Using Amazon CloudWatch alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html), [Monitoring AWS Glue with CloudWatch metrics](https://docs.aws.amazon.com/glue/latest/dg/monitoring-awsglue-with-cloudwatch-metrics.html), [Automating AWS Glue with EventBridge](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html), [What is Amazon SNS?](https://docs.aws.amazon.com/sns/latest/dg/welcome.html)
 - Watch: [Darshil Parmar: search "aws cloudwatch glue monitoring"](https://www.youtube.com/@DarshilParmar/search?query=aws%20cloudwatch%20glue%20monitoring)
 - Code: Write a Logs Insights query that counts ERROR lines per Glue job per hour; publish a custom metric rows_loaded from a Python job with boto3 put_metric_data; define an alarm that fires when rows_loaded for the UPI settlement job is 0 or 40% below its 7-day average.
@@ -1918,6 +2177,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: State machines, retries/catch, EMR clusters vs serverless, when to use which.
+- Predict: A distributed job timed out in its orchestrator. Is the cluster job necessarily stopped?
+- Transfer: When is a managed workflow preferable to a long-running worker?
 - Read: [What is Step Functions?](https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html), [What is Amazon EMR?](https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html)
 - Watch: [Darshil Parmar: search "aws step functions"](https://www.youtube.com/@DarshilParmar/search?query=aws%20step%20functions)
 - Code: Sketch a Step Functions state machine: Glue crawl -> Glue job -> validation Lambda -> SNS.
@@ -1931,6 +2192,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: Distribution styles, sort keys, compression, COPY from S3.
+- Predict: A large fact table and its dimension join slowly. What does network redistribution tell you?
+- Transfer: How would you reassess the design after the dimension grows?
 - Read: [Redshift best practices for designing tables](https://docs.aws.amazon.com/redshift/latest/dg/c_designing-tables-best-practices.html)
 - Watch: [Darshil Parmar: search "redshift distribution key"](https://www.youtube.com/@DarshilParmar/search?query=redshift%20distribution%20key)
 - Code: Choose dist/sort keys for fact_orders and dim_customer and justify.
@@ -1944,6 +2207,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: Shards, partition keys, retention, consumers, Kinesis vs Kafka.
+- Predict: A stream has spare capacity but one consumer falls behind. Why?
+- Transfer: Which events must remain in order for the business rule?
 - Read: [What is Amazon Kinesis Data Streams?](https://docs.aws.amazon.com/streams/latest/dev/introduction.html)
 - Watch: [Darshil Parmar: search "aws kinesis"](https://www.youtube.com/@DarshilParmar/search?query=aws%20kinesis)
 - Code: Design a clickstream ingestion with Kinesis -> S3 -> Databricks.
@@ -1957,6 +2222,8 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: Brokers, topics, partitions, keys, offsets, consumer groups, replication, retention and delivery semantics; ordering is per partition, and exactly-once claims depend on the full pipeline.
+- Predict: The sink succeeds and the consumer crashes before committing its offset. What does restart deliver?
+- Transfer: What would you change for a non-idempotent external destination?
 - Read: [Apache Kafka introduction](https://kafka.apache.org/intro)
 - Watch: [Darshil Parmar: search "Apache Kafka fundamentals"](https://www.youtube.com/@DarshilParmar/search?query=Apache%20Kafka%20fundamentals)
 - Code: Design an event key and topic layout for orders; trace offsets for two consumers and explain how adding partitions can affect key ordering.
@@ -1970,6 +2237,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Providers, resources, variables, outputs, dependency graphs, state, plan/apply/destroy, drift and remote state; never commit credentials or state containing secrets.
+- Predict: A Terraform plan proposes replacement of a storage resource. Should automation apply it?
+- Transfer: How would you keep concurrent applies from racing?
 - Read: [Terraform: Build infrastructure on AWS](https://developer.hashicorp.com/terraform/tutorials/aws-get-started)
 - Watch: [Darshil Parmar: search "Terraform AWS infrastructure as code"](https://www.youtube.com/@DarshilParmar/search?query=Terraform%20AWS%20infrastructure%20as%20code)
 - Code: Write a small Terraform configuration for an S3 bucket with public access blocked, encryption and lifecycle settings; inspect the plan without applying it.
@@ -1983,6 +2252,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Clarify workload and SLAs; estimate volume; choose batch vs streaming; design ingestion, storage, transforms, serving, contracts, governance, security, cost and recovery.
+- Predict: A feed sends 100 GB each day. Is average throughput enough for sizing?
+- Transfer: What buffer is needed during a two-hour downstream outage?
 - Read: [donnemartin/system-design-primer](https://github.com/donnemartin/system-design-primer)
 - Watch: [Darshil Parmar: search "data engineering system design"](https://www.youtube.com/@DarshilParmar/search?query=data%20engineering%20system%20design)
 - Code: Design an orders platform for 100 GB/day, late updates and a 30-minute freshness target; state assumptions, data grain and failure/replay behavior.
@@ -1996,6 +2267,8 @@ Must know · about 50 min
 Optional · about 50 min
 
 - Learn: Fine-grained permissions on Glue Catalog tables, LF-tags.
+- Predict: An analyst needs aggregated counts only. Why restrict both catalog and storage access?
+- Transfer: How would you audit changes to approved dataset access?
 - Read: [What is AWS Lake Formation?](https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html)
 - Watch: [Darshil Parmar: search "aws lake formation"](https://www.youtube.com/@DarshilParmar/search?query=aws%20lake%20formation)
 - Code: Write how you would give analysts column-level access to curated tables.
@@ -2011,6 +2284,8 @@ Optional · about 50 min
 Must know · about 50 min
 
 - Learn: Separation of storage and compute, virtual warehouses, cloud services layer, micro-partitions.
+- Predict: Two teams query one table on separate warehouses. Is storage duplicated?
+- Transfer: When would one shared warehouse be a better trade-off?
 - Read: [Snowflake key concepts and architecture](https://docs.snowflake.com/en/user-guide/intro-key-concepts), [Getting Started with Snowflake (developer guide)](https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake/)
 - Watch: [Seattle Data Guy: search "snowflake architecture"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20architecture)
 - Code: Start a 30-day trial; follow Getting Started with Snowflake; create a database, schema and warehouse.
@@ -2028,6 +2303,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Warehouse sizes, scale up vs scale out, multi-cluster, result cache, warehouse cache.
+- Predict: A second run is instant. Did resizing the warehouse improve it?
+- Transfer: What happens to local cache when a warehouse suspends?
 - Read: [Overview of warehouses](https://docs.snowflake.com/en/user-guide/warehouses-overview), [Multi-cluster warehouses](https://docs.snowflake.com/en/user-guide/warehouses-multicluster), [Using persisted query results](https://docs.snowflake.com/en/user-guide/querying-persisted-results)
 - Watch: [Seattle Data Guy: search "snowflake warehouse"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20warehouse)
 - Code: Run the same query on XS and S; then rerun to hit the result cache; record times and credits.
@@ -2045,6 +2322,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Micro-partition metadata, pruning, clustering keys, clustering depth.
+- Predict: Only one day is requested but most partitions are scanned. Why?
+- Transfer: Would a high-cardinality random ID make a useful clustering key here?
 - Read: [Micro-partitions and data clustering](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions), [Monitor query activity with Query History (query profile)](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity)
 - Watch: [Seattle Data Guy: search "snowflake micro partitions"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20micro%20partitions)
 - Code: Query with a selective date filter and check partitions scanned vs total in the query profile.
@@ -2062,6 +2341,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Internal/external stages, file formats, COPY INTO options, load history, Snowpipe auto-ingest.
+- Predict: A file is renamed and loaded again. Is file history enough to prevent duplicate orders?
+- Transfer: How do you account for rejected rows before publishing?
 - Read: [Overview of data loading](https://docs.snowflake.com/en/user-guide/data-load-overview), [Snowpipe](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro)
 - Watch: [Seattle Data Guy: search "snowflake copy into snowpipe"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20copy%20into%20snowpipe)
 - Code: Create a stage and file format; COPY INTO a table from S3 or an internal stage; use ON_ERROR and VALIDATION_MODE.
@@ -2079,6 +2360,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: dbt project layout, models, ref(), materializations, staging/intermediate/marts.
+- Predict: A source is renamed. Which model references should change?
+- Transfer: How would you test the resulting dependency graph in isolation?
 - Read: [What is dbt?](https://docs.getdbt.com/docs/introduction), [About dbt models](https://docs.getdbt.com/docs/build/models), [How we structure our dbt projects](https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview), [Quickstart for dbt and Snowflake](https://docs.getdbt.com/guides/snowflake)
 - Watch: [Seattle Data Guy: search "dbt tutorial"](https://www.youtube.com/@SeattleDataGuy/search?query=dbt%20tutorial)
 - Code: Follow the dbt + Snowflake quickstart; build stg_orders and fct_orders using ref().
@@ -2096,6 +2379,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: sources.yml, freshness, generic tests (unique, not_null, relationships, accepted_values), singular tests.
+- Predict: A unique test passes. Does it prove every row has an ID?
+- Transfer: What test would catch duplicated composite business keys?
 - Read: [Sources](https://docs.getdbt.com/docs/build/sources), [Data tests](https://docs.getdbt.com/docs/build/data-tests)
 - Watch: [Seattle Data Guy: search "dbt tests"](https://www.youtube.com/@SeattleDataGuy/search?query=dbt%20tests)
 - Code: Add sources with freshness and 6 tests; break data and watch tests fail.
@@ -2113,6 +2398,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Credits, resource monitors, warehouse metering, RBAC roles, least privilege.
+- Predict: A resource monitor is configured. Is all account spend now capped?
+- Transfer: Which alert gives enough lead time to intervene?
 - Read: [Understanding overall cost](https://docs.snowflake.com/en/user-guide/cost-understanding-overall), [Working with resource monitors](https://docs.snowflake.com/en/user-guide/resource-monitors), [Overview of access control](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
 - Watch: [Seattle Data Guy: search "snowflake cost optimization"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20cost%20optimization)
 - Code: Create a resource monitor with notify and suspend thresholds; create a role hierarchy for ETL and BI.
@@ -2130,14 +2417,16 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: is_incremental(), unique_key, merge strategy, late-arriving data, full refresh.
+- Predict: A correction has an old event time. Will filtering by the latest event time catch it?
+- Transfer: How do deletes propagate through your chosen incremental strategy?
 - Read: [Configure incremental models](https://docs.getdbt.com/docs/build/incremental-models)
 - Watch: [Seattle Data Guy: search "dbt incremental models"](https://www.youtube.com/@SeattleDataGuy/search?query=dbt%20incremental%20models)
 - Code: Convert fct_orders to incremental with unique_key and a lookback of 3 days.
 - Mini project / lab: Insert late data and verify the incremental run picks it up.
-- Lab: dbt run --select fct_orders; then dbt run --full-refresh --select fct_orders
-- SQL practice: {% if is_incremental() %} where updated_at > (select dateadd(day, -3, max(updated_at)) from {{ this }}) {% endif %}
-- Performance issue: Incremental merge scans the whole target; add incremental_predicates or cluster.
-- Cost optimization scenario: Full refresh nightly costs 20x incremental; switch and schedule weekly full refresh.
+- Lab: dbt run --select fct_orders; then dbt run --full-refresh --select fct_orders. Compare an empty target and a correction exactly at the lookback boundary.
+- SQL practice: {% if is_incremental() %} where not exists (select 1 from {{ this }} where updated_at is not null) or updated_at >= (select dateadd(day, -3, max(updated_at)) from {{ this }}) {% endif %}
+- Performance issue: Measure pruning. Restrict the merge target only if every matching key remains visible, including late corrections.
+- Cost optimization scenario: Compare the cost of bounded replay and a full refresh with the same reconciliation checks.
 - Interview questions: How do incremental models work? | How do you handle late-arriving data?
 - Outcome: Can build incremental models that handle late data.
 - Mastered when: Write the is_incremental() block from memory.
@@ -2147,13 +2436,15 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Snapshot strategies (timestamp, check), dbt_valid_from/to.
+- Predict: A row changed twice between snapshots. Will both changes be captured?
+- Transfer: Which column tells you when the business change actually took effect?
 - Read: [Snapshots](https://docs.getdbt.com/docs/build/snapshots)
 - Watch: [Seattle Data Guy: search "dbt snapshots"](https://www.youtube.com/@SeattleDataGuy/search?query=dbt%20snapshots)
 - Code: Snapshot customers with the timestamp strategy; change addresses and re-run.
-- Mini project / lab: Query the snapshot for the address valid on a past date.
+- Mini project / lab: Create adjacent versions meeting at midnight. Query immediately before, exactly at and after the change. Assert one matching address at each instant and no overlapping versions.
 - Lab: dbt snapshot
-- SQL practice: select * from snapshots.customers_snapshot where '2026-12-01' between dbt_valid_from and coalesce(dbt_valid_to, '9999-12-31')
-- Performance issue: check strategy on 50 columns is slow; hash columns instead.
+- SQL practice: select * from snapshots.customers_snapshot where dbt_valid_from <= timestamp '2026-12-01 00:00:00' and (dbt_valid_to > timestamp '2026-12-01 00:00:00' or dbt_valid_to is null)
+- Performance issue: Compare a wide check strategy with a reliable source update timestamp.
 - Cost optimization scenario: Snapshot only slowly changing attributes.
 - Interview questions: How do dbt snapshots implement SCD2? | timestamp vs check strategy?
 - Outcome: Can implement SCD2 with dbt.
@@ -2164,6 +2455,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Streams as change tracking, METADATA$ columns, tasks and task graphs, serverless tasks.
+- Predict: A stream was queried twice. Did the offset move?
+- Transfer: How would you recover if a stream became stale?
 - Read: [Introduction to streams](https://docs.snowflake.com/en/user-guide/streams-intro), [Introduction to tasks](https://docs.snowflake.com/en/user-guide/tasks-intro)
 - Watch: [Seattle Data Guy: search "snowflake streams tasks"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20streams%20tasks)
 - Code: Create a stream on raw.orders; insert/update rows; MERGE the stream into a target in a task.
@@ -2181,6 +2474,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: AT/BEFORE, UNDROP, retention, Fail-safe, cloning for dev/test.
+- Predict: A clone starts cheaply. Does it stay free?
+- Transfer: Why is Fail-safe not a user-operated replacement for Time Travel?
 - Read: [Understanding and using Time Travel](https://docs.snowflake.com/en/user-guide/data-time-travel), [Cloning considerations](https://docs.snowflake.com/en/user-guide/object-clone)
 - Watch: [Seattle Data Guy: search "snowflake time travel clone"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20time%20travel%20clone)
 - Code: Drop a table and UNDROP it; query a table AT an offset; clone prod to dev.
@@ -2198,6 +2493,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: VARIANT, path notation, LATERAL FLATTEN, casting.
+- Predict: Flattening two arrays on one row yields twelve rows. What could cause it?
+- Transfer: What should happen for an empty array or a missing key?
 - Read: [Querying semi-structured data](https://docs.snowflake.com/en/user-guide/querying-semistructured)
 - Watch: [Seattle Data Guy: search "snowflake flatten json"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20flatten%20json)
 - Code: Load nested JSON orders into VARIANT and flatten items into rows.
@@ -2215,6 +2512,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Query profile operators, spilling, exploding joins, pruning, search optimization.
+- Predict: Rows multiply immediately after a join. Should you increase warehouse size?
+- Transfer: How would you demonstrate that a rewrite preserves results?
 - Read: [Monitor query activity with Query History (query profile)](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity), [Search optimization service](https://docs.snowflake.com/en/user-guide/search-optimization-service)
 - Watch: [Seattle Data Guy: search "snowflake query profile"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20query%20profile)
 - Code: Find the most expensive operator in 3 queries using the query profile.
@@ -2232,6 +2531,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: Declarative pipelines, target lag, incremental vs full refresh.
+- Predict: Is a five-minute target lag a promise to refresh exactly every five minutes?
+- Transfer: When would you prefer explicit orchestration over a dynamic table?
 - Read: [Dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/overview)
 - Watch: [Seattle Data Guy: search "snowflake dynamic tables"](https://www.youtube.com/@SeattleDataGuy/search?query=snowflake%20dynamic%20tables)
 - Code: Replace your stream+task pipeline with a dynamic table; set TARGET_LAG.
@@ -2249,6 +2550,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: Jinja control flow, macros, dbt_utils style helpers, variables.
+- Predict: A macro runs during compilation. Can it inspect each row of tomorrow’s data?
+- Transfer: When is one explicit expression clearer than a reusable macro?
 - Read: [Jinja and macros](https://docs.getdbt.com/docs/build/jinja-macros)
 - Watch: [Seattle Data Guy: search "dbt macros"](https://www.youtube.com/@SeattleDataGuy/search?query=dbt%20macros)
 - Code: Write a macro cents_to_dollars(col) and a macro that generates a CASE from a list.
@@ -2266,6 +2569,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: dbt build order, selectors, environments, CI with slim builds.
+- Predict: A changed model passes but downstream reports fail. What did CI miss?
+- Transfer: Which schema changes require a staged release?
 - Read: [dbt build command](https://docs.getdbt.com/reference/commands/build), [dbt Fundamentals course (dbt Learn)](https://learn.getdbt.com/courses/dbt-fundamentals)
 - Watch: [Seattle Data Guy: search "dbt build"](https://www.youtube.com/@SeattleDataGuy/search?query=dbt%20build)
 - Code: Run dbt build with selectors; create a GitHub Actions job that runs dbt build on PRs (dry run on docs if no secrets).
@@ -2283,6 +2588,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: Map Teradata concepts to cloud warehouses: AMPs and primary index -> micro-partitions and clustering keys (Snowflake), distribution and sort keys (Redshift), partitioning and liquid clustering (Delta); SET vs MULTISET tables (SET silently drops duplicate rows); BTEQ, FastLoad, MultiLoad and TPT -> COPY INTO, Snowpipe, Auto Loader; QUALIFY, volatile tables, COLLECT STATISTICS and date/CHAR semantics that change on migration. Migration plan: inventory, convert (AWS SCT or scripts), parallel run and reconcile, cut over, decommission.
+- Predict: A migrated table contains more identical rows than the source. Which source semantics matter?
+- Transfer: How would you reconcile a week of parallel loads before cutover?
 - Read: [AWS SCT: using Teradata as a source](https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Source.Teradata.html), [Migrate data applications to Databricks](https://docs.databricks.com/aws/en/migration/), [Snowflake QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
 - Watch: [Seattle Data Guy: search "teradata to snowflake migration"](https://www.youtube.com/@SeattleDataGuy/search?query=teradata%20to%20snowflake%20migration)
 - Code: Convert 3 Teradata scripts to Snowflake SQL: a SET table DDL with a primary index, a BTEQ script with QUALIFY and a volatile table, and a date arithmetic query (DATE - 1, ADD_MONTHS). Note every semantic difference you hit.
@@ -2299,6 +2606,8 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: Scheduler, API server, DAG processor, executor, workers, metadata DB.
+- Predict: A DAG file runs an expensive database query during import. Why does scheduling slow down?
+- Transfer: Which values can be resolved at task execution instead?
 - Read: [What is Airflow?](https://airflow.apache.org/docs/apache-airflow/stable/index.html), [Airflow Quick Start](https://airflow.apache.org/docs/apache-airflow/stable/start.html)
 - Watch: [ITVersity: search "airflow architecture"](https://www.youtube.com/@itversity/search?query=airflow%20architecture)
 - Code: Run Airflow locally (Quick Start or Docker); trigger an example DAG.
@@ -2312,6 +2621,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: DAG definition, operators, dependencies (>>), retries, trigger rules.
+- Predict: A retry publishes a duplicate file. What should identify the output?
+- Transfer: What if two DAG runs intentionally repair the same interval?
 - Read: [Airflow 101: Building Your First Workflow](https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html), [Dags](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html), [Tasks (retries, trigger rules, states)](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html)
 - Watch: [ITVersity: search "airflow dag tutorial"](https://www.youtube.com/@itversity/search?query=airflow%20dag%20tutorial)
 - Code: Write a DAG: extract >> transform >> load with retries=2, retry_delay=5 minutes.
@@ -2325,6 +2636,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: @dag/@task decorators, passing small values via XCom, limits of XCom.
+- Predict: Should a task send an entire DataFrame to the next worker?
+- Transfer: How will downstream tasks detect that the reference points to an incomplete dataset?
 - Read: [Pythonic Dags with the TaskFlow API](https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html), [XComs](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html)
 - Watch: [ITVersity: search "airflow taskflow"](https://www.youtube.com/@itversity/search?query=airflow%20taskflow)
 - Code: Rewrite your DAG with TaskFlow; pass a file path (not data) between tasks.
@@ -2338,6 +2651,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Data intervals, logical date, catchup, backfill, idempotent tasks.
+- Predict: A backfill for March runs in April. Which month should its query read?
+- Transfer: What happens when a local day is 23 or 25 hours?
 - Read: [Dag Runs (catchup, backfill, data intervals)](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html), [Best Practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
 - Watch: [ITVersity: search "airflow backfill catchup"](https://www.youtube.com/@itversity/search?query=airflow%20backfill%20catchup)
 - Code: Create a daily DAG with start_date 7 days ago and catchup=True; observe runs; make the task write to a date partition.
@@ -2351,6 +2666,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Connections, secrets backends, hooks, provider operators, running dbt from Airflow.
+- Predict: An orchestration task succeeds but the dbt tests failed. How could that happen?
+- Transfer: Which evidence shows which model version actually ran?
 - Read: [Managing Connections](https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html)
 - Watch: [ITVersity: search "airflow snowflake dbt"](https://www.youtube.com/@itversity/search?query=airflow%20snowflake%20dbt)
 - Code: Create a Snowflake connection (env var) and run a SQL task; run dbt build via BashOperator.
@@ -2364,6 +2681,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Top-level code, atomic tasks, SLAs/alerts, callbacks, testing DAGs.
+- Predict: A task retries a deterministic schema error. What improves on the next attempt?
+- Transfer: When should a retry delay increase instead of a task being stopped?
 - Read: [Best Practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
 - Watch: [ITVersity: search "airflow best practices"](https://www.youtube.com/@itversity/search?query=airflow%20best%20practices)
 - Code: Add on_failure_callback that logs/posts an alert; write a pytest that imports all DAGs.
@@ -2377,6 +2696,8 @@ Must know · about 50 min
 Good to know · about 50 min
 
 - Learn: Sensors, deferrable mode, reschedule mode, assets triggering DAGs.
+- Predict: Dozens of sensors are waiting and ready tasks cannot start. What is occupied?
+- Transfer: When does a file-exists check give a false signal of completeness?
 - Read: [Sensors](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html), [Asset definitions (data-aware scheduling)](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/assets.html)
 - Watch: [ITVersity: search "airflow sensors"](https://www.youtube.com/@itversity/search?query=airflow%20sensors)
 - Code: Add a file sensor in reschedule mode; then replace it with an asset-triggered DAG.
@@ -2390,6 +2711,8 @@ Good to know · about 50 min
 Good to know · about 50 min
 
 - Learn: Local, Celery, Kubernetes executors, pools, concurrency settings.
+- Predict: Adding workers did not increase throughput. Where else could tasks be waiting?
+- Transfer: What metric would tell you that more concurrency increases retries?
 - Read: [Executors](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html)
 - Watch: [ITVersity: search "airflow executor"](https://www.youtube.com/@itversity/search?query=airflow%20executor)
 - Code: Set a pool for Snowflake tasks with 3 slots; observe queuing.
@@ -2403,6 +2726,8 @@ Good to know · about 50 min
 Must know · about 50 min
 
 - Learn: Images vs containers, Dockerfiles, layers, volumes, networks, environment configuration and Compose; containers are isolated processes, not virtual machines.
+- Predict: A container succeeds locally but cannot find yesterday’s file on another worker. Why?
+- Transfer: Which files belong in the image, the configuration and the output store?
 - Read: [Docker Get Started](https://docs.docker.com/get-started/)
 - Watch: [ITVersity: search "Docker for data engineers"](https://www.youtube.com/@itversity/search?query=Docker%20for%20data%20engineers)
 - Code: Containerize a small Python ETL script with a pinned dependency file, non-root user and a mounted input/output directory.
@@ -2416,6 +2741,8 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Pull-request workflows, stages/jobs, runners or agents, dependency installation, lint/test/build gates, artifacts, environment promotion, approvals, secret handling and rollback; compare GitHub Actions, Azure Pipelines and Jenkins at the workflow-concept level.
+- Predict: A change passes unit tests but shifts a business total. What gate would catch it?
+- Transfer: How would you safely release a backward-incompatible column rename?
 - Read: [GitHub Actions: understanding workflows](https://docs.github.com/en/actions/about-github-actions/understanding-github-actions), [Azure Pipelines: what is Azure Pipelines?](https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines), [Jenkins Pipeline documentation](https://www.jenkins.io/doc/book/pipeline/)
 - Watch: [ITVersity: search "CI CD GitHub Actions Azure Pipelines Jenkins data engineering"](https://www.youtube.com/@itversity/search?query=CI%20CD%20GitHub%20Actions%20Azure%20Pipelines%20Jenkins%20data%20engineering)
 - Code: Create a GitHub Actions workflow that installs Python dependencies and runs pytest plus a DAG import check on pull requests; sketch the equivalent stages in Azure Pipelines or a Jenkinsfile.
@@ -2429,26 +2756,36 @@ Must know · about 50 min
 Must know · about 50 min
 
 - Learn: Monitor freshness, volume, schema, completeness, latency, throughput, consumer lag, resource saturation and task failures; distinguish logs, metrics and alerts; use retries, idempotent replay, backfills, runbooks and blameless incident reviews. Diagnose slow pipelines with task timelines, Spark UI/query profiles, skew, spill, file counts and warehouse utilization.
+- Predict: An important report is wrong. Should the first action be a full rerun?
+- Transfer: Write the next update in two sentences without claiming an unverified cause.
 - Read: [Google SRE Workbook: monitoring](https://sre.google/workbook/monitoring/), [Best Practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
 - Watch: [ITVersity: search "data platform operations monitoring troubleshooting performance tuning"](https://www.youtube.com/@itversity/search?query=data%20platform%20operations%20monitoring%20troubleshooting%20performance%20tuning)
 - Code: Define freshness and completeness SLOs for the orders pipeline; create alert thresholds and an incident checklist for a late upstream feed and a slow Spark stage.
 - Mini project / lab: Simulate a late or duplicate batch and a slow query; trace logs and task history, inspect the Spark UI or query profile, identify the bottleneck, replay safely, reconcile output counts and write a short incident report with prevention actions.
+- Recovery drill: Stop a local consumer while the producer continues. Record offsets, arrival rate, processing rate and time to validate output. Predict catch-up using backlog divided by net drain rate. Repeat at zero spare capacity and write an escalation update distinguishing data loss from delay.
 - Interview questions: What data-quality and lag signals should page an on-call engineer? | When should a task retry versus fail fast? | How do you backfill without double-counting? | How do you tell skew, spill and under-sized compute apart? | What belongs in a useful runbook?
 - Outcome: Can diagnose a broken or slow data pipeline, restore correct data safely and communicate the incident.
-- Mastered when: Walk through a late-data incident and a performance incident from detection through recovery and prevention.
+- Mastered when: Defend a replay under live traffic: state the recovery point objective (RPO, tolerable data loss) and recovery time objective (RTO, time to restore service). Compare the last recoverable source position and measured restore time with both targets.
 
 ## Projects
 
-Project sessions are planned on days with 3 hours or more. A task counts only with its proof.
+Start locally with the synthetic fixtures in Projects. Hosted services can incur charges. A task counts towards project proof only when complete with evidence attached.
 
 ### P1 Retail lakehouse
 
 AWS S3 + Databricks + PySpark + Delta. An idempotent bronze/silver/gold pipeline with SCD2, data quality gates and a measured performance fix.
 
-#### Set up tools and free accounts (2 h)
+Order files → Bronze → Clean + quarantine → Revenue by day
 
-- Deliverable: Git + GitHub, Python 3.12 venv, Java 17 + PySpark locally, Databricks Free Edition login, AWS free tier with a billing alarm.
-- Proof: Screenshot of `pyspark --version` output and the AWS billing alarm (no account numbers).
+Use a local directory per layer, a Python virtual environment and a compatible PySpark / Delta release. Start with local files and a single Spark worker. Store dated output and a batch manifest. Replace cloud orchestration with a local script for the prototype.
+
+- Acceptance: Quarantine the invalid quantity, retain the highest version per order and reject conflicting ties. Expect two valid orders, one quarantine record and 30 in revenue. A second load must not change the totals.
+- Defend: How could a correction to historical prices change yesterday’s report? Demonstrate a bounded repair and compare partition scans before and after.
+
+#### Set up a local workspace and cost guardrails (2 h)
+
+- Deliverable: Git, a Python virtual environment and compatible Java and PySpark versions. Cloud accounts are optional.
+- Proof: Record the local versions and successful smoke test. For a cloud run, include the budget alert without account details.
 - Commits: `chore: record local tool versions in docs/setup.md`
 
 #### Scaffold repo and write the problem statement (1.5 h)
@@ -2538,6 +2875,13 @@ AWS S3 + Databricks + PySpark + Delta. An idempotent bronze/silver/gold pipeline
 
 AWS S3 + Snowflake + dbt + Airflow. An Airflow-orchestrated S3 -> Snowflake -> dbt pipeline with tests, snapshots, backfills and a cost report.
 
+Staged orders → Load audit → dbt models → Retention mart
+
+Use PostgreSQL locally with a matching dbt adapter. Load the CSV into a staging table, model the mart and run dbt build. A local script or Airflow can orchestrate it. Document adapter differences; this does not validate Snowflake execution.
+
+- Acceptance: Deduplicate by order ID. Expect four orders, January revenue 35 and February revenue 20. The January cohort retains one of two customers in February. Rebuild with C arriving late; prove the same result.
+- Defend: Which key, snapshot boundary and test would you use for a corrected customer assignment? Compare a full build with your incremental run.
+
 #### Scaffold repo, Snowflake trial and guardrails (1.5 h)
 
 - Deliverable: Repo orders-warehouse, Snowflake database/schemas (RAW, STAGING, MARTS), XS warehouse with AUTO_SUSPEND=60, resource monitor.
@@ -2621,9 +2965,58 @@ AWS S3 + Snowflake + dbt + Airflow. An Airflow-orchestrated S3 -> Snowflake -> d
 - Proof: Repo link and resume bullets saved.
 - Commits: `docs: architecture and decision log`, `docs: final README with results`
 
+### P3 Replay-safe event stream
+
+Kafka + Structured Streaming + SQL. Show the latest parcel status despite retries, late events and a consumer restart. Keep an audit of rejected inputs.
+
+Parcel events → Keyed log → Version gate → Latest status
+
+Start with the CSV in delivery order. Use a local Python iterator and PostgreSQL for deterministic replay. Then run a local Kafka broker and Spark with a compatible connector. Use parcel ID as the partition key. Label the file prototype separately from a verified broker run.
+
+- Acceptance: After six deliveries expect one invalid parcel, one duplicate event and four distinct valid events. Latest state: A delivered at v3 and B packed at v1. Replay the entire input twice and compare both the audit and current-state rows.
+- Defend: Where can a crash duplicate a write? Defend the sink key, checkpoint boundary and replay policy. Estimate backlog drain time when arrivals continue.
+
+#### Define the parcel event contract (1 h)
+
+- Deliverable: A replayable producer fixture and schema with stable event_id, nonempty parcel_id, integer version and allowed status.
+- Proof: Test output for missing parcel IDs, invalid status and conflicting events at the same version.
+- Commits: `test: pin parcel event contract and rejection reasons`
+- After lessons: Batch vs streaming, CDC, incremental loads and idempotency, Files, JSON, CSV and dates
+
+#### Partition a replayable event log (2 h)
+
+- Deliverable: A keyed producer and consumer, with a recorded log of partition, offset and event ID.
+- Proof: A local log trace or broker output demonstrating per-parcel ordering versus event version.
+- Commits: `feat: key the parcel log by parcel id`
+- After lessons: Kafka and event-driven architectures
+
+#### Make micro-batches safe to retry (3 h)
+
+- Deliverable: A micro-batch job with durable checkpoints, unique event IDs and a latest-status table protected by version comparison.
+- Proof: Queries showing the same two current states and four distinct valid events before and after replay.
+- Commits: `feat: validate parcel versions before checkpoint advancement`
+- After lessons: Structured Streaming basics, Data quality, validation and source-to-target reconciliation
+
+#### Rehearse failure recovery (2 h)
+
+- Deliverable: A repeatable crash between the sink commit and offset commit plus a bounded replay runbook.
+- Proof: Restart log, before and after counts and a failing append-only control. Record the last recoverable offset and measured time to catch up and reconcile under continuing arrivals. State whether both recovery objectives were met.
+- Commits: `test: simulate a crash after the sink commit`
+- After lessons: Data platform operations and incident response
+
+#### Defend the stream design (1 h)
+
+- Deliverable: An architecture diagram, capacity estimate, operational dashboard plan and a short decision record.
+- Proof: Link your runbook and explain one rejected design using recorded measurements.
+- Commits: `docs: defend ordering and replay boundaries`
+- After lessons: Data platform system design
+
 ## Interview practice
 
-- Self-mocks (planned weekly on days with 2 hours or more, once you have evidence): SQL live-coding mock; Data modeling round; PySpark and Spark internals mock; System design: batch lakehouse; Databricks and Delta mock; Snowflake and dbt mock; Airflow and AWS mock; Behavioral and project deep-dive; DSA timed round; Full loop; Production troubleshooting round; Weakest-skill mock.
+- Self-mocks: SQL live-coding mock; Data modeling round; PySpark and Spark internals mock; System design: batch lakehouse; Databricks and Delta mock; Snowflake and dbt mock; Airflow and AWS mock; Behavioral and project deep-dive; DSA timed round; Full loop; Production troubleshooting round; Weakest-skill mock.
 - Mock panels: Senior Data Engineer, Staff Data Engineer, Principal Data Engineer, Engineering Manager, Data Platform Architect, SQL Specialist, Python Specialist. 30 AI-written questions with follow-ups; coding rounds are graded in the lab.
-- Incident labs: Revenue doubled overnight; A 5-minute Spark job now takes 45 minutes; Snowflake spend tripled in a week; Incremental load silently misses rows; A mobile release broke the JSON contract; A 20-second settlement query now takes 14 minutes; Warehouse UPI counts do not match the switch report; Finance loaded a half-written settlement file.
+- Incident labs: Revenue doubled overnight; A 5-minute Spark job now takes 45 minutes; Snowflake spend tripled in a week; Incremental load silently misses rows; A mobile release broke the JSON contract; A 20-second settlement query now takes 14 minutes; Warehouse UPI counts do not match the switch report; Finance loaded a half-written settlement file; Parcel updates are hours behind despite healthy brokers; Live auction windows stop closing at midnight; A reproducible export fails halfway through the week; A sales reorganization inflates historical commissions; A partner catalog sync loses items on busy days; Two shipments share a tracking history after normalization; Every Airflow feed waits for a file that never appears; A small clickstream table takes six minutes to start scanning; Deactivated listings return after a CDC replay; Invoice totals disagree by a few paise; Source database storage fills while table sizes stay flat; A one-day weather correction erases a year of history; A dashboard changes its currency symbol but not its numbers; A vendor file has more rows than the control total; Executive queries wait ten minutes before doing any work; Fresh extracts keep returning the same old stock counts; A parser slows down tenfold on otherwise idle nodes; Spark finishes every task but the audience export crashes; A churn model looks excellent offline and weak in shadow traffic; A stock transfer creates inventory that disappears on rerun; The workflow succeeds without publishing Monday prices; The renewal reminder audience drops to zero.
+- System design briefs in Drills: E-commerce orders pipeline; Real-time payment events; Customer 360; MySQL CDC to Snowflake; Enterprise lakehouse; Large-scale log analytics; IoT streaming platform; Teradata to Snowflake migration; Multi-terabyte daily ETL; Databricks and Snowflake together.
+- Case studio (modeling): Month-end recurring revenue after a plan change; A kit is sold once and returned in pieces; One train seat, two tickets, three stations; Stock that is neither shipped twice nor lost in transit; A wallet transfer with a fee and a reversal; A support clock that stops outside working hours; One booking, several marketing touchpoints; Measure an experiment without dropping silent accounts; An electricity meter is replaced halfway through a bill; What coverage did we know about on claim day?; Headcount after a division changes parents; Hotel bookings as they looked seven days ago; Compare supplier prices when a case changes size; Survey questions that some respondents never saw; Trace a component lot through splits and assembly; Translate foreign invoices over a holiday weekend; Was the supplier on time and in full?; Find employees missing required training; A late click joins two sessions together; A service-wide p95 from unequal regional traffic.
+- Case studio (design): Serve recommendations and reproduce yesterday’s features; Propagate a deletion request and prove it stayed deleted; Onboard hundreds of suppliers to a file exchange; Run a year-long backfill without starving daily jobs; Serve a live event dashboard to thousands of viewers; Find dashboards affected by a proposed column change; Combine a daily timetable with live transit changes; Detect broken datasets without rescanning everything; Rebuild a searchable archive while editors keep publishing; Recover reporting in another region after an outage.
 - Every question in Stack is AI-written practice unless it shows a source link and a report date.

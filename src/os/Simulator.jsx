@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, CheckCircle2, MessageSquare, UserRound } from 'lucide-react'
-import { PERSONAS, FORMATS, QUESTIONS, questionById, ROUND_NAMES, DIMENSIONS, pickQuestions, pushBacks, scoreSession, legacyMock, emptySim } from '../data/simulator.mjs'
+import { PERSONAS, FORMATS, QUESTIONS, questionById, ROUND_NAMES, DIMENSIONS, PANEL_CAP, pickQuestions, pushBacks, codingScore, finishPanel, scoreSession, legacyMock, emptySim } from '../data/simulator.mjs'
 import { labProblemById, emptyLab } from '../lab/mastery.mjs'
 import { Meter } from './ui.jsx'
 import { band, setEvent } from './engine.mjs'
@@ -34,7 +34,7 @@ const REVISE = {
 const newId = () => `sim-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 const words = (text) => (text.trim() ? text.trim().split(/\s+/).length : 0)
 
-export default function Simulator({ state, setState, date, navigate }) {
+export default function Simulator({ state, setState, date, navigate, questionId }) {
   const sim = state.sim || emptySim()
   const [viewing, setViewing] = useState(null)
   const update = (fn) => setState((previous) => ({ ...previous, sim: fn(previous.sim || emptySim()) }))
@@ -43,14 +43,18 @@ export default function Simulator({ state, setState, date, navigate }) {
     if (session) return <SessionReport session={session} lab={state.lab || emptyLab()} navigate={navigate} onBack={() => setViewing(null)} />
   }
   if (sim.draft) return <Panel draft={sim.draft} state={state} setState={setState} update={update} date={date} navigate={navigate} onFinished={setViewing} />
-  return <Setup sim={sim} update={update} onOpen={setViewing} lab={state.lab || emptyLab()} />
+  const requested = QUESTIONS.find((question) => question.id === questionId)
+  return <Setup key={questionId} sim={sim} update={update} onOpen={setViewing} lab={state.lab || emptyLab()} requested={requested} />
 }
 
-function Setup({ sim, update, onOpen, lab }) {
-  const [persona, setPersona] = useState('senior')
-  const [format, setFormat] = useState('short')
+function Setup({ sim, update, onOpen, lab, requested }) {
+  const [persona, setPersona] = useState(() => PERSONAS.find((p) => p.rounds.includes(requested?.round))?.id || 'senior')
+  const [format, setFormat] = useState(requested ? 'full' : 'short')
+  const ids = pickQuestions(persona, format, sim.sessions)
+  const slot = ids.findIndex((id) => questionById[id].round === requested?.round)
+  if (slot >= 0 && !ids.includes(requested.id)) ids[slot] = requested.id
+  const full = sim.sessions.length >= PANEL_CAP
   const start = () => {
-    const ids = pickQuestions(persona, format, sim.sessions)
     update((current) => ({
       ...current,
       draft: { id: newId(), persona, format, startedAt: new Date().toISOString(), phase: 'interview', cursor: { item: 0, stage: -1 }, items: ids.map((qid) => ({ qid, answer: '', followUps: [], covered: [], flags: [], struggled: [] })) },
@@ -83,7 +87,9 @@ function Setup({ sim, update, onOpen, lab }) {
         ))}
       </div>
       <p className="hint">{FORMATS.find((item) => item.id === format).note}</p>
-      <button className="primary" onClick={start}>
+      {requested && <p className="callout">{slot >= 0 ? 'Included in this panel' : 'Not in this round selection'}: {requested.prompt}</p>}
+      {full && <p role="alert">Your {PANEL_CAP} panel reports are saved. Export a backup before starting a new workspace.</p>}
+      <button className="primary" disabled={full} onClick={start}>
         Start the panel <ArrowRight size={16} />
       </button>
       {sim.sessions.length > 0 && (
@@ -130,7 +136,7 @@ function Panel({ draft, state, setState, update, date, navigate, onFinished }) {
       <p className="eyebrow">
         {persona.name.toUpperCase()} · QUESTION {index + 1} OF {draft.items.length} · {ROUND_NAMES[question.round].toUpperCase()}
       </p>
-      <Turn key={`${entry.qid}-${stage}`} question={question} entry={entry} stage={stage} setDraft={setDraft} index={index} draft={draft} navigate={navigate} />
+      <Turn key={`${entry.qid}-${stage}`} question={question} entry={entry} stage={stage} setDraft={setDraft} index={index} draft={draft} navigate={navigate} lab={state.lab} />
       <button className="text-button" onClick={abandon}>
         Abandon panel
       </button>
@@ -138,8 +144,8 @@ function Panel({ draft, state, setState, update, date, navigate, onFinished }) {
   )
 }
 
-function Turn({ question, entry, stage, setDraft, index, draft, navigate }) {
-  const [text, setText] = useState('')
+function Turn({ question, entry, stage, setDraft, index, draft, navigate, lab }) {
+  const text = draft.workingAnswer || ''
   const [aloud, setAloud] = useState(false)
   const asking = stage === -1 ? question.prompt : question.followUps[stage]
   const previous = stage === -1 ? null : stage === 0 ? entry.answer : entry.followUps[stage - 1]
@@ -154,10 +160,11 @@ function Turn({ question, entry, stage, setDraft, index, draft, navigate }) {
       const lastStage = question.followUps.length - 1
       const nextCursor = stage < lastStage ? { item: index, stage: stage + 1 } : { item: index + 1, stage: -1 }
       const done = nextCursor.item >= current.items.length
-      return { ...current, items, cursor: done ? current.cursor : nextCursor, phase: done ? 'assess' : 'interview' }
+      return { ...current, workingAnswer: '', items, cursor: done ? current.cursor : nextCursor, phase: done ? 'assess' : 'interview' }
     })
   }
   const problem = question.lab && labProblemById[question.lab]
+  const needsCode = problem && stage === -1 && codingScore(lab, problem.id, draft.startedAt) === 0
   return (
     <>
       {reactions.length > 0 && (
@@ -184,15 +191,19 @@ function Turn({ question, entry, stage, setDraft, index, draft, navigate }) {
       )}
       <label className="field-label">
         {problem && stage === -1 ? 'Your approach, as you explained it before typing' : 'Your answer'}
-        <textarea rows={6} value={text} onChange={(event) => setText(event.target.value)} placeholder={stage === -1 ? 'Answer as you would out loud. Structure first, then detail.' : 'Answer the follow-up.'} />
+        <textarea rows={6} value={text} maxLength={6000} onChange={(event) => {
+          const workingAnswer = event.target.value
+          setDraft((current) => ({ ...current, workingAnswer }))
+        }} placeholder={stage === -1 ? 'Answer as you would out loud. Structure first, then detail.' : 'Answer the follow-up.'} />
       </label>
       <label className="checkbox-label">
         <input type="checkbox" checked={aloud} onChange={(event) => setAloud(event.target.checked)} />I answered out loud; this is a short summary.
       </label>
-      <button className="primary" disabled={words(text) < minimum} onClick={submit}>
+      <button className="primary" disabled={needsCode || words(text) < minimum} onClick={submit}>
         {stage < question.followUps.length - 1 ? 'Answer' : index + 1 < draft.items.length ? 'Answer and move to the next question' : 'Answer and finish the panel'}
       </button>
-      {words(text) < minimum && <p className="hint">Write at least {minimum} words. Interviewers do not accept one-liners.</p>}
+      {words(text) < minimum && <p className="hint">Write at least {minimum} words. Include the reason behind your choice.</p>}
+      {needsCode && <p className="hint">Submit a graded attempt in Practice before continuing. A sample run does not count.</p>}
     </>
   )
 }
@@ -205,13 +216,11 @@ function Assess({ draft, setDraft, state, setState, date, onFinished, abandon })
     }))
   const finish = () => {
     const lab = state.lab || emptyLab()
-    const session = { ...draft, finishedAt: new Date().toISOString() }
-    delete session.cursor
-    delete session.phase
+    const session = finishPanel(draft, lab, new Date().toISOString())
     const result = scoreSession(session, lab)
     setState((previous) => ({
       ...previous,
-      sim: { sessions: [...(previous.sim?.sessions || []), session].slice(-50), draft: null },
+      sim: { sessions: [...previous.sim.sessions, session], draft: null },
       mocks: [...previous.mocks, legacyMock(session, result, date)],
       history: [...previous.history, { type: 'mock', date, note: `Mock panel ${session.persona}` }],
       os: setEvent(previous.os, `mk:${date}`, date, true),
@@ -358,6 +367,12 @@ function SessionReport({ session, lab, navigate, onBack }) {
         ))}
       </ul>
       <h3>Recommended revision</h3>
+      <p>{missed.length || struggled.length
+        ? 'Rework one missed point without notes. Rehearse it again tomorrow with a different input or failure condition.'
+        : 'For your next round, change an assumption: multiply traffic by ten and explain what breaks first.'}</p>
+      {session.items.some((item) => questionById[item.qid].lab) && (
+        <button className="secondary" onClick={() => navigate('practice', 'mistakes')}>Review coding mistakes</button>
+      )}
       <ul className="plain-list">
         {rounds.map((round) => {
           const [label, tab, sub] = REVISE[round]

@@ -12,6 +12,7 @@ import {
   Timer,
 } from 'lucide-react'
 import { rateReview } from './engine.mjs'
+import { setEvent } from './os/engine.mjs'
 import { topics } from './data/curriculum.mjs'
 import { questions, comparisons } from './data/questions.mjs'
 import { designs, mockRubric } from './data/projects.mjs'
@@ -38,12 +39,12 @@ function cardsFor(state) {
   ]
 }
 
-export function Review({ state, setState, date, manifest }) {
+export function Review({ state, setState, date, manifest, initialCard }) {
   const [view, setView] = useState('Due queue')
   const [search, setSearch] = useState('')
   const [area, setArea] = useState('All areas')
   const [level, setLevel] = useState('All levels')
-  const [selected, setSelected] = useState(null)
+  const [selected, setSelected] = useState(initialCard || null)
   const cards = cardsFor(state)
   const newToday = state.history.filter(
     (event) => event.type === 'review' && event.date === date && event.first,
@@ -77,6 +78,7 @@ export function Review({ state, setState, date, manifest }) {
   function rate(item, rating, confident, attempt) {
     setState((previous) => ({
       ...previous,
+      os: setEvent(previous.os, `rc:${item.id}`, date, true),
       reviews: {
         ...previous.reviews,
         [item.id]: rateReview(previous.reviews[item.id], rating, date, confident),
@@ -396,7 +398,7 @@ function RecallCard({ card, onClose, onRate, manifest }) {
   )
 }
 
-export function Drills({ state, setState, date, manifest, initialView = 'Coding' }) {
+export function Drills({ state, setState, date, manifest, initialView = 'Coding', brief }) {
   const [view, setView] = useState(initialView)
   const [area, setArea] = useState('SQL')
   const [selected, setSelected] = useState(null)
@@ -480,7 +482,7 @@ export function Drills({ state, setState, date, manifest, initialView = 'Coding'
         </>
       )}
       {view === 'Mock interview' && (
-        <Mock state={state} setState={setState} date={date} manifest={manifest} />
+        <Mock state={state} setState={setState} date={date} manifest={manifest} brief={brief} />
       )}
       {exercise && (
         <Dialog title={exercise.title} onClose={() => setSelected(null)}>
@@ -549,22 +551,30 @@ export function Drills({ state, setState, date, manifest, initialView = 'Coding'
   )
 }
 
-function Mock({ state, setState, date, manifest }) {
-  const [length, setLength] = useState(20)
+function Mock({ state, setState, date, manifest, brief }) {
+  const [length, setLength] = useState(brief ? 45 : 20)
+  const [reviewed, setReviewed] = useState(false)
   const [now, setNow] = useState(Date.now)
-  const [scores, setScores] = useState([2, 2, 2, 2])
-  const [weakness, setWeakness] = useState('')
+  const draft = state.mockDraft
+  const scores = draft?.scores || [2, 2, 2, 2]
+  const weakness = draft?.weakness || ''
+  const updateRubric = (patch) => setState((previous) => ({ ...previous, mockDraft: { ...previous.mockDraft, ...patch } }))
+  const timing = Boolean(draft && !draft.submitted)
   useEffect(() => {
+    if (!timing) return
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
-  }, [])
-  const draft = state.mockDraft
+  }, [timing])
   const items =
     draft?.ids.map((id) => questions.find((question) => question.id === id)).filter(Boolean) || []
   const remaining = draft
     ? Math.max(0, draft.minutes * 60 - Math.floor((now - draft.startedAt) / 1000))
     : 0
+  const answered = items.filter((item) => (draft.answers[item.id] || '').trim().split(/\s+/).length >= 5).length
+  const complete = draft && items.length === draft.ids.length && answered === items.length
   function start() {
+    const startedAt = Date.now()
+    setNow(startedAt)
     const weak = questions.filter((question) =>
       ['Again', 'Hard'].includes(state.reviews[question.id]?.rating),
     )
@@ -572,10 +582,12 @@ function Mock({ state, setState, date, manifest }) {
       ...weak,
       ...questions.filter((question) => question.level >= 2 && !weak.includes(question)),
     ]
-    const selected = []
+    const area = brief?.design ? 'System design' : brief?.skill === 'interview' ? 'Data engineering' : brief?.skill
+    const selected = area ? questions.filter((q) => q.area.toLowerCase() === area.toLowerCase())
+      .slice(0, length === 20 ? 2 : 4).map((q) => q.id) : []
     const areas = new Set()
     for (const question of candidates)
-      if (!areas.has(question.area) && selected.length < (length === 20 ? 4 : 8)) {
+      if (!areas.has(question.area) && !selected.includes(question.id) && selected.length < (length === 20 ? 4 : 8)) {
         selected.push(question.id)
         areas.add(question.area)
       }
@@ -584,7 +596,7 @@ function Mock({ state, setState, date, manifest }) {
       mockDraft: {
         ids: selected,
         answers: {},
-        startedAt: Date.now(),
+        startedAt,
         minutes: length,
         date,
         submitted: false,
@@ -592,22 +604,25 @@ function Mock({ state, setState, date, manifest }) {
     }))
   }
   function finish() {
+    setReviewed(false)
     setState((previous) => ({
       ...previous,
+      os: setEvent(previous.os, `mk:${date}`, date, true),
       mocks: [
         ...previous.mocks,
         {
-          date: draft.date,
+          date,
           scores,
           average: scores.reduce((sum, value) => sum + value, 0) / 4,
           weakness,
+          startedAt: draft.startedAt,
           ids: draft.ids,
           answers: draft.answers,
           minutes: Math.min(draft.minutes, Math.max(0, (Date.now() - draft.startedAt) / 60000)),
           at: new Date().toISOString(),
         },
       ],
-      history: [...previous.history, { type: 'mock', date: draft.date, scores, weakness }],
+      history: [...previous.history, { type: 'mock', date, scores, weakness }],
       mockDraft: null,
     }))
   }
@@ -617,7 +632,8 @@ function Mock({ state, setState, date, manifest }) {
         <>
           <div className="mock-intro">
             <Timer size={30} />
-            <h2>A deliberate rehearsal</h2>
+            <h2>{brief ? `Timed self-mock: ${brief.title}` : 'A deliberate rehearsal'}</h2>
+            {brief && <p>Optional focus exercise: {brief.focus} The timer below is for a written, self-assessed rehearsal, not a graded coding round.</p>}
             <p>
               Answer across technologies without notes, then score against the model answers and
               rubric. A peer can use the same rubric.
@@ -649,6 +665,17 @@ function Mock({ state, setState, date, manifest }) {
                   <strong>{mock.date}</strong>
                   <Tag tone="blue">{mock.average.toFixed(1)} / 4 · self-assessed</Tag>
                   <p>{mock.weakness || 'No follow-up note saved.'}</p>
+                  {mock.ids && <details>
+                    <summary>How to practise next</summary>
+                    <p>Based on your own rubric, not an automated judgement:</p>
+                    <ul>
+                      {mockRubric.map(([label], i) => <li key={label}>
+                        <b>{label} · {mock.scores[i]}/4.</b> {mock.scores[i] >= 3 ? 'Keep this strength under a changed constraint.' :
+                          ['Test an empty input, duplicate and late update.', 'Compare two designs and state what rules one out.', 'Restate the requirement first, then explain one decision in plain language.', 'Walk through a partial failure, replay and reconciliation.'][i]}
+                      </li>)}
+                    </ul>
+                    <p>Try the least certain answer again tomorrow without notes. Check which assumptions changed.</p>
+                  </details>}
                 </div>
               ))
           ) : (
@@ -694,18 +721,22 @@ function Mock({ state, setState, date, manifest }) {
             </section>
           ))}
           {!draft.submitted ? (
-            <button
-              className="primary"
-              onClick={() =>
-                setState((previous) => ({
-                  ...previous,
-                  mockDraft: { ...previous.mockDraft, submitted: true },
-                }))
-              }
-            >
-              <Check size={17} />
-              Finish attempt & reveal
-            </button>
+            <>
+              <p className="hint" role="status">{answered} of {draft.ids.length} answered. Write at least five words per answer before comparing.</p>
+              <button
+                className="primary"
+                disabled={!complete}
+                onClick={() =>
+                  setState((previous) => ({
+                    ...previous,
+                    mockDraft: { ...previous.mockDraft, submitted: true },
+                  }))
+                }
+              >
+                <Check size={17} />
+                Finish attempt & reveal
+              </button>
+            </>
           ) : (
             <section>
               <h3>Score the evidence, 0 to 4</h3>
@@ -721,13 +752,7 @@ function Mock({ state, setState, date, manifest }) {
                     max="4"
                     step="1"
                     value={scores[index]}
-                    onChange={(event) =>
-                      setScores(
-                        scores.map((value, scoreIndex) =>
-                          scoreIndex === index ? Number(event.target.value) : value,
-                        ),
-                      )
-                    }
+                    onChange={(event) => updateRubric({ scores: scores.map((value, i) => i === index ? Number(event.target.value) : value) })}
                   />
                   <small>{description}</small>
                 </label>
@@ -737,15 +762,27 @@ function Mock({ state, setState, date, manifest }) {
                 <textarea
                   rows={3}
                   value={weakness}
-                  onChange={(event) => setWeakness(event.target.value)}
+                  onChange={(event) => updateRubric({ weakness: event.target.value })}
                 />
               </label>
-              <button className="primary" onClick={finish}>
+              <label className="checkbox-label">
+                <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} />
+                I compared my answers with the examples and checked all four scores.
+              </label>
+              <button className="primary" disabled={!complete || !reviewed} onClick={finish}>
                 <Check size={17} />
                 Save mock result
               </button>
             </section>
           )}
+          {(!remaining || draft.submitted) && !complete && (
+            <p className="hint" role="alert">This incomplete attempt cannot be scored. Export your answers in a backup before discarding it.</p>
+          )}
+          <button className="text-button" onClick={() => {
+            if (!window.confirm('Discard this mock and its answers without scoring?')) return
+            setReviewed(false)
+            setState((previous) => ({ ...previous, mockDraft: null }))
+          }}>Discard unfinished mock</button>
           <p className="quiet-note">
             Answers are saved on this device. Leaving this view does not pause the mock clock.
           </p>

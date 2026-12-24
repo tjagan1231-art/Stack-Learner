@@ -1,10 +1,10 @@
 // Interview intelligence: every question carries an evidence class, sources and a freshness label.
 // Rules (enforced by validateIntel and tests): a question is only attributed to a company when a source URL and a
 // report date exist; AI-written practice is never presented as something a company asked.
-import { sqlProblems } from '../lab/sqlProblems.mjs'
-import { pyProblems } from '../lab/pyProblems.mjs'
+import { catalog } from '../../lab/catalog.mjs'
 import { QUESTIONS, ROUND_NAMES } from '../simulator.mjs'
 import { reported } from './reported.mjs'
+import { reportDate, validDate, sourceUrl } from '../../validation.mjs'
 
 export const EVIDENCE = {
   verified: { label: 'Verified actual question', note: 'Supported by a credible, specific public report you can open.' },
@@ -35,8 +35,7 @@ export function freshness(item, today) {
 }
 
 const practiceItems = () => [
-  ...sqlProblems.map((problem) => ({ id: problem.id, prompt: problem.title, detail: problem.prompt, topic: 'sql', difficulty: problem.difficulty, evidence: 'simulation', sources: [], companies: [], practice: problem.id })),
-  ...pyProblems.map((problem) => ({ id: problem.id, prompt: problem.title, detail: problem.prompt, topic: 'python', difficulty: problem.difficulty, evidence: 'simulation', sources: [], companies: [], practice: problem.id })),
+  ...catalog.map((problem) => ({ id: problem.id, prompt: problem.title, detail: problem.prompt, topic: problem.skill, difficulty: problem.difficulty, evidence: 'simulation', sources: [], companies: [], practice: problem.id })),
   ...QUESTIONS.filter((question) => !question.lab).map((question) => ({ id: question.id, prompt: question.prompt, detail: ROUND_NAMES[question.round], topic: ROUND_TOPIC[question.round], difficulty: 'Medium', evidence: 'simulation', sources: [], companies: [], panel: question.id })),
 ]
 
@@ -59,13 +58,12 @@ export function intelFor(company, userReports = []) {
 }
 
 export function validateIntel(items) {
-  const url = (value) => typeof value === 'string' && /^https:\/\//.test(value)
-  const day = (value) => typeof value === 'string' && /^\d{4}-\d{2}(-\d{2})?$/.test(value)
   for (const item of items) {
     if (!EVIDENCE[item.evidence]) throw new Error(`${item.id}: unknown evidence class`)
     if (!TOPICS[item.topic]) throw new Error(`${item.id}: unknown topic ${item.topic}`)
     if (['verified', 'reported', 'pattern'].includes(item.evidence)) {
-      if (!item.sources.length || !item.sources.every((source) => url(source.url) && day(source.reportedDate) && day(source.accessedOn))) throw new Error(`${item.id}: reported questions need a source URL, report date and access date`)
+      if (!item.sources.length || !item.sources.every((source) => sourceUrl(source.url) && reportDate(source.reportedDate) &&
+        validDate(source.accessedOn) && source.reportedDate <= source.accessedOn)) throw new Error(`${item.id}: reported questions need a source URL, report date and access date`)
       if (!item.companies.length) throw new Error(`${item.id}: reported questions name the company that asked them`)
     }
     if (item.evidence === 'pattern' && new Set(item.sources.map((source) => source.url)).size < 2) throw new Error(`${item.id}: a repeated pattern needs two independent sources`)

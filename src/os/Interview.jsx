@@ -8,11 +8,13 @@ import { BandBadge, Meter } from './ui.jsx'
 import Dashboard from './Dashboard.jsx'
 import Simulator from './Simulator.jsx'
 import Incidents from './Incidents.jsx'
+import Cases from './Cases.jsx'
 
 const VIEWS = [
   ['dashboard', 'Readiness'],
   ['simulator', 'Mock panel'],
   ['incidents', 'Incident labs'],
+  ['cases', 'Case studio'],
   ['priorities', 'Priorities'],
   ['recall', 'Recall'],
   ['practice', 'Drills and self-mocks'],
@@ -21,19 +23,20 @@ const skillName = Object.fromEntries(SKILLS.map((skill) => [skill.id, skill.name
 
 export default function Interview({ state, setState, date, sub, navigate, manifest }) {
   const os = state.os
-  const view = sub === 'mock' ? 'practice' : VIEWS.some(([id]) => id === sub) ? sub : 'dashboard'
-  const tiers = useMemo(() => tierLists(os), [os])
+  const [section, selectedId] = (sub || '').split(':')
+  const view = section === 'mock' ? 'practice' : VIEWS.some(([id]) => id === section) ? section : 'dashboard'
+  const tiers = useMemo(() => tierLists(os, date), [os, date])
   const ready = useMemo(() => readiness(os, state.mocks, date, state.lab), [os, state.mocks, date, state.lab])
   const actions = actionsFor(setState, date)
   return (
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">READINESS · MOCK PANEL · INCIDENTS · RECALL</p>
+          <p className="eyebrow">Interview studio</p>
           <h1>
             Interview<span className="mint">.</span>
           </h1>
-          <p className="page-subtitle">Where you really stand, a strict mock panel, production incidents to investigate, and what to recall today.</p>
+          <p className="page-subtitle">Explain a decision, investigate a failure or defend a design under changing constraints.</p>
         </div>
       </div>
       <label className={`mode-switch ${os.interviewMode ? 'on' : ''}`}>
@@ -41,7 +44,7 @@ export default function Interview({ state, setState, date, sub, navigate, manife
         <Crosshair size={18} aria-hidden="true" />
         <span>
           <strong>Interview mode {os.interviewMode ? 'on' : 'off'}</strong>
-          <small>Schedules only Must-know topics and problems. Use it when an interview is booked within two weeks.</small>
+          <small>Prioritise essential topics in your plan. You can switch back at any time.</small>
         </span>
       </label>
       <div className="tabs scroll-tabs" role="tablist" aria-label="Interview views">
@@ -52,8 +55,9 @@ export default function Interview({ state, setState, date, sub, navigate, manife
         ))}
       </div>
       {view === 'dashboard' && <Dashboard state={state} date={date} ready={ready} navigate={navigate} />}
-      {view === 'simulator' && <Simulator state={state} setState={setState} date={date} navigate={navigate} />}
-      {view === 'incidents' && <Incidents state={state} setState={setState} date={date} />}
+      {view === 'simulator' && <Simulator state={state} setState={setState} date={date} navigate={navigate} questionId={selectedId} />}
+      {view === 'incidents' && <Incidents state={state} setState={setState} date={date} initialId={selectedId} navigate={navigate} />}
+      {view === 'cases' && <Cases state={state} setState={setState} date={date} navigate={navigate} sub={sub} />}
       {view === 'priorities' && (
         <>
           <div className="summary-grid">
@@ -93,7 +97,7 @@ export default function Interview({ state, setState, date, sub, navigate, manife
                     const score = Math.round(item.score * 100)
                     return (
                       <li key={item.id}>
-                        <button onClick={() => navigate('skills', item.skill)}>
+                        <button onClick={() => ['sql', 'dsa'].includes(item.skill) ? navigate('skills', `${item.skill}:${item.id}`) : navigate('learn', item.id)}>
                           <span className={`dot dot-${score ? band(score).id : 'none'}`} aria-hidden="true" />
                           <span>{item.title}</span>
                           <small>
@@ -111,12 +115,13 @@ export default function Interview({ state, setState, date, sub, navigate, manife
       )}
       {view === 'recall' && (
         <div className="embedded">
-          <Review state={state} setState={setState} date={date} manifest={manifest} />
+          <Review key={sub} state={state} setState={setState} date={date} manifest={manifest} initialCard={selectedId} />
         </div>
       )}
       {view === 'practice' && (
         <div className="embedded">
-          <Drills key={sub} state={state} setState={setState} date={date} manifest={manifest} initialView={sub === 'mock' ? 'Mock interview' : 'Coding'} />
+          <Drills key={sub} state={state} setState={setState} date={date} manifest={manifest}
+            brief={MOCKS.find((mock) => mock.id === selectedId)} initialView={section === 'mock' ? 'Mock interview' : 'Coding'} />
         </div>
       )}
     </>

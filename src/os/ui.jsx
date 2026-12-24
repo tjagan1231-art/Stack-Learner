@@ -4,8 +4,9 @@ import { unitById } from '../data/os/units.mjs'
 import { dsaDays, problemList } from '../data/os/dsa.mjs'
 import { sqlDays } from '../data/os/sql.mjs'
 import { taskById, projectMeta } from '../data/os/projectTasks.mjs'
+import { practiceLinks } from '../data/os/practiceLinks.mjs'
 import { resources, watchFor } from '../data/os/resources.mjs'
-import { MOCKS, problemIndex } from './engine.mjs'
+import { MOCKS, problemIndex, recallTarget } from './engine.mjs'
 import { describe, tierLabel } from './describe.mjs'
 import { labProblemById, independentPass } from '../lab/mastery.mjs'
 
@@ -44,11 +45,11 @@ export function Ext({ item, label }) {
   )
 }
 
-export function Check({ checked, onChange, children, sub, href, tag }) {
+export function Check({ checked, onChange, children, sub, href, tag, disabled = false }) {
   return (
     <div className={`check-row ${checked ? 'is-checked' : ''}`}>
       <label>
-        <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+        <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
         <span>
           {children}
           {sub && <small>{sub}</small>}
@@ -56,7 +57,7 @@ export function Check({ checked, onChange, children, sub, href, tag }) {
       </label>
       {tag && <span className={`level level-${tag.toLowerCase()}`}>{tag}</span>}
       {href && (
-        <a className="open-link" href={href} target="_blank" rel="noreferrer" aria-label="Open problem">
+        <a className="open-link" href={href} target="_blank" rel="noreferrer" aria-label={`Open problem: ${Array.isArray(children) ? children.join('') : children}`}>
           <ArrowUpRight size={16} />
         </a>
       )}
@@ -143,14 +144,14 @@ function body(block, ix, on, actions, navigate, date, proofs) {
         </>
       ) : (
         <>
-          <Check checked={on('rv:cards')} onChange={() => actions.toggle('rv:cards')}>Rate 10 recall cards</Check>
+          <Check checked={on('rv:cards')} onChange={() => actions.toggle('rv:cards')}>Rate {recallTarget(block)} recall cards</Check>
           <button className="secondary" onClick={() => navigate('interview', 'recall')}>Open recall cards</button>
         </>
       )
     case 'dsa':
-      return <DsaBody day={dsaById[block.dsaId]} ix={ix} actions={actions} />
+      return <DsaBody day={dsaById[block.dsaId]} ix={ix} actions={actions} navigate={navigate} />
     case 'sql':
-      return <SqlBody day={sqlById[block.sqlId]} ix={ix} actions={actions} />
+      return <SqlBody day={sqlById[block.sqlId]} ix={ix} actions={actions} navigate={navigate} />
     case 'dsa-resolve':
     case 'sql-resolve':
       return block.problemIds.length ? (
@@ -181,7 +182,7 @@ function body(block, ix, on, actions, navigate, date, proofs) {
     case 'drill':
       return (
         <>
-          <Check checked={ix.has(`dr:${date}`)} onChange={() => actions.toggle(`dr:${date}`)}>10 cards answered out loud</Check>
+          <Check checked={ix.has(`dr:${date}`)} onChange={() => actions.toggle(`dr:${date}`)}>{recallTarget(block)} cards answered out loud</Check>
           <button className="secondary" onClick={() => navigate('interview', 'recall')}>Open recall cards</button>
         </>
       )
@@ -190,8 +191,8 @@ function body(block, ix, on, actions, navigate, date, proofs) {
       return (
         <>
           <p>{mock.focus}</p>
-          <Check checked={ix.has(`mk:${date}`)} onChange={() => actions.toggle(`mk:${date}`)}>Mock done and scored</Check>
-          <button className="secondary" onClick={() => navigate('interview', 'mock')}>Open mock and rubric</button>
+          <p className="hint">Save a scored mock or panel to complete this step. A checklist alone does not count.</p>
+          <button className="secondary" onClick={() => navigate('interview', `mock:${mock.id}`)}>Open mock and rubric</button>
         </>
       )
     }
@@ -247,9 +248,25 @@ export function UnitBody({ unit, ix, actions, navigate }) {
   )
 }
 
-export function DsaBody({ day, ix, actions }) {
+function RelatedPractice({ day, ix, navigate }) {
+  const problem = labProblemById[practiceLinks[day.id]]
+  if (!problem || !navigate) return null
+  return (
+    <div className="callout">
+      <b>Related {problem.skill === 'sql' ? 'SQL' : 'Python'} lab · {problem.minutes} min</b>
+      <p>{problem.context}</p>
+      <button className="secondary" onClick={() => navigate('practice', problem.id)}>
+        {ix.has(`lp:${problem.id}`) ? 'Re-solve' : 'Try'}: {problem.title} <ArrowRight size={16} />
+      </button>
+      <p className="hint">Graded separately from the external practice below.</p>
+    </div>
+  )
+}
+
+export function DsaBody({ day, ix, actions, navigate }) {
   return (
     <>
+      <RelatedPractice day={day} ix={ix} navigate={navigate} />
       <Field label="Watch">
         {day.watch && (
           <Check checked={ix.has(`w:${day.id}`)} onChange={() => actions.toggle(`w:${day.id}`)}>
@@ -272,9 +289,10 @@ export function DsaBody({ day, ix, actions }) {
   )
 }
 
-export function SqlBody({ day, ix, actions }) {
+export function SqlBody({ day, ix, actions, navigate }) {
   return (
     <>
+      <RelatedPractice day={day} ix={ix} navigate={navigate} />
       <Field label="Read">
         <Ext item={resources[day.read]} />
       </Field>
@@ -305,19 +323,24 @@ export function SqlBody({ day, ix, actions }) {
 
 export function TaskBody({ task, minutes, partial, ix, actions, proofs = null }) {
   const meta = projectMeta[task.project]
+  const tasks = task.depends.filter((id) => !ix.has(`t:${id}`))
+  const lessons = task.after.filter((id) => !ix.has(`u:${id}:learn`))
+  const blocked = tasks.length > 0 || lessons.length > 0
   return (
     <div className="task-body">
+      {tasks.length > 0 && <p className="hint">Finish first: {tasks.map((id) => taskById[id].title).join(', ')}</p>}
+      {lessons.length > 0 && <p className="hint">Learn first: {lessons.map((id) => unitById[id].subtopic).join(', ')}</p>}
       <p className="task-meta">
         {meta.code} · {task.hours} h total{minutes ? ` · ${minutes} min today${partial ? ' (continues next session)' : ''}` : ''}
       </p>
       <Field label="Deliverable">{task.deliverable}</Field>
       <div className="checks">
         {task.checklist.map((item, i) => (
-          <Check key={item} checked={ix.has(`c:${task.id}:${i}`)} onChange={() => actions.toggle(`c:${task.id}:${i}`)}>
+          <Check key={item} checked={ix.has(`c:${task.id}:${i}`)} disabled={blocked && !ix.has(`c:${task.id}:${i}`)} onChange={() => actions.toggle(`c:${task.id}:${i}`)}>
             {item}
           </Check>
         ))}
-        <Check checked={ix.has(`t:${task.id}`)} onChange={() => actions.toggle(`t:${task.id}`)} sub="+50 XP, +25 with proof">
+        <Check checked={ix.has(`t:${task.id}`)} disabled={blocked && !ix.has(`t:${task.id}`)} onChange={() => actions.toggle(`t:${task.id}`)} sub="+50 XP, +25 with proof">
           Task done
         </Check>
       </div>
@@ -333,7 +356,7 @@ export function TaskBody({ task, minutes, partial, ix, actions, proofs = null })
       {proofs && (
         <label className="proof">
           <span>Proof of completion: {task.proof}</span>
-          <textarea rows={2} value={proofs[task.id] || ''} placeholder="Paste a commit or screenshot link, or a short note" onChange={(event) => actions.proof(task.id, event.target.value)} />
+          <textarea rows={2} maxLength={2000} value={proofs[task.id] || ''} placeholder="Paste a commit or screenshot link, or a short note" onChange={(event) => actions.proof(task.id, event.target.value)} />
         </label>
       )}
     </div>

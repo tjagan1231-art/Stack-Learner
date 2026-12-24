@@ -1,0 +1,155 @@
+@layer studio {
+  .practice-tools { margin: 0 0 20px; flex-wrap: wrap; }
+  .recommended-task, .diagnostic-step {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+  }
+  .recommended-task {
+    margin: 18px 0;
+    padding: 16px 20px;
+    background: var(--selected);
+    color: var(--mint);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+  }
+  .recommended-task:hover { border-color: var(--mint); }
+  .recommended-task span, .diagnostic-step span { flex: 1; display: grid; gap: 4px; }
+  .recommended-task small { color: inherit; }
+  .recommended-task strong { font: 700 19px/1.4 var(--heading); }
+  .library-filters { display: grid; grid-template-columns: minmax(0,2fr) repeat(2, minmax(150px, 1fr)); gap: 10px; }
+  .library-filters select { min-width: 0; }
+  .library-filters select:last-child { grid-column: span 2; }
+  .diagnostic-step { padding: 16px 8px; border-block-end: 1px solid var(--border); border-radius: 0; }
+  .diagnostic-step svg { color: var(--mint); }
+  .notebook-toggle { margin-bottom: 18px; }
+  .notebook-entry { margin-bottom: 14px; }
+  .notebook-entry .button-row { flex-wrap: wrap; }
+  .lab-jump {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-block: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 6px 0;
+    z-index: 4;
+    margin-bottom: 16px;
+  }
+  .lab-jump button { padding: 0 14px; color: var(--mint); font-size: 14px; }
+  .lab-jump button:hover { background: var(--selected); }
+  .lab-jump select { margin-left: auto; font-size: 13px; width: auto; padding: 4px 10px; }
+  .workspace-lab :is(.lab-work, .lab-brief, .lab-results, .sample-panel) { scroll-margin-top: 62px; }
+  .lab-work, .lab-brief { overflow-wrap: anywhere; }
+  .sample-panel { background: var(--surface); border: 1px solid var(--border); padding: 4px 14px; border-radius: 12px; margin-top: 14px; }
+  .sample-panel summary { color: var(--mint); font-size: 14px; padding: 10px 0; cursor: pointer; font-weight: 600; }
+  .code-surface {
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: 13px;
+    overflow: clip;
+    margin-bottom: 12px;
+  }
+  .code-surface:focus-within { outline: 2px solid var(--mint); outline-offset: 2px; }
+  .editor-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    font: 12px var(--mono);
+    color: var(--muted);
+  }
+  .editor-caption button { font-size: 13px; }
+  .editor-caption button[aria-pressed='true'] { text-decoration: underline; }
+  .syntax-keyword { color: var(--violet); font-weight: 600; }
+  .syntax-string { color: var(--mint); }
+  .syntax-comment { color: var(--muted); }
+  .code-surface .code-block { margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+  .code-surface textarea.lab-editor {
+    display: block;
+    white-space: pre;
+    overflow: auto;
+    border: none;
+    border-radius: 0;
+    background: var(--inset);
+    padding: 16px;
+    margin: 0;
+    min-width: 100%;
+    outline-offset: -3px;
+    font: 14px/1.65 var(--mono);
+    caret-color: var(--mint);
+    resize: vertical;
+  }
+  .grade-controls {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr 1.25fr;
+    padding: 7px 0;
+    background: var(--bg);
+  }
+  .grade-controls button { padding: 10px; }
+  .prediction { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-block: 4px; }
+  .prediction select { width: auto; padding: 8px; font-size: 13px; }
+  .prediction small { font-size: 12px; }
+  .lab-results:focus-visible, .lab-brief:focus-visible, .lab-work:focus-visible, .sample-panel:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+  .report .button-row { flex-wrap: wrap; }
+  .lab-work .engine-card { margin-block: 0 14px; }
+  .lab-work .engine-card small { font-size: 12px; }
+  .lab-work .engine-card button { white-space: nowrap; }
+  @media (min-width: 961px) {
+    .layout-wide .lab-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .layout-stacked .lab-grid { grid-template-columns: minmax(0,1fr); }
+    .workspace-lab:not(.layout-stacked) .lab-brief {
+      position: sticky;
+      top: 78px;
+      max-height: calc(100dvh - 98px);
+      overflow-y: auto;
+      padding-right: 8px;
+      scrollbar-width: thin;
+    }
+  }
+  @media (max-width: 960px) {
+    .lab-jump { gap: 2px; }
+    .lab-jump button { flex: 1; font-size: 13px; padding: 0 3px; }
+    .lab-jump select, .prediction small { display: none; }
+    .lab-work .engine-card { padding: 8px 10px; }
+    .lab-work .engine-card svg { display: none; }
+    .lab-work .engine-card button { font-size: 12px; padding-inline: 6px; }
+    .code-surface textarea.lab-editor { font-size: 16px; height: min(38dvh, 330px); padding: 12px; scroll-margin-top: 62px; }
+    .library-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .library-filters input { grid-column: 1/-1; }
+    .library-filters select:last-child { grid-column: auto; }
+    .practice-tools { gap: 6px; }
+    .practice-tools button { font-size: 13px; padding-inline: 9px; }
+    .library-filters select { font-size: 14px; padding-inline: 8px; }
+  }
+  @media (max-width: 760px) {
+    body:has(.workspace-lab textarea:focus) .bottom-nav { display: none; }
+    .grade-controls {
+      position: sticky;
+      z-index: 3;
+      bottom: calc(69px + env(safe-area-inset-bottom));
+      gap: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .lab-work:has(textarea:focus) .grade-controls { bottom: env(safe-area-inset-bottom); }
+    .grade-controls button { font-size: 13px; padding: 8px 6px; gap: 5px; }
+    .lab-head .tag-row { gap: 6px; }
+    .lab-work .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .lab-work .form-grid select { padding-inline: 4px; }
+    .lab-work .engine-card { display: flex; gap: 8px; }
+    .lab-work .engine-card > div { flex: 1; }
+    .sample-panel { padding-inline: 10px; }
+  }
+  @media (max-width: 960px) and (max-height: 480px) {
+    .code-surface textarea.lab-editor { min-height: 0; height: 44dvh; }
+    .lab-work:has(textarea:focus) .grade-controls { position: static; }
+  }
+  @media (max-width: 370px) {
+    .grade-controls button svg { display: none; }
+  }
+}

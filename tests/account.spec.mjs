@@ -125,7 +125,8 @@ function mockSupabase() {
 async function device(browser, server, testInfo, day = DAY) {
   const { baseURL, viewport, timezoneId } = testInfo.project.use
   const context = await browser.newContext({ baseURL, viewport, timezoneId, serviceWorkers: 'block' })
-  await context.route(`${SUPABASE}/**`, server.handle)
+  // Intercept baked-in deployment URLs too; account tests must never contact a live project.
+  await context.route('https://*.supabase.co/**', server.handle)
   await context.addInitScript((config) => localStorage.setItem('stack-squad-config', JSON.stringify(config)), CONFIG)
   const page = await context.newPage()
   const problems = []
@@ -143,6 +144,7 @@ async function tickLearn(page, day) {
   const head = block.locator('.block-head')
   if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click()
   await block.getByRole('checkbox', { name: /Read and watched/ }).check()
+  await page.getByRole('dialog', { name: /Achievement Unlocked/i }).getByRole('button', { name: 'Continue Learning' }).click()
   await saved(page)
   return block
 }
@@ -154,14 +156,14 @@ async function openSync(page) {
   return sync
 }
 
-async function signIn(page) {
+async function signIn(page, email = EMAIL) {
   const sync = await openSync(page)
   await sync.getByRole('group', { name: 'Account action' }).getByRole('button', { name: 'Sign in' }).click()
   const form = sync.getByRole('form', { name: 'Sign in' })
-  await form.getByLabel('Email').fill(EMAIL)
+  await form.getByLabel('Email').fill(email)
   await form.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await form.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await expect(sync).toContainText(`Signed in as ${EMAIL}`)
+  await expect(sync).toContainText(`Signed in as ${email}`)
   return sync
 }
 
@@ -170,6 +172,109 @@ async function exportState(page) {
   await page.getByRole('button', { name: 'Export JSON', exact: true }).click()
   return JSON.parse(await readFile(await (await pending).path(), 'utf8'))
 }
+
+test('a new Squad membership form defaults to watching and separates optional sharing from account sync', async ({ browser }, testInfo) => {
+  const server = mockSupabase()
+  const { page, context } = await device(browser, server, testInfo)
+  try {
+    await page.goto('/#squad')
+    const watch = page.getByRole('button', { name: 'Watch only' })
+    await expect(watch).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Share my progress' }).click()
+    await expect(watch).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.getByText(/Private account sync is separate/)).toBeVisible()
+    await watch.click()
+    await expect(watch).toHaveAttribute('aria-pressed', 'true')
+    expect(server.log).toEqual([])
+  } finally {
+    await context.close()
+  }
+})
+
+test('an offline draft cannot be wiped before confirmation, and resumes in another profile after reconnecting', async ({ browser }, testInfo) => {
+  const server = mockSupabase()
+  const id = crypto.randomUUID()
+  server.users.set(EMAIL, { id, email: EMAIL, password: PASSWORD, confirmed: true })
+  const a = await device(browser, server, testInfo)
+  const b = await device(browser, server, testInfo)
+  try {
+    await signIn(a.page)
+    await expect.poll(() => server.rows.get(id)?.version).toBe(1)
+    await a.page.getByRole('button', { name: 'Close dialog' }).click()
+    await a.page.goto('/#practice/sql-i01')
+    const code = 'SELECT 1 AS pending_work'
+    const editor = a.page.getByLabel('Your SQL', { exact: true })
+    await expect(editor).toBeVisible()
+    await expect(a.page.locator('.account-button')).toHaveAccessibleName(/Synced/)
+    await a.context.setOffline(true)
+    await editor.fill(code)
+    const sync = await openSync(a.page)
+    await expect(sync).toContainText('Offline')
+    await sync.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await sync.getByRole('button', { name: 'Sign out and remove data here' }).click()
+    await expect(sync.getByRole('alert')).toContainText('Could not confirm the cloud copy')
+    expect(server.rows.get(id).state.lab.drafts['sql-i01']).toBeUndefined()
+    await a.context.setOffline(false)
+    await expect.poll(() => server.rows.get(id)?.state.lab.drafts['sql-i01'], { timeout: 10000 }).toBe(code)
+    await signIn(b.page)
+    await expect(b.page.locator('.account-button')).toHaveAccessibleName(/Synced/)
+    await b.page.getByRole('button', { name: 'Close dialog' }).click()
+    await b.page.getByRole('button', { name: /Resume: Current status per payment/ }).click()
+    await expect(b.page.getByLabel('Your SQL', { exact: true })).toHaveValue(code)
+  } finally {
+    await a.context.close()
+    await b.context.close()
+  }
+})
+
+test('a second learner cannot automatically upload the prior workspace to an empty account', async ({ browser }, testInfo) => {
+  const server = mockSupabase()
+  const other = 'other@example.com'
+  for (const email of [EMAIL, other]) server.users.set(email, { id: crypto.randomUUID(), email, password: PASSWORD, confirmed: true })
+  const { page, context } = await device(browser, server, testInfo)
+  try {
+    await tickLearn(page, DAY)
+    const sync = await signIn(page)
+    await expect(sync.getByRole('status').first()).toContainText('Synced')
+    await sync.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await sync.getByRole('button', { name: 'Sign out, keep data here' }).click()
+    await expect(sync).toContainText('Signed out.')
+    await signIn(page, other)
+    const choice = page.getByRole('dialog', { name: 'Different account on this device' })
+    await expect(choice).toBeVisible()
+    expect(server.rows.has(server.users.get(other).id)).toBe(false)
+    await choice.getByRole('button', { name: 'Back up local data and switch' }).click()
+    await expect.poll(() => server.rows.get(server.users.get(other).id)?.state.os.events).toEqual([])
+    expect(server.rows.get(server.users.get(EMAIL).id).state.os.events).toHaveLength(1)
+  } finally {
+    await context.close()
+  }
+})
+
+test('repeated write conflicts never show Synced until a write is confirmed', async ({ browser }, testInfo) => {
+  const server = mockSupabase()
+  const id = crypto.randomUUID()
+  server.users.set(EMAIL, { id, email: EMAIL, password: PASSWORD, confirmed: true })
+  const { page, context } = await device(browser, server, testInfo)
+  try {
+    const sync = await signIn(page)
+    await expect.poll(() => server.rows.get(id)?.version).toBe(1)
+    const matcher = 'https://*.supabase.co/rest/v1/user_state**'
+    await context.route(matcher, (route) => route.request().method() === 'PATCH'
+      ? route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, json: [] })
+      : server.handle(route))
+    await page.getByLabel('Your name').fill('Ada')
+    await expect(sync).toContainText('Changes pending')
+    await expect(sync).toContainText('Progress changed during sync', { timeout: 15000 })
+    expect(server.rows.get(id).state.settings.name).toBe('')
+    await context.unroute(matcher)
+    await sync.getByRole('button', { name: 'Sync now' }).click()
+    await expect.poll(() => server.rows.get(id).state.settings.name).toBe('Ada')
+    await expect(sync).toContainText('Synced')
+  } finally {
+    await context.close()
+  }
+})
 
 test('register, confirm, sign in, sync to a second profile, merge a third and delete the account', async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Profiles are separate browser contexts; one viewport is enough.')
@@ -221,6 +326,8 @@ test('register, confirm, sign in, sync to a second profile, merge a third and de
   const uploaded = server.rows.get(server.users.get(EMAIL).id).state
   expect(uploaded.os.events.map((event) => event.k)).toEqual([`u:${learnUnit(DAY).id}:learn`])
   expect(uploaded.active).toBeUndefined()
+  expect(uploaded.acknowledgedBadges).toEqual(['first'])
+  expect(uploaded.pendingBadges).toBeUndefined()
   await a.page.getByRole('button', { name: 'Close dialog' }).click()
   await expect(a.page.locator('.account-button')).toHaveAttribute('aria-label', new RegExp(`Account ${EMAIL}`))
 
@@ -233,6 +340,7 @@ test('register, confirm, sign in, sync to a second profile, merge a third and de
   const bBlock = card(b.page, learnUnit(DAY).subtopic)
   await bBlock.locator('.block-head').click()
   await expect(bBlock.getByRole('checkbox', { name: /Read and watched/ })).toBeChecked()
+  await expect(b.page.locator('.award-dialog')).toHaveCount(0)
 
   // A change on B is pushed after the debounce, then A pulls it when it becomes visible again.
   await bBlock.getByRole('checkbox', { name: /Code and mini project done/ }).click()
@@ -241,6 +349,7 @@ test('register, confirm, sign in, sync to a second profile, merge a third and de
   expect(server.log.some((line) => line.startsWith('PATCH /rest/v1/user_state') && line.includes('version=eq.1'))).toBe(true)
   await a.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect(card(a.page, learnUnit(DAY).subtopic)).toHaveClass(/is-done/)
+  await expect(a.page.locator('.award-dialog')).toHaveCount(0)
 
   // Device C studied on its own the next day: the first meeting asks, and Merge keeps both sides.
   const c = await device(browser, server, testInfo, NEXT_DAY)
@@ -254,6 +363,7 @@ test('register, confirm, sign in, sync to a second profile, merge a third and de
   await expect(dialog).toBeHidden()
   await expect.poll(() => server.rows.get(server.users.get(EMAIL).id).version, { timeout: 15_000 }).toBe(3)
   const merged = server.rows.get(server.users.get(EMAIL).id).state.os.events.map((event) => `${event.k}@${event.d}`).sort()
+  expect(server.rows.get(server.users.get(EMAIL).id).state.acknowledgedBadges).toEqual(['first'])
   expect(merged).toEqual([`u:${learnUnit(DAY).id}:learn@${DAY}`, `u:${learnUnit(DAY).id}:practice@${DAY}`, `u:${learnUnit(NEXT_DAY).id}:learn@${NEXT_DAY}`].sort())
 
   // Sign out asks before removing data; keeping it leaves the device untouched.

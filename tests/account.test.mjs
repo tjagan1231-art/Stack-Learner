@@ -32,6 +32,38 @@ test('merge keeps every study event and Lab attempt from both devices, deduplica
   assert.equal(twice.os.events.length, merged.os.events.length)
 })
 
+test('badge history merges both ways, cancels delivered awards and never sends a deferred queue', () => {
+  const a = { ...laptop(), acknowledgedBadges: ['first', 'hash'], pendingBadges: ['comeback', 'mock-1'] }
+  const b = { ...phone(), acknowledgedBadges: ['first', 'comeback'] }
+  assert.equal('pendingBadges' in uploadable(a), false)
+  for (const localTime of [1, 3]) {
+    const merged = mergeStates(a, b, { localTime, remoteTime: 2 })
+    assert.deepEqual(merged.acknowledgedBadges, ['comeback', 'first', 'hash'])
+    assert.deepEqual(merged.pendingBadges, ['mock-1'])
+    assert.deepEqual(parseRemote(row(merged)).state.pendingBadges, [])
+  }
+  const legacy = row(laptop())
+  delete legacy.state.acknowledgedBadges
+  assert.deepEqual(parseRemote(legacy).state.acknowledgedBadges, ['first', 'query'])
+})
+
+test('a later settings edit cannot reset a newer code draft, an active hint, or lesson position', () => {
+  const editing = laptop()
+  const old = phone()
+  editing.lessons['sp-01'] = { step: 3, at: '2026-12-07', edited: 50 }
+  old.lessons['sp-01'] = { step: 1, at: '2026-12-07', edited: 40 }
+  editing.lab.draftTimes[F02.id] = 50
+  old.lab.draftTimes[F02.id] = 40
+  editing.lab.hints[F02.id] = 1
+  editing.lab.helped[F02.id] = '2026-12-07'
+  old.settings.theme = 'light'
+  const merged = mergeStates(editing, old, { localTime: 50, remoteTime: 60 })
+  assert.equal(merged.settings.theme, 'light')
+  assert.equal(merged.lab.drafts[F02.id], 'select 1')
+  assert.equal(merged.lab.hints[F02.id], 1)
+  assert.equal(merged.lessons['sp-01'].step, 3)
+})
+
 test('merge takes the newer side for settings and drafts but keeps notes that exist on only one side', () => {
   const remoteNewer = mergeStates(laptop(), phone(), { localTime: 1, remoteTime: 2 })
   assert.equal(remoteNewer.settings.name, 'Phone')
@@ -41,6 +73,37 @@ test('merge takes the newer side for settings and drafts but keeps notes that ex
   assert.equal(localNewer.settings.name, 'Lap')
   assert.equal(localNewer.lab.drafts[F02.id], 'select 1')
   assert.equal(localNewer.notes.shared, 'old text')
+})
+
+test('different outcomes recorded in the same millisecond on two devices survive a repeat merge', () => {
+  const a = laptop()
+  const b = laptop()
+  b.lab.attempts[0] = { ...b.lab.attempts[0], passed: 1, status: 'fail' }
+  const merged = mergeStates(a, b)
+  assert.deepEqual(merged.lab.attempts.map(({ status }) => status).sort(), ['fail', 'pass'])
+  assert.equal(mergeStates(merged, a).lab.attempts.length, 2)
+})
+
+test('merge keeps an interrupted panel and timed mock, never revives completed ones and reports incompatible drafts', () => {
+  const a = laptop()
+  const b = phone()
+  const day = '2026-12-07'
+  a.mockDraft = { ids: ['py-01'], minutes: 20, startedAt: 100, date: day, submitted: false, answers: { 'py-01': 'Use a set for membership.' } }
+  a.sim.draft = {
+    id: 'interrupted', persona: 'sql', format: 'short', startedAt: `${day}T08:00:00Z`, phase: 'interview', cursor: { item: 0, stage: -1 },
+    workingAnswer: 'Break ties with a stable key.', items: [{ qid: 'sql-rank', answer: '', followUps: [], flags: [], covered: [], struggled: [] }],
+  }
+  const merged = mergeStates(a, b, { localTime: 1, remoteTime: 2 })
+  assert.deepEqual(merged.sim.draft, a.sim.draft)
+  assert.deepEqual(merged.mockDraft, a.mockDraft)
+  b.sim.draft = { ...a.sim.draft, id: 'different' }
+  assert.throws(() => mergeStates(a, b), /Different interviews/)
+  b.sim.draft = null
+  b.sim.sessions.push({ ...a.sim.draft, finishedAt: `${day}T08:40:00Z` })
+  b.mocks.push({ date: day, startedAt: 100, scores: [1, 1, 1, 1], average: 1 })
+  const done = mergeStates(a, b)
+  assert.equal(done.mockDraft, null)
+  assert.equal(done.sim.draft, null)
 })
 
 test('the first meeting of an account and a device with different progress asks; otherwise nothing is lost silently', () => {

@@ -263,10 +263,10 @@ export const phases = [
 ]
 
 export const profile = {
-  baseline: 'TCS Data Engineer | 1.6-2 years | SQL, dbt, Airflow, Teradata',
-  target: 'Strong mid-level / senior-track Data Engineer | AWS, Databricks and Snowflake',
+  baseline: 'Choose a level and check your skills on practical problems.',
+  target: 'Build, test, operate and explain reliable data pipelines.',
   caveat:
-    'The 15-25 LPA target is an aspiration, not an outcome prediction. Senior hiring also tests ownership and production judgment; apply to suitable mid-level roles too.',
+    'Practice evidence describes work completed here, not a hiring outcome.',
   gaps: [
     [
       'SQL and Teradata',

@@ -18,7 +18,7 @@ export const projects = [
     brief:
       'A retailer needs daily net revenue, current customer attributes and historically correct product prices. The lab target is a daily batch completed in 10 minutes on your measured fixture, zero duplicate business effects on replay, and every rejected record traceable. These are acceptance targets, not achieved metrics.',
     scope:
-      'Start with 1,000 orders, 200 customers and 50 products over 30 days. Add a deterministic larger fixture only after correctness passes. No confidential TCS or customer data. This is an enterprise-style portfolio lab, not an enterprise production deployment.',
+      'Start with 1,000 orders, 200 customers and 50 products over 30 days. Add a deterministic larger fixture only after correctness passes. Use synthetic data only. This is a portfolio lab, not a production deployment.',
     source:
       'Generate seeded synthetic JSONL: customers(customer_id, name, segment, source_seq); products(product_id, price_decimal, valid_from, source_seq); orders(order_id, customer_id, product_id, quantity, order_time, source_seq, op). Include inserts, updates, deletes, replayed messages, tied timestamps, a schema addition and malformed amounts. Store the seed and expected totals.',
     architecture: [

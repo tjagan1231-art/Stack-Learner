@@ -2,6 +2,14 @@
 // Each test is a Python expression evaluated after `setup` and the learner's code; `expected` is plain JSON
 // (tuples become lists, sets become sorted lists). Hidden tests are shown only by name until they fail.
 
+import { extension } from './pyExercise.mjs'
+import { pyQuality } from './pyQuality.mjs'
+import { pyFiles } from './pyFiles.mjs'
+import { pyStreams } from './pyStreams.mjs'
+import { pyAlgorithms } from './pyAlgorithms.mjs'
+import { pyEvents } from './pyEvents.mjs'
+import { pyReliability } from './pyReliability.mjs'
+
 const t = (name, expr, expected, options = {}) => ({ name, expr, expected, hidden: false, ...options })
 const h = (name, expr, expected, options = {}) => t(name, expr, expected, { hidden: true, ...options })
 
@@ -1172,6 +1180,8 @@ PAGES = {
     followUps: ['The job dies on page 4,000 of 10,000. How do you resume without starting over? (checkpoint the cursor)', 'How do you choose `since` for the next run so late updates are not missed? (high-watermark minus a safety window)', 'Where would you add structured logging and metrics?', 'How would you test this against a real API without hitting production?'],
     rubric: ['Bounded per-page retries', 'Loop detection', 'Newest-wins de-duplication', 'Incremental filter', 'Discusses checkpoints'],
   }),
+
+  ...[pyQuality, pyFiles, pyStreams, pyAlgorithms, pyEvents, pyReliability].flat().map((spec) => pyProblem(extension(spec))),
 ]
 
 export const pyProblemById = Object.fromEntries(pyProblems.map((problem) => [problem.id, problem]))

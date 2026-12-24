@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Search as SearchIcon, X } from 'lucide-react'
 import { buildIndex, search, SEARCH_TYPES } from './search.mjs'
 
@@ -8,22 +8,27 @@ export default function SearchDialog({ notes, onClose, navigate }) {
   const [query, setQuery] = useState('')
   const [type, setType] = useState(null)
   const [active, setActive] = useState(0)
-  const input = useRef(null)
+  const modal = useRef(null)
   const results = useMemo(() => search(index, query, type), [index, query, type])
+  useLayoutEffect(() => {
+    const dialog = modal.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
   useEffect(() => {
-    input.current?.focus()
-    const onKey = (event) => event.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+    document.getElementById(`result-${active}`)?.scrollIntoView({ block: 'nearest' })
+  }, [active, results])
   const open = (entry) => {
     onClose()
     navigate(entry.route[0], entry.route[1])
   }
   const onKeyDown = (event) => {
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'Escape') {
       event.preventDefault()
-      setActive((value) => Math.min(results.length - 1, value + 1))
+      onClose()
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      if (results.length) setActive((value) => Math.min(results.length - 1, value + 1))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       setActive((value) => Math.max(0, value - 1))
@@ -33,12 +38,11 @@ export default function SearchDialog({ notes, onClose, navigate }) {
     }
   }
   return (
-    <div className="search-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="search-dialog" role="dialog" aria-modal="true" aria-label="Search">
+    <dialog className="search-shell" ref={modal} aria-label="Search" onCancel={onClose} onClick={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="search-dialog">
         <div className="search-input">
           <SearchIcon size={18} aria-hidden="true" />
           <input
-            ref={input}
             type="search"
             role="combobox"
             aria-expanded={results.length > 0}
@@ -58,11 +62,11 @@ export default function SearchDialog({ notes, onClose, navigate }) {
           </button>
         </div>
         <div className="search-filters" role="group" aria-label="Filter by type">
-          <button className={!type ? 'selected' : ''} aria-pressed={!type} onClick={() => setType(null)}>
+          <button className={!type ? 'selected' : ''} aria-pressed={!type} onClick={() => { setActive(0); setType(null) }}>
             All
           </button>
           {SEARCH_TYPES.map(([id, label]) => (
-            <button key={id} className={type === id ? 'selected' : ''} aria-pressed={type === id} onClick={() => setType(type === id ? null : id)}>
+            <button key={id} className={type === id ? 'selected' : ''} aria-pressed={type === id} onClick={() => { setActive(0); setType(type === id ? null : id) }}>
               {label}
             </button>
           ))}
@@ -78,6 +82,6 @@ export default function SearchDialog({ notes, onClose, navigate }) {
         {query.trim() && !results.length && <p className="hint search-empty">No matches. Try fewer or different words.</p>}
         {!query.trim() && <p className="hint search-empty">Tip: press Ctrl+K or / anywhere to search.</p>}
       </div>
-    </div>
+    </dialog>
   )
 }

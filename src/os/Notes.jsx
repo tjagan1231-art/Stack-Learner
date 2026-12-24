@@ -2,15 +2,18 @@ import { useMemo, useState } from 'react'
 import { ArrowRight, Download, Star } from 'lucide-react'
 import { skillName } from './describe.mjs'
 import { lessonNotes, notesMarkdown } from './learn.mjs'
+import { cases } from '../data/cases.mjs'
 
 export default function Notes({ state, setState, navigate }) {
   const [query, setQuery] = useState('')
   const [onlyImportant, setOnlyImportant] = useState(false)
-  const all = useMemo(() => lessonNotes(state), [state])
+  const [editing, setEditing] = useState(null)
+  const all = useMemo(() => lessonNotes(state, editing), [state, editing])
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const drafts = cases.filter((item) => state.notes[`case:${item.id}`]?.trim() && words.every((word) => `${item.title} ${state.notes[`case:${item.id}`]}`.toLowerCase().includes(word)))
   const list = all
     .filter((note) => !onlyImportant || note.important)
-    .filter((note) => words.every((word) => `${note.unit.subtopic} ${note.unit.topic} ${note.text}`.toLowerCase().includes(word)))
+    .filter((note) => note.key === editing || words.every((word) => `${note.unit.subtopic} ${note.unit.topic} ${note.text}`.toLowerCase().includes(word)))
     .sort((a, b) => Number(b.important) - Number(a.important))
   const exportNotes = () => {
     const url = URL.createObjectURL(new Blob([notesMarkdown(state)], { type: 'text/markdown' }))
@@ -43,8 +46,12 @@ export default function Notes({ state, setState, navigate }) {
           <Download size={16} /> Export Markdown
         </button>
       </div>
-      {!all.length && <p className="hint">No notes yet. Open a lesson from Today and use Notes to write the idea in your own words.</p>}
-      {all.length > 0 && !list.length && <p className="hint">No notes match.</p>}
+      {!all.length && <section className="panel">
+        <h2>Keep a decision, not a transcript</h2>
+        <p>Open My notes in a lesson. Try three lines: what changed, why you chose it, and one test that could prove you wrong.</p>
+        <button className="secondary" onClick={() => navigate('skills')}>Find a lesson <ArrowRight size={16} /></button>
+      </section>}
+      {all.length > 0 && !list.length && <p role="status">No matching notes. <button className="text-button" onClick={() => { setQuery(''); setOnlyImportant(false) }}>Clear filters</button></p>}
       <ul className="note-list">
         {list.map((note) => (
           <li key={note.key} className="panel">
@@ -68,6 +75,8 @@ export default function Notes({ state, setState, navigate }) {
               rows={Math.min(12, Math.max(3, note.text.split('\n').length + 1))}
               maxLength={20_000}
               value={note.text}
+              onFocus={() => setEditing(note.key)}
+              onBlur={() => setEditing(null)}
               onChange={(event) => setState((previous) => ({ ...previous, notes: { ...previous.notes, [note.key]: event.target.value } }))}
             />
             <button className="text-button" onClick={() => navigate('learn', note.unit.id)}>
@@ -76,6 +85,13 @@ export default function Notes({ state, setState, navigate }) {
           </li>
         ))}
       </ul>
+      {!onlyImportant && drafts.length > 0 && <section className="panel">
+        <h2>Case studio drafts</h2>
+        <p className="hint">Included in your full JSON backup. Markdown exports contain lesson notes only.</p>
+        {drafts.map((item) => <button key={item.id} className="diagnostic-step" onClick={() => navigate('interview', `cases:${item.id}`)}>
+          <span>{item.title}</span><ArrowRight size={17} />
+        </button>)}
+      </section>}
     </div>
   )
 }

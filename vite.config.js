@@ -3,6 +3,7 @@ import { createReadStream, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { catalog } from './src/lab/catalog.mjs'
 
 // Python Lab loads Pyodide from the app's own origin (no CDN), from a versioned folder so upgrades never mix files.
 const pyodideDir = fileURLToPath(new URL('./node_modules/pyodide/', import.meta.url))
@@ -39,10 +40,21 @@ export default defineConfig({
   worker: { format: 'es' },
   plugins: [
     react(),
+    {
+      name: 'stack-practice-catalog',
+      apply: 'build',
+      // Evaluate the same projection as Node tests at build time. The full banks load with Lab and its workers.
+      load(id) {
+        if (id.endsWith('/src/lab/catalog.mjs')) return `export const catalog = ${JSON.stringify(catalog)}`
+      },
+    },
     vendorPyodide(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: [
+        'brand/stack.svg',
+        'brand/stack-dark.svg',
+        'favicon.svg',
         'icon-192.png',
         'icon-512.png',
         'apple-touch-icon.png',
@@ -52,20 +64,21 @@ export default defineConfig({
         name: 'Stack - Data Engineering Mastery',
         short_name: 'Stack',
         description: 'Data engineering practice graded on real PostgreSQL and Python, evidence-based readiness and interview preparation.',
-        theme_color: '#141715',
-        background_color: '#141715',
+        theme_color: '#0D2421',
+        background_color: '#0D2421',
         display: 'standalone',
         start_url: './',
         scope: './',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,woff,woff2,json}'],
         // The SQL and Python engines (about 30 MB) are cached on first use instead of at install time.
-        globIgnores: ['**/vendor/**', '**/*.wasm', '**/*.data'],
+        globIgnores: ['**/vendor/**', '**/*.wasm', '**/*.data', 'icon-1024.png'],
         runtimeCaching: [
           {
             urlPattern: /\/vendor\/pyodide-[^/]+\/|\.(?:wasm|data)$/,

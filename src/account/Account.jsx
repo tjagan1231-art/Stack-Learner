@@ -8,6 +8,7 @@ import { Dialog } from '../UI.jsx'
 const PHASES = {
   off: ['Not signed in', CloudOff],
   syncing: ['Syncing…', Cloud],
+  pending: ['Changes pending', Cloud],
   synced: ['Synced', CloudCheck],
   offline: ['Offline · will sync later', CloudOff],
   error: ['Sync problem', CloudAlert],
@@ -20,7 +21,7 @@ const when = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minu
 export function AccountButton({ account, onOpen }) {
   if (!account.config && !account.user) return null
   const signedIn = account.signedIn
-  const [text, Icon] = signedIn ? PHASES[account.phase] || PHASES.synced : ['Sign in to sync', UserRound]
+  const [text, Icon] = signedIn ? PHASES[account.phase] : ['Sign in to sync', UserRound]
   const label = signedIn ? `Account ${account.user.email}: ${text}` : 'Sign in to sync across devices'
   return (
     <button type="button" className={`account-button phase-${signedIn ? account.phase : 'out'}`} onClick={onOpen} aria-label={label} title={label}>
@@ -287,8 +288,8 @@ function Privacy() {
       <summary>What is uploaded?</summary>
       <p>
         Your whole study state: progress and evidence, check-ins, notes, Lab code drafts and passing solutions, project proofs, interview and career
-        records, and your settings. The running timer stays on the device. It is stored in your Supabase project; database rules let only your account read
-        or change it. Squad sharing is separate and never includes notes or code.
+        records, badge history and settings. Your study data is stored in your Supabase project; database rules restrict your row to your account.
+        Running focus timers and deferred badge pop-ups stay on this device. Squad sharing is separate and never includes notes or code.
       </p>
     </details>
   )
@@ -297,7 +298,7 @@ function Privacy() {
 function SignedIn({ account }) {
   const [leaving, setLeaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState('')
-  const [label, Icon] = PHASES[account.phase] || PHASES.synced
+  const [label, Icon] = PHASES[account.phase]
   const user = account.user
   return (
     <>
@@ -329,7 +330,7 @@ function SignedIn({ account }) {
           <div className="alert" role="group" aria-label="Sign out">
             <div>
               <strong>Keep your study data on this device?</strong>
-              <p>Your account keeps the cloud copy either way. Remove it from this device if others use this browser.</p>
+              <p>Only confirmed changes are in the cloud. Anyone using this browser can read data kept here. On shared devices, sync first and remove the local copy.</p>
               <div className="button-row">
                 <button type="button" className="primary" disabled={account.busy} onClick={() => account.signOut({ wipe: false }).then((done) => done && setLeaving(false))}>
                   Sign out, keep data here
@@ -424,9 +425,19 @@ export function ConflictDialog({ account }) {
     setBusy(false)
   }
   const line = (item) => `${item.events} study events, ${item.attempts} Lab attempts, ${item.notes} notes${item.lastDay ? `, last active ${item.lastDay}` : ''}`
+  if (conflict.differentOwner) return (
+    <Dialog title="Different account on this device" onClose={() => account.signOut({ wipe: false })}>
+      <p>The saved workspace belongs to another account. It will not be uploaded or merged. Switch only if this is your device.</p>
+      <div className="button-row">
+        <button className="primary" disabled={busy} onClick={() => pick('account')}>Back up local data and switch</button>
+        <button className="secondary" disabled={busy} onClick={() => account.signOut({ wipe: false })}>Cancel and sign out</button>
+      </div>
+    </Dialog>
+  )
   return (
     <Dialog title="This device and your account both have progress" onClose={account.deferChoice}>
       <p>Choose what to keep. Nothing is changed until you pick.</p>
+      {account.syncError && <p className="error" role="alert">{account.syncError}</p>}
       <ul className="plain-list">
         <li>
           <strong>This device:</strong> {line(conflict.local)}
@@ -438,7 +449,7 @@ export function ConflictDialog({ account }) {
       <div className="choice-list">
         <button type="button" className="primary" disabled={busy} onClick={() => pick('merge')}>
           Merge
-          <small>Keep all study events and Lab attempts from both; the newer copy wins for settings and drafts.</small>
+          <small>Keep study events and attempts from both. The newer edit wins for the same draft or lesson, and the newer copy for shared notes and settings.</small>
         </button>
         <button type="button" className="secondary" disabled={busy} onClick={() => pick('device')}>
           Keep this device

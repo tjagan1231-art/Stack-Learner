@@ -1,29 +1,60 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { mondayOf } from '../engine.mjs'
 import { ArrowRight, CalendarCheck2, CheckCircle2, Clock3, Focus as FocusIcon, History, Lightbulb, Pause, Play, RotateCcw, SkipForward, Sparkles, Target, Undo2, X } from 'lucide-react'
-import { addDays } from '../engine.mjs'
-import { today as computeToday, indexEvents, streak, TIME_OPTIONS, typicalMinutes, goalById, GOALS, TRACK_SHARE } from './engine.mjs'
+import { today as computeToday, indexEvents, streak, TIME_OPTIONS, typicalMinutes, goalById, GOALS, LEVELS, TRACK_SHARE, weeklyWins, milestones, nextCheckpoint } from './engine.mjs'
+import { SESSION_MODES } from './validate.mjs'
 import { describe, skillName } from './describe.mjs'
 import { unitById } from '../data/os/units.mjs'
-import { dueReviews } from '../lab/mastery.mjs'
+import { dueReviews, independentPass } from '../lab/mastery.mjs'
 import { actionsFor } from './actions.mjs'
-import { dayOutline, dayFocus, completion, consistency, recommendations, resumeTarget, skipKey, dueCardCount } from './learn.mjs'
+import { dayOutline, completion, consistency, recommendations, resumeTarget, skipKey, dueCardCount, lessonSteps } from './learn.mjs'
 import { dueRevisions } from './revision.mjs'
-import { BlockCard, Meter } from './ui.jsx'
+import { BlockCard } from './ui.jsx'
 
 const hours = (minutes) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60 ? `${minutes % 60}m` : ''}`.trim() : `${minutes}m`)
 const greeting = (hour) => (hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening')
 const PHASE_ICON = { revise: History, learn: Lightbulb, practice: Target, interview: Sparkles, build: CalendarCheck2 }
 
+function PipelineArt() {
+  return (
+    <svg className="pipeline-art" viewBox="0 0 300 204" fill="none" aria-hidden="true">
+      <g stroke="#7bdcb3" opacity=".54" strokeDasharray="3 5">
+        <path d="M10 101l62 36 87-50 86 49 45-26M47 45l89 51 108-63M100 8v59m148 11v60M58 105v58l55 31M126 175l37 21 82-48" />
+      </g>
+      {[[37,88],[243,61],[254,149]].map(([x, y]) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <path d="M-16 0v13L0 22l16-9V0" fill="#175446" stroke="#6cc9a6" />
+          <path d="M0-9L16 0 0 9-16 0Z" fill="#7cddba" />
+          <path d="M0 9v13" stroke="#9deaca" />
+        </g>
+      ))}
+      {[['#367b6b', '#124338'], ['#81d8b2', '#2a6757'], ['#d8f5bf', '#559882']].map(([top, side], i) => (
+        <g key={top} transform={`translate(144 ${136 - i * 36})`}>
+          <path d="M-70 0v12l70 39 70-39V0" fill={side} stroke={top} strokeLinejoin="round" />
+          <path d="M0 39v12l70-39V0" fill="#091d1f" opacity=".28" />
+          <path d="M0-39L70 0 0 39-70 0Z" fill={top} stroke={top} strokeLinejoin="round" />
+          <path d="M-55 14l16 9m5 3 6 3" stroke="#d6f9d9" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      ))}
+      <g stroke="#559882" strokeWidth="1.5">
+        <path d="M99 63l45 25 45-25-45-25zM114 55l45 25M129 47l45 25M114 71l45-25M129 79l45-25" />
+      </g>
+      <path d="M144 38l15 8-15 9-15-9zM144 72l15 8-15 8-15-8z" fill="#357d63" />
+      <path d="M208 15v19m-9-10h18M66 63v14m-7-7h14" stroke="#f7d389" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="246" cy="32" r="4" fill="#f7d389" /><circle cx="58" cy="163" r="3" fill="#b7c9fa" />
+    </svg>
+  )
+}
+
 function TimePicker({ now, typical, onPick }) {
   const [custom, setCustom] = useState('')
+  const [customOpen, setCustomOpen] = useState(false)
   const [editing, setEditing] = useState(!now.chosen)
   if (!editing)
     return (
       <div className="time-chosen">
         <Clock3 size={16} aria-hidden="true" />
-        <span>
-          Today: <b>{hours(now.budget)}</b>. The plan below fits it.
-        </span>
+        <span>Today: <b>{hours(now.budget)}</b>. The plan below fits it.</span>
         <button className="text-button" onClick={() => setEditing(true)}>
           Change
         </button>
@@ -37,55 +68,74 @@ function TimePicker({ now, typical, onPick }) {
   return (
     <section className="time-picker compact" aria-labelledby="time-title">
       <h2 id="time-title">How much time do you realistically have today?</h2>
-      <p className="hint">Until you choose, the plan assumes your usual {hours(typical)}. A plan you finish beats a plan you abandon.</p>
+      <p className="hint">Using your usual {hours(typical)}. Choose a different time for today.</p>
       <div className="segments time-options">
         {TIME_OPTIONS.map((minutes) => (
           <button key={minutes} className={now.chosen && now.budget === minutes ? 'selected' : ''} onClick={() => pick(minutes)}>
             {hours(minutes)}
           </button>
         ))}
+        <button aria-expanded={customOpen} onClick={() => setCustomOpen(!customOpen)}>Custom</button>
       </div>
-      <form
+      {customOpen && <form
         className="custom-time"
         onSubmit={(event) => {
           event.preventDefault()
-          if (customValue >= 10 && customValue <= 720) pick(Math.round(customValue))
+          if (Number.isInteger(customValue) && customValue >= 10 && customValue <= 720) pick(customValue)
         }}
       >
         <label>
           Custom minutes
-          <input type="number" min="10" max="720" step="5" inputMode="numeric" value={custom} onChange={(event) => setCustom(event.target.value)} />
+          <input type="number" min="10" max="720" step="1" inputMode="numeric" value={custom} onChange={(event) => setCustom(event.target.value)} />
         </label>
-        <button className="secondary" disabled={!(customValue >= 10 && customValue <= 720)}>
+        <button className="secondary" disabled={!Number.isInteger(customValue) || customValue < 10 || customValue > 720}>
           Use
         </button>
-      </form>
+      </form>}
     </section>
   )
 }
 
-export default function Home({ state, setState, date, navigate, openSettings }) {
+export default function Home({ state, setState, date, navigate, openSettings, focus, setFocus }) {
   const os = state.os
-  const [pulled, setPulled] = useState(false)
-  const [focus, setFocus] = useState(false)
+  const [pulled, setPulled] = useState(null)
   const now = useMemo(() => computeToday(state, date), [state, date])
   const ix = useMemo(() => indexEvents(os), [os])
   const actions = actionsFor(setState, date)
   const st = streak(os, date)
   const days = consistency(os, date)
   const ready = now.readiness
+  const checkpoint = useMemo(() => nextCheckpoint(milestones(state, date, ready.overall), state.settings.level), [state, date, ready.overall])
   const next = now.next
+  const planned = now.blocks.filter((block) => !block.extra)
+  const stretch = pulled && !planned.some((block) => block.unitId === pulled) && unitById[pulled]
+  const stretchRef = useRef(null)
+  useLayoutEffect(() => {
+    if (stretch) stretchRef.current?.querySelector('.block-head')?.focus()
+  }, [stretch])
   const info = next && describe(next, ix.has)
   const outline = dayOutline(now.blocks)
-  const topic = dayFocus(now.blocks, ix.has)
   const done = completion(now.blocks)
   const resume = resumeTarget(state, now)
+  const mode = os.modes?.[date] || 'balanced'
+  const level = LEVELS.find((item) => item.id === state.settings.level)
+  const lesson = resume?.kind === 'lesson' && unitById[resume.unitId]
+  const draft = resume?.kind === 'draft'
+  const interview = resume?.kind === 'interview'
+  const resuming = Boolean(lesson || draft || interview)
+  const guided = level.id === 'beginner' && !state.lab.attempts.length && !os.events.length && mode === 'balanced' && !resuming
+  const title = guided ? 'Read your first data table' : resuming ? resume.title : info?.title
+  const remaining = lesson && lessonSteps(lesson, level.id).slice(resume.step)
+  const estimate = guided ? 5 : lesson ? remaining.reduce((sum, step) => sum + step.minutes, 0) : draft ? resume.minutes : info?.minutes
+  const wins = weeklyWins(os, date)
+  const intention = state.weekly[mondayOf(date)]?.practice?.trim()
   const advice = useMemo(() => recommendations(state, date, now), [state, date, now])
   const goal = goalById[state.settings.goal] || GOALS[0]
   const name = state.settings.name?.trim()
   const nextTopic = now.plan.days.slice(1).flatMap((day) => day.blocks).find((block) => block.kind === 'learn')
+  const graded = new Set(state.lab.attempts.filter(independentPass).map((item) => item.id))
   const reviseBlock = now.blocks.find((block) => block.kind === 'revise')
-  const dueUnits = dueRevisions(indexEvents(os, addDays(date, -1)), date)
+  const dueUnits = dueRevisions(ix, date).filter((item) => !ix.on(`rv:${item.unitId}`, date))
   const resolves = dueReviews(state.lab, date).length
   const cards = dueCardCount(state, date)
   const revisionCount = dueUnits.length + resolves + cards
@@ -94,19 +144,28 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
 
   // One primary action: resume a half-finished lesson, else open the next block where it is done.
   const start = () => {
+    if (interview) return navigate('interview', resume.sub)
+    if (guided) return navigate('practice', 'foundation')
+    if (draft) return navigate('practice', resume.problemId)
     if (resume?.kind === 'lesson') return navigate('learn', resume.unitId)
     if (!next) return
     if (next.kind === 'learn') return navigate('learn', next.unitId)
     if (next.kind === 'lab') return navigate('practice', next.problemId)
-    if (next.kind === 'revise') return navigate('revise')
-    document.getElementById(`block-${now.blocks.indexOf(next)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (next.kind === 'revise') return next.unitIds.length ? navigate('revise') : navigate('interview', 'recall')
+    if (next.kind === 'drill') return navigate('interview', 'recall')
+    if (next.kind === 'mock') return navigate('interview', `mock:${next.mockId}`)
+    if (next.kind === 'project') return navigate('build', next.chunks.find((chunk) => !ix.has(`t:${chunk.taskId}`))?.taskId)
+    const button = document.querySelector(`#block-${now.blocks.indexOf(next)} .block-head`)
+    if (button?.getAttribute('aria-expanded') === 'false') button.click()
+    button?.focus()
+    button?.scrollIntoView({ block: 'start' })
   }
-  const startLabel = resume?.kind === 'lesson' ? `Resume: ${resume.title}` : done.percent > 0 ? 'Continue learning' : 'Start learning'
+  const startLabel = resuming ? 'Resume' : guided ? 'Try the example' : done.percent > 0 ? 'Continue learning' : 'Start learning'
 
   return (
     <div className="home today">
       {focus && (
-        <FocusMode onClose={() => setFocus(false)} done={now.blocks.filter((block) => block.done).length} total={now.blocks.length}>
+        <FocusMode onClose={() => setFocus(false)} done={planned.filter((block) => block.done).length} total={planned.length}>
           {next && (
             <FocusBlock key={`${next.kind}-${now.blocks.indexOf(next)}`} minutes={info.minutes}>
               <BlockCard block={next} ix={ix} date={date} actions={actions} navigate={(...args) => { setFocus(false); navigate(...args) }} done={false} defaultOpen proofs={os.proofs} lab={state.lab} />
@@ -122,34 +181,78 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
           {name ? `, ${name}` : ''}
           <span className="mint">.</span>
         </h1>
-        <p className="page-subtitle">
-          Your learning plan for today. Goal: <b>{goal.label}</b>{' '}
-          <button className="text-button inline" onClick={openSettings}>
-            Change goal
-          </button>
-        </p>
+        <div className="profile-actions">
+          <button className="secondary" onClick={openSettings}>{state.settings.profileSet ? `Edit · ${level.label}` : 'Personalise plan'}</button>
+          <button className="text-button" onClick={() => navigate('practice', 'check')}>Skill check <ArrowRight size={15} /></button>
+        </div>
+        <p className="page-subtitle">{level.label} · {goal.label}</p>
       </header>
 
+      {intention && <p className="callout"><b>Your intention this week:</b> {intention}</p>}
       {now.comeback && (
         <div className="alert banner-warm" role="status">
           <div>
-            <strong>Welcome back.</strong> You were away {now.missed} days. Nothing was dropped and there is no deadline to catch up with. Start with the first step only, then decide.
+            <strong>Welcome back.</strong> Your progress is still here. One small challenge is enough to restart.
+            {mode !== 'restart' && <button className="text-button" onClick={() => actions.mode('restart')}>Start with one task <ArrowRight size={16} /></button>}
           </div>
         </div>
       )}
 
       <section className="plan-card" aria-labelledby="plan-title">
-        <div className="plan-top">
+        <div className={`next-up${title ? '' : ' done'}`}>
           <div>
             <p className="eyebrow" id="plan-title">
-              TODAY'S FOCUS
+              {title ? <>
+                {interview ? 'Interview in progress' : guided ? 'Guided start' : lesson ? `Resume · Step ${resume.step + 1}` : draft ? 'Saved draft' : info.label}
+                {!interview && <span><Clock3 size={14} aria-hidden="true" /> {estimate} min</span>}
+              </> : 'Today'}
             </p>
-            <h2 className="plan-focus">{topic ? topic.title : 'Everything for today is done'}</h2>
+            <h2 id="mission-title">{title || (done.allDone ? 'All blocks done.' : 'Choose a different session')}</h2>
+            {title ? (
+              <>
+                <p className="why">
+                  <b>Why:</b> {interview ? 'Your interview is still in progress. Finish it to compare your answers against the rubric.' :
+                    guided ? 'See how rows become an answer, then try a small query on a real database.' :
+                    lesson ? `${remaining[0]?.title || 'Finish your check'}. Return to your saved place and practise before moving on.` :
+                    draft ? 'Your unfinished code is saved. Run it against the sample, then submit for independent tests.' : info.why}
+                </p>
+                <div className="mission-actions">
+                  <button className="primary start" onClick={start} aria-label={resuming ? `Resume: ${title}` : undefined}>
+                    {startLabel} <ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                  {!guided && !resuming && <button className="secondary" onClick={() => setFocus(true)}>
+                    <FocusIcon size={17} /> Focus mode
+                  </button>}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="why">{done.allDone ? `You've completed ${outline.reduce((n, step) => n + step.done, 0)} planned tasks. This is a good place to stop.` : 'No remaining task fits these choices. Try a recall card or adjust your time.'}</p>
+                {done.allDone && now.pullNext && !pulled && (
+                  <button className="secondary" onClick={() => setPulled(now.pullNext)}>
+                    Pull the next topic forward <ArrowRight size={17} />
+                  </button>
+                )}
+                {!done.allDone && <button className="primary" onClick={() => navigate('interview', 'recall')}>Try a recall card</button>}
+              </>
+            )}
+          </div>
+          <PipelineArt />
+        </div>
+        <div className="plan-budget">
+          <TimePicker key={`${date}-${now.chosen}`} now={now} typical={typicalMinutes(state.settings, date)} onPick={actions.daily} />
+          <label className="field-label session-select">
+            Session style
+            <select value={mode} onChange={(event) => actions.mode(event.target.value)}>
+              {Object.entries(SESSION_MODES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="plan-top">
+          <div>
+            <h2 className="plan-focus">Your session</h2>
             <p className="plan-meta">
-              {topic?.topic && <span>{topic.topic}</span>}
-              <span>
-                <Clock3 size={14} aria-hidden="true" /> Estimated {hours(done.minutes)}
-              </span>
+              <span>{hours(done.done)} of {hours(done.minutes)} planned</span>
               {now.plan.focus && <span>Focus: {skillName(now.plan.focus)}</span>}
             </p>
           </div>
@@ -179,44 +282,6 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
           })}
         </ol>
 
-        {next ? (
-          <div className="next-up">
-            <p className="eyebrow">{resume?.kind === 'lesson' ? `PICK UP WHERE YOU LEFT OFF · STEP ${resume.step + 1}` : `NEXT · ${info.label.toUpperCase()} · ${info.minutes} MIN`}</p>
-            <h3 id="mission-title">{resume?.kind === 'lesson' ? resume.title : info.title}</h3>
-            <p className="why">
-              {resume?.kind === 'lesson' ? (
-                <>
-                  <b>Why:</b> you opened this lesson and stopped before the mastery check. Finishing it first keeps the next lessons in its track unblocked. After it: {info.title}.
-                </>
-              ) : (
-                <>
-                  <b>Why:</b> {info.why}
-                </>
-              )}
-            </p>
-            <div className="mission-actions">
-              <button className="primary start" onClick={start}>
-                {startLabel} <ArrowRight size={17} />
-              </button>
-              <button className="secondary" onClick={() => setFocus(true)}>
-                <FocusIcon size={17} /> Focus mode
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="next-up done">
-            <h3 id="mission-title">All blocks done.</h3>
-            <p>Rest is part of the plan. {nextTopic ? `Next up: ${unitById[nextTopic.unitId].subtopic}.` : ''}</p>
-            {now.pullNext && !pulled && (
-              <button className="secondary" onClick={() => setPulled(true)}>
-                Pull the next topic forward <ArrowRight size={17} />
-              </button>
-            )}
-          </div>
-        )}
-
-        <TimePicker key={`${date}-${now.chosen}`} now={now} typical={typicalMinutes(state.settings, date)} onPick={actions.daily} />
-
         <details className="plan-controls">
           <summary>Adjust today's plan</summary>
           <label className="field-label">
@@ -231,7 +296,7 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
             </select>
           </label>
           <p className="hint">Prerequisites still apply: a lesson is never planned before the one it builds on. Skips and focus apply to today only and never change your evidence.</p>
-          {(skipped.length > 0 || focusSkill) && (
+          {(skipped.length > 0 || focusSkill || mode !== 'balanced') && (
             <button className="secondary" onClick={actions.resetToday}>
               <RotateCcw size={16} /> Undo today's changes
             </button>
@@ -240,14 +305,11 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
       </section>
 
       <section className="stat-row" aria-label="Progress at a glance">
-        <div className="stat">
-          <span className="stat-label">Today</span>
-          <b>{done.percent}%</b>
-          <Meter value={done.percent} band={{ id: done.percent >= 75 ? 'green' : 'yellow' }} label="Today's completion" />
-          <small>
-            {hours(done.done)} of {hours(done.minutes)}
-          </small>
-        </div>
+        <button className="stat" onClick={() => navigate('practice', 'mistakes')}>
+          <span className="stat-label">Independent solves</span>
+          <b>{wins.labSolved} this week</b>
+          <small>Review mistakes <ArrowRight size={12} aria-hidden="true" /></small>
+        </button>
         <div className="stat">
           <span className="stat-label">This week</span>
           <b>{days.week}/7 days</b>
@@ -259,17 +321,10 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
           <small>{st.current ? `Best ${st.best}.` : 'A missed day never erases your progress.'}</small>
         </div>
         <button className="stat" onClick={() => navigate('progress')}>
-          <span className="stat-label">Overall mastery</span>
-          <b>{ready.overall}%</b>
-          <small>Evidence-based · see Progress</small>
+          <span className="stat-label">Next milestone</span>
+          <b className="stat-text">{checkpoint?.title || 'All milestones reached'}</b>
+          <small>{checkpoint && checkpoint.progress > 0 ? `${Math.round(checkpoint.progress * 100)}% complete` : graded.size ? `${graded.size} independent solves` : 'See requirements'}</small>
         </button>
-        {nextTopic && (
-          <button className="stat" onClick={() => navigate('learn', nextTopic.unitId)}>
-            <span className="stat-label">Next topic</span>
-            <b className="stat-text">{unitById[nextTopic.unitId].subtopic}</b>
-            <small>{skillName(unitById[nextTopic.unitId].skill)}</small>
-          </button>
-        )}
       </section>
 
       <div className="two-col">
@@ -326,14 +381,14 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
         <div className="section-heading">
           <div>
             <p className="eyebrow">
-              PLAN DETAILS · {now.blocks.filter((block) => block.done).length}/{now.blocks.length} DONE
+              PLAN DETAILS · {planned.filter((block) => block.done).length}/{planned.length} DONE
             </p>
             <h2 id="today-title">Step by step</h2>
           </div>
         </div>
         {now.day.free >= 10 && <p className="hint">{now.day.free} minutes are unplanned: nothing small enough fits. Use them for recall cards or rest.</p>}
         <div className="blocks">
-          {now.blocks.map((block, index) => (
+          {now.blocks.map((block, index) => stretch && block.unitId === pulled ? null : (
             <div id={`block-${index}`} key={`${block.kind}-${index}-${block === next}`} className="block-wrap">
               <BlockCard block={block} ix={ix} date={date} actions={actions} navigate={navigate} done={block.done} defaultOpen={false} proofs={os.proofs} lab={state.lab} />
               {!block.done && !block.extra && (
@@ -343,8 +398,12 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
               )}
             </div>
           ))}
-          {pulled && now.pullNext && (
-            <BlockCard block={{ kind: 'learn', unitId: now.pullNext, minutes: unitById[now.pullNext].minutes, stretch: true }} ix={ix} date={date} actions={actions} navigate={navigate} defaultOpen />
+          {stretch && (
+            <div ref={stretchRef}>
+              <BlockCard block={{ kind: 'learn', unitId: pulled, minutes: stretch.minutes, stretch: true, extra: true }}
+                ix={ix} date={date} actions={actions} navigate={navigate} defaultOpen
+                done={ix.has(`u:${pulled}:learn`) && ix.has(`u:${pulled}:practice`)} />
+            </div>
           )}
         </div>
         {skipped.length > 0 && (
@@ -355,6 +414,9 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
             </button>
           </p>
         )}
+        {nextTopic && <button className="text-button" onClick={() => navigate('learn', nextTopic.unitId)}>
+          Preview the next lesson: {unitById[nextTopic.unitId].subtopic} <ArrowRight size={16} />
+        </button>}
       </section>
     </div>
   )
@@ -362,17 +424,14 @@ export default function Home({ state, setState, date, navigate, openSettings }) 
 
 // Full-screen view of one block: no nav, scores or badges, one calm accent colour.
 function FocusMode({ onClose, done, total, children }) {
-  useEffect(() => {
-    const onKey = (event) => event.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    document.body.classList.add('no-scroll')
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.classList.remove('no-scroll')
-    }
-  }, [onClose])
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
   return (
-    <div className="focus-mode" role="dialog" aria-modal="true" aria-label="Focus mode">
+    <dialog className="focus-mode" ref={ref} onCancel={onClose} aria-label="Focus mode">
       <div className="focus-top">
         <span>
           Block {Math.min(done + 1, total)} of {total}
@@ -384,10 +443,10 @@ function FocusMode({ onClose, done, total, children }) {
       {children || (
         <div className="focus-done">
           <h2>All blocks done.</h2>
-          <p>Close the laptop. Sleep is when it sticks.</p>
+          <p>This is a good place to pause. Your progress is saved automatically.</p>
         </div>
       )}
-    </div>
+    </dialog>
   )
 }
 

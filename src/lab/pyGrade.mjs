@@ -3,12 +3,32 @@
 // Engine-agnostic: `py` must expose runPython(code) and globals.get(name) like a Pyodide instance.
 
 export const HARNESS = String.raw`
-import json, traceback, io, contextlib, time
+import json, traceback, io, contextlib, time, math
+
+class _StackOutput(io.StringIO):
+    def __init__(self, limit):
+        super().__init__()
+        self.limit = limit
+        self.truncated = False
+
+    def write(self, text):
+        room = max(0, self.limit - self.tell())
+        if len(text) > room:
+            self.truncated = True
+        super().write(text[:room])
+        return len(text)
+
+    def getvalue(self):
+        text = super().getvalue()
+        marker = '\n[Output truncated]'
+        return text[:self.limit - len(marker)] + marker if self.truncated else text
 
 def _stack_norm(v):
     if isinstance(v, bool) or v is None or isinstance(v, (int, str)):
         return v
     if isinstance(v, float):
+        if not math.isfinite(v):
+            raise ValueError('The result contains a non-finite number. Check empty inputs and denominators.')
         return round(v, 6)
     if isinstance(v, (list, tuple)):
         return [_stack_norm(x) for x in v]
@@ -18,10 +38,16 @@ def _stack_norm(v):
         return {str(k): _stack_norm(x) for k, x in v.items()}
     return repr(v)
 
-def _stack_equal(got, expected, mode):
-    if mode == 'unordered' and isinstance(got, list) and isinstance(expected, list):
-        key = lambda x: json.dumps(x, sort_keys=True, default=str)
-        return sorted(got, key=key) == sorted(expected, key=key)
+def _stack_equal(got, expected, mode='exact'):
+    if isinstance(got, bool) or isinstance(expected, bool):
+        return got is expected
+    if isinstance(got, dict) and isinstance(expected, dict):
+        return got.keys() == expected.keys() and all(_stack_equal(got[k], expected[k]) for k in got)
+    if isinstance(got, list) and isinstance(expected, list):
+        if mode == 'unordered':
+            key = lambda x: json.dumps(x, sort_keys=True, default=str)
+            got, expected = sorted(got, key=key), sorted(expected, key=key)
+        return len(got) == len(expected) and all(_stack_equal(a, b) for a, b in zip(got, expected))
     return got == expected
 
 def _stack_error(exc):
@@ -45,7 +71,7 @@ def _stack_grade(code, tests_json, setup, user_tests):
         out['compile'] = {'type': 'SyntaxError', 'message': exc.msg, 'line': exc.lineno}
         return json.dumps(out)
     for case in tests:
-        buf = io.StringIO()
+        buf = _StackOutput(2000)
         started = time.perf_counter()
         result = {'name': case['name']}
         try:
@@ -60,7 +86,7 @@ def _stack_grade(code, tests_json, setup, user_tests):
             result['error'] = _stack_error(exc)
             result['passed'] = False
         result['ms'] = round((time.perf_counter() - started) * 1000, 2)
-        result['stdout'] = buf.getvalue()[:2000]
+        result['stdout'] = buf.getvalue()
         out['tests'].append(result)
     if user_tests and user_tests.strip():
         summary = {'passed': 0, 'failed': [], 'error': None}
@@ -80,15 +106,15 @@ def _stack_grade(code, tests_json, setup, user_tests):
     return json.dumps(out, default=str)
 
 def _stack_run(code, setup):
-    buf = io.StringIO()
+    buf = _StackOutput(5000)
     try:
         with contextlib.redirect_stdout(buf):
             _stack_namespace(code, setup)
-        return json.dumps({'ok': True, 'stdout': buf.getvalue()[:5000]})
+        return json.dumps({'ok': True, 'stdout': buf.getvalue()})
     except SyntaxError as exc:
-        return json.dumps({'ok': False, 'stdout': buf.getvalue()[:5000], 'error': {'type': 'SyntaxError', 'message': exc.msg, 'line': exc.lineno}})
+        return json.dumps({'ok': False, 'stdout': buf.getvalue(), 'error': {'type': 'SyntaxError', 'message': exc.msg, 'line': exc.lineno}})
     except BaseException as exc:
-        return json.dumps({'ok': False, 'stdout': buf.getvalue()[:5000], 'error': _stack_error(exc)})
+        return json.dumps({'ok': False, 'stdout': buf.getvalue(), 'error': _stack_error(exc)})
 `
 
 const installed = new WeakSet()

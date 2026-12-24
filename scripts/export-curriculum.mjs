@@ -4,6 +4,10 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { UNIT_ORDER, TRACK_SHARE, MOCKS, HORIZON, TIME_OPTIONS } from '../src/os/engine.mjs'
 import { unitById } from '../src/data/os/units.mjs'
+import { fieldNotes } from '../src/data/os/fieldNotes.mjs'
+import { traces } from '../src/os/traces.mjs'
+import { cases } from '../src/data/cases.mjs'
+import { designs } from '../src/data/projects.mjs'
 import { dsaDays, problemList } from '../src/data/os/dsa.mjs'
 import { sqlDays } from '../src/data/os/sql.mjs'
 import { projectTasks, projectMeta } from '../src/data/os/projectTasks.mjs'
@@ -31,6 +35,7 @@ const lines = [
   '',
   `- Time per day: ${TIME_OPTIONS.join(', ')} minutes or a custom amount. The forecast covers the next ${HORIZON} days and is rebuilt every day.`,
   '- Within a skill, lessons stay in the order below because each one is a prerequisite for the next.',
+  '- Foundation has a guided introduction, Intermediate balances theory and practice, Advanced and Expert can lead with graded challenges. The skill check uses evidence from your previous submissions.',
   '- Across skills, the day is shared by the starting priorities below, then shifted toward skills with lower readiness and skills you skipped in the last 7 days. SQL and Python get their share first.',
   '- Graded lab problems you solve come back for a timed re-solve after 3, 7, 21 and 60 days. A failed or assisted re-solve brings a problem back the next day.',
   '- Today\'s plan is fixed from the evidence you had at the start of the day, so ticking blocks never reorders it.',
@@ -54,6 +59,7 @@ const labTable = (title, list) => {
 const unitSection = (unit) => {
   lines.push(`#### ${unit.topic}: ${unit.subtopic}`, '', `${tierLabel[unit.tier]} · about ${unit.minutes} min`, '')
   lines.push(`- Learn: ${unit.learn}`)
+  lines.push(`- Predict: ${fieldNotes[unit.id].predict}`, `- Transfer: ${fieldNotes[unit.id].change}`)
   lines.push(`- Read: ${unit.read.map((id) => link(resources[id])).join(', ')}`)
   lines.push(`- Watch: ${link(watchFor(unit.skill, unit.watch))}`)
   lines.push(`- Code: ${unit.code}`)
@@ -65,6 +71,7 @@ const unitSection = (unit) => {
 }
 const unitsOf = (skill) => UNIT_ORDER.map((id) => unitById[id]).filter((unit) => unit.skill === skill)
 
+lines.push('## Interactive walkthroughs', '', ...traces.map((trace) => `- ${trace.title}: ${trace.modes.join(' versus ')}`), '')
 lines.push('## SQL', '')
 labTable(`SQL Lab: ${sqlProblems.length} graded problems on PostgreSQL`, sqlProblems)
 lines.push('### SQL practice on public sites', '')
@@ -101,9 +108,10 @@ for (const skill of ['spark', 'databricks', 'aws', 'snowflake', 'airflow']) {
   for (const unit of unitsOf(skill)) unitSection(unit)
 }
 
-lines.push('## Projects', '', 'Project sessions are planned on days with 3 hours or more. A task counts only with its proof.', '')
+lines.push('## Projects', '', 'Start locally with the synthetic fixtures in Projects. Hosted services can incur charges. A task counts towards project proof only when complete with evidence attached.', '')
 for (const [id, meta] of Object.entries(projectMeta)) {
   lines.push(`### ${meta.code} ${meta.name}`, '', `${meta.stack}. ${meta.outcome}`, '')
+  lines.push(meta.stages.join(' → '), '', meta.local, '', `- Acceptance: ${meta.acceptance}`, `- Defend: ${meta.defend}`, '')
   for (const task of projectTasks.filter((item) => item.project === id)) {
     lines.push(`#### ${task.title} (${task.hours} h)`, '')
     lines.push(`- Deliverable: ${task.deliverable}`, `- Proof: ${task.proof}`, `- Commits: ${task.commits.map((c) => `\`${c}\``).join(', ')}`)
@@ -113,9 +121,11 @@ for (const [id, meta] of Object.entries(projectMeta)) {
 }
 
 lines.push('## Interview practice', '')
-lines.push(`- Self-mocks (planned weekly on days with 2 hours or more, once you have evidence): ${MOCKS.map((mock) => mock.title).join('; ')}.`)
+lines.push(`- Self-mocks: ${MOCKS.map((mock) => mock.title).join('; ')}.`)
 lines.push(`- Mock panels: ${PERSONAS.map((persona) => persona.name).join(', ')}. ${QUESTIONS.length} AI-written questions with follow-ups; coding rounds are graded in the lab.`)
 lines.push(`- Incident labs: ${incidents.map((incident) => incident.title).join('; ')}.`)
+lines.push(`- System design briefs in Drills: ${designs.map((item) => item.title).join('; ')}.`)
+for (const kind of ['modeling', 'design']) lines.push(`- Case studio (${kind}): ${cases.filter((item) => item.kind === kind).map((item) => item.title).join('; ')}.`)
 lines.push('- Every question in Stack is AI-written practice unless it shows a source link and a report date.', '')
 
 mkdirSync('docs', { recursive: true })

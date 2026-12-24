@@ -68,12 +68,13 @@ export function squadNews(prev, next, date) {
 // The numbers a sharing member publishes to the squad board. No notes or proofs leave the device.
 export function squadStats(state, date) {
   const now = today(state, date)
+  const planned = now.blocks.filter((block) => !block.extra)
   const st = streak(state.os, date)
   const xp = xpTotal(state.os)
   return {
     date,
-    done: now.blocks.filter((block) => block.done).length,
-    total: now.blocks.length,
+    done: planned.filter((block) => block.done).length,
+    total: planned.length,
     minutes: minutesOn(indexEvents(state.os), date),
     streak: st.current,
     best: st.best,

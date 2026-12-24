@@ -49,3 +49,17 @@ test('v1 records from the original screens still import', () => {
   assert.equal(restored.settings.weekdayMinutes, undefined, 'missing typical minutes fall back to defaults in the planner')
   assert.deepEqual(restored.lab.attempts, [])
 })
+
+test('a corrupt date cannot reach the planner, and multibyte backups respect the file limit', () => {
+  const state = initialState()
+  state.os.events.push({ k: 'u:py-01:learn', d: '2028-02-29' })
+  assert.equal(validateBackup(state).os.events.length, 1)
+  for (const invalid of ['2027-02-29', '2027-13-01', '2027-00-00']) {
+    state.os.events[0].d = invalid
+    assert.throws(() => validateBackup(state), /learning OS event/)
+  }
+  const large = { ...initialState(), notes: { sample: '\u20ac'.repeat(3_400_000) } }
+  assert.throws(() => validateBackup(large), /10 MB/)
+  assert.equal(validateBackup(large, { stored: true }).notes.sample, large.notes.sample)
+  assert.throws(() => validateBackup({ ...initialState(), mocks: [{ date: '2026-12-24', scores: [1, 1, 1, 1], average: 5 }] }), /mock assessment/)
+})

@@ -1,5 +1,8 @@
 // Incident labs: production failures to investigate before the answer is shown. Original scenarios written for Stack,
 // modelled on common failure patterns; not descriptions of any real company's incident.
+import { practiceIncidents } from './practiceIncidents.mjs'
+import { validDate } from '../validation.mjs'
+
 const incident = (spec) => ({ provenance: 'Original scenario written for Stack; not a real company incident.', ...spec })
 
 export const incidents = [
@@ -425,6 +428,7 @@ export const incidents = [
       'Your job will now miss the 06:00 slot some days. How do you agree an SLA with the downstream team?',
     ],
   }),
+  ...practiceIncidents.map(incident),
 ]
 
 export const incidentById = Object.fromEntries(incidents.map((item) => [item.id, item]))
@@ -443,15 +447,70 @@ export function incidentScore(progress = {}) {
   return { value: Math.round((points / incidents.length) * 100), completed: done.length, total: incidents.length }
 }
 
+export const INCIDENT_TEXT_LIMIT = 4000
+export const MIN_HYPOTHESIS = 15
+export const MIN_REPAIR = 20
+const emptyEntry = { notes: [], opened: 0, choice: null, firstChoice: null, fix: '', completed: null }
+
+export function incidentStep(item, entry = emptyEntry) {
+  const { notes, opened, choice, fix = '', completed } = entry
+  const draft = notes[opened] || ''
+  const picked = opened > 0 && item.options.find((option) => option.id === choice)
+  const solved = Boolean(picked?.correct)
+  const allClues = opened === item.clues.length
+  const ready = solved && fix.trim().length >= MIN_REPAIR
+  // Rotate the legacy first-position answers consistently, including after a reload.
+  const start = item.title.length % item.options.length
+  const options = opened && !completed ? [...item.options.slice(start), ...item.options.slice(0, start)] : []
+  return {
+    draft,
+    fix,
+    clues: item.clues.slice(0, opened),
+    options: options.map(({ id, text }) => ({ id, text })),
+    solved,
+    allClues,
+    canReveal: !completed && !allClues && draft.trim().length >= MIN_HYPOTHESIS,
+    canClose: !completed && ready,
+    // Some explanations cite later clues. Keep them out of early feedback.
+    feedback: allClues && !solved ? picked?.why : null,
+    debrief: completed && ready ? item : null,
+  }
+}
+
+export function updateIncident(item, entry = emptyEntry, action, value) {
+  if (entry.completed) return entry
+  const step = incidentStep(item, entry)
+  if (action === 'note' && !step.allClues) {
+    const notes = [...entry.notes]
+    notes[entry.opened] = value.slice(0, INCIDENT_TEXT_LIMIT)
+    return { ...entry, notes }
+  }
+  if (action === 'reveal' && step.canReveal) {
+    const notes = [...entry.notes]
+    notes[entry.opened] = step.draft.trim()
+    return { ...entry, notes, opened: entry.opened + 1 }
+  }
+  if (action === 'choose' && !step.solved && step.options.some((option) => option.id === value))
+    return { ...entry, choice: value, firstChoice: entry.firstChoice || value }
+  if (action === 'fix' && step.solved) return { ...entry, fix: value.slice(0, INCIDENT_TEXT_LIMIT) }
+  if (action === 'close' && step.canClose) return { ...entry, fix: step.fix.trim(), completed: value }
+  return entry
+}
+
 export function validateIncidents(value) {
   const record = (item) => item && typeof item === 'object' && !Array.isArray(item)
   if (!record(value)) throw new Error('Invalid incident progress.')
   for (const [id, entry] of Object.entries(value)) {
-    if (!incidentById[id] || !record(entry) || !Array.isArray(entry.notes) || !entry.notes.every((note) => typeof note === 'string' && note.length <= 4000))
+    if (!Object.hasOwn(incidentById, id) || !record(entry) || !Array.isArray(entry.notes) || !entry.notes.every((note) => typeof note === 'string' && note.length <= INCIDENT_TEXT_LIMIT))
       throw new Error('Invalid incident entry.')
-    if (!Number.isInteger(entry.opened) || entry.opened < 0 || entry.opened > 10) throw new Error('Invalid incident clue count.')
-    for (const key of ['choice', 'firstChoice', 'completed']) if (entry[key] !== undefined && entry[key] !== null && typeof entry[key] !== 'string') throw new Error('Invalid incident field.')
-    if (entry.fix !== undefined && (typeof entry.fix !== 'string' || entry.fix.length > 4000)) throw new Error('Invalid incident fix.')
+    const item = incidentById[id]
+    if (!Number.isInteger(entry.opened) || entry.opened < 0 || entry.opened > item.clues.length || entry.notes.length < entry.opened || entry.notes.length > entry.opened + 1)
+      throw new Error('Invalid incident clue count.')
+    for (const key of ['choice', 'firstChoice'])
+      if (entry[key] != null && (!entry.opened || !item.options.some((option) => option.id === entry[key]))) throw new Error('Invalid incident choice.')
+    if (entry.fix !== undefined && (typeof entry.fix !== 'string' || entry.fix.length > INCIDENT_TEXT_LIMIT)) throw new Error('Invalid incident fix.')
+    if (entry.completed != null && (!validDate(entry.completed) || !entry.firstChoice || !incidentStep(item, entry).debrief))
+      throw new Error('Invalid incident completion.')
   }
   return value
 }

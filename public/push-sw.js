@@ -15,7 +15,7 @@ self.addEventListener('push', (event) => {
         body: data.body || 'A friend made progress.',
         tag: data.tag || 'squad',
         icon: 'icon-192.png',
-        badge: 'icon-192.png',
+        badge: 'badge-96.png',
       })
     }),
   )

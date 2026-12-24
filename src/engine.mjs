@@ -5,6 +5,7 @@ import { emptyLab, validateLab } from './lab/mastery.mjs'
 import { emptySim, validateSim } from './data/simulator.mjs'
 import { validateIncidents } from './data/incidents.mjs'
 import { emptyCareer, validateCareer } from './career/career.mjs'
+import { validDate } from './validation.mjs'
 
 // Task states of the original v1 screens. Old backups may still contain them, so validation keeps accepting them.
 export const STATES = ['Not started', 'In progress', 'Done', 'Skipped', 'Needs review']
@@ -24,10 +25,18 @@ export const dates = (from, to) => {
   return result
 }
 
+const preferences = {
+  name: '', goal: 'job-ready', level: 'intermediate', celebrations: true, badgeSound: false,
+  theme: 'system', reduceMotion: false, profileSet: false,
+}
+
 export function initialState() {
   return {
     version: 1,
-    settings: { weekdayTime: '20:30', weekendTime: '09:00', place: 'My desk', timer: 25, weekdayMinutes: 120, weekendMinutes: 360, name: '', goal: 'job-ready', level: 'intermediate' },
+    settings: { weekdayTime: '20:30', weekendTime: '09:00', place: 'My desk', timer: 25, weekdayMinutes: 120, weekendMinutes: 360, ...preferences },
+    acknowledgedBadges: [],
+    pendingBadges: [],
+    recentWisdom: [],
     checkins: {},
     tasks: {},
     mastery: {},
@@ -54,7 +63,7 @@ export function initialState() {
 
 // Preference ids, kept here so backup validation does not depend on the planner module (src/os/engine.mjs).
 export const GOAL_IDS = ['job-ready', 'interview', 'sql', 'python-spark', 'aws', 'projects', 'revise']
-export const LEVEL_IDS = ['beginner', 'intermediate', 'advanced']
+export const LEVEL_IDS = ['beginner', 'intermediate', 'advanced', 'expert']
 
 export function rateReview(previous = {}, rating, date, confident) {
   const ease = Math.max(
@@ -83,11 +92,18 @@ export function rateReview(previous = {}, rating, date, confident) {
   }
 }
 
-export function validateBackup(value) {
+export const BACKUP_BYTES = 10_000_000
+
+export function checkBackupSize(value) {
+  const json = JSON.stringify(value)
+  if (json.length > BACKUP_BYTES || (json.length * 3 > BACKUP_BYTES && new TextEncoder().encode(json).byteLength > BACKUP_BYTES))
+    throw new Error('Backup exceeds 10 MB.')
+}
+
+export function validateBackup(value, { stored = false } = {}) {
   const record = (item) => item && typeof item === 'object' && !Array.isArray(item)
   const strings = (item) => record(item) && Object.values(item).every(entry => typeof entry === 'string')
   const stringList = (item) => Array.isArray(item) && item.every(entry => typeof entry === 'string')
-  const validDate = (item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item) && Number.isFinite(Date.parse(`${item}T12:00:00Z`))
   const optionalText = (item, fields) => fields.every(field => item[field] === undefined || typeof item[field] === 'string')
   const optionalMinutes = (item, fields) => fields.every(field => item[field] === undefined || (Number.isInteger(item[field]) && item[field] >= 10 && item[field] <= 720))
   const blockValid = (block) => record(block) && typeof block.id === 'string' && typeof block.topicId === 'string' && Number.isFinite(block.minutes) && block.minutes > 0 && block.minutes <= 420 && optionalText(block, ['title', 'kind', 'load', 'done', 'exercise', 'next', 'angle'])
@@ -108,7 +124,7 @@ export function validateBackup(value) {
       throw new Error(`Invalid backup: ${key}`)
   for (const key of ['recalls', 'mocks', 'history'])
     if (!Array.isArray(value[key])) throw new Error(`Invalid backup: ${key}`)
-  if (JSON.stringify(value).length > 10_000_000) throw new Error('Backup exceeds 10 MB.')
+  if (!stored) checkBackupSize(value)
   for (const item of Object.values(value.tasks))
     if (!item || !STATES.includes(item.status)) throw new Error('Invalid task state in backup.')
   for (const item of Object.values(value.checkins))
@@ -123,8 +139,18 @@ export function validateBackup(value) {
   if (!optionalText(value.settings, ['weekdayTime', 'weekendTime', 'place']) || ![25, 50].includes(value.settings.timer)) throw new Error('Invalid study settings in backup.')
   if (!optionalMinutes(value.settings, ['weekdayMinutes', 'weekendMinutes'])) throw new Error('Invalid typical study minutes in backup.')
   if (!optionalText(value.settings, ['name']) || (value.settings.name || '').length > 40) throw new Error('Invalid name in backup.')
+  for (const key of ['celebrations', 'badgeSound', 'profileSet', 'reduceMotion'])
+    if (value.settings[key] !== undefined && typeof value.settings[key] !== 'boolean') throw new Error(`Invalid celebration preferences or settings: ${key}`)
+  if (value.settings.theme !== undefined && !['dark', 'light', 'system'].includes(value.settings.theme)) throw new Error('Invalid theme in backup.')
+  for (const key of ['coding', 'databases'])
+    if (value.settings[key] !== undefined && !['new', 'familiar', 'fluent'].includes(value.settings[key])) throw new Error('Invalid skill familiarity in backup.')
+  for (const key of ['acknowledgedBadges', 'pendingBadges', 'recentWisdom']) {
+    const ids = value[key]
+    if (ids !== undefined && (!stringList(ids) || ids.length > (key === 'recentWisdom' ? 4 : 1000) || ids.some((id) => !id || id.length > 100) || new Set(ids).size !== ids.length))
+      throw new Error(`Invalid badge history: ${key}`)
+  }
   if ((value.settings.goal !== undefined && !GOAL_IDS.includes(value.settings.goal)) || (value.settings.level !== undefined && !LEVEL_IDS.includes(value.settings.level))) throw new Error('Invalid learning goal or level in backup.')
-  if (value.lessons !== undefined && (!record(value.lessons) || !Object.values(value.lessons).every((item) => record(item) && Number.isInteger(item.step) && item.step >= 0 && item.step < 20 && validDate(item.at))))
+  if (value.lessons !== undefined && (!record(value.lessons) || !Object.values(value.lessons).every((item) => record(item) && Number.isInteger(item.step) && item.step >= 0 && item.step < 20 && validDate(item.at) && (item.edited === undefined || Number.isFinite(item.edited)))))
     throw new Error('Invalid lesson progress in backup.')
   if (value.noteFlags !== undefined && (!record(value.noteFlags) || !Object.values(value.noteFlags).every((flag) => typeof flag === 'boolean'))) throw new Error('Invalid note flags in backup.')
   if (!strings(value.notes) || !strings(value.bullets)) throw new Error('Notes and resume drafts must be text.')
@@ -133,17 +159,21 @@ export function validateBackup(value) {
   for (const item of Object.values(value.mastery)) if (!record(item) || !optionalText(item, ['evidence', 'date']) || !['explains', 'implements', 'deferred'].every(key => item[key] === undefined || typeof item[key] === 'boolean')) throw new Error('Invalid mastery evidence.')
   for (const item of Object.values(value.reviews)) if (!record(item) || !validDate(item.due) || !['Again', 'Hard', 'Good', 'Easy'].includes(item.rating) || ![item.interval, item.ease, item.attempts, item.successes].every(number => Number.isFinite(number) && number >= 0)) throw new Error('Invalid review record.')
   for (const item of Object.values(value.milestones)) if (!record(item) || typeof item.done !== 'boolean' || typeof item.evidence !== 'string' || !Array.isArray(item.checks) || !item.checks.every(number => Number.isInteger(number) && number >= 0 && number < 100)) throw new Error('Invalid milestone record.')
-  for (const item of Object.values(value.weekly)) if (!record(item) || !optionalText(item, ['fragile', 'drop', 'date', 'targetWeek']) || !stringList(item.carry)) throw new Error('Invalid weekly review.')
+  for (const item of Object.values(value.weekly)) if (!record(item) || !optionalText(item, ['fragile', 'drop', 'date', 'targetWeek', 'learned', 'independent', 'fixed', 'practice']) || !stringList(item.carry)) throw new Error('Invalid weekly review.')
   for (const item of value.recalls) if (!record(item) || typeof item.id !== 'string' || typeof item.topicId !== 'string' || !validDate(item.due) || (item.completed !== undefined && !validDate(item.completed))) throw new Error('Invalid topic recall.')
-  for (const item of value.mocks) if (!record(item) || !validDate(item.date) || !Number.isFinite(item.average) || !Array.isArray(item.scores) || item.scores.length !== 4 || !item.scores.every(number => Number.isInteger(number) && number >= 0 && number <= 4) || !optionalText(item, ['weakness', 'at'])) throw new Error('Invalid mock assessment.')
+  for (const item of value.mocks) if (!record(item) || !validDate(item.date) || !Number.isFinite(item.average) || item.average < 0 || item.average > 4 || !Array.isArray(item.scores) || item.scores.length !== 4 || !item.scores.every(number => Number.isInteger(number) && number >= 0 && number <= 4) || !optionalText(item, ['weakness', 'at'])) throw new Error('Invalid mock assessment.')
   for (const item of value.history) if (!record(item) || typeof item.type !== 'string' || !validDate(item.date) || !optionalText(item, ['note', 'status', 'rating', 'id'])) throw new Error('Invalid activity history.')
   if (value.active != null && (!record(value.active) || !blockValid(value.active.block) || !validDate(value.active.date) || !['focus', 'break'].includes(value.active.mode) || typeof value.active.running !== 'boolean' || ![value.active.duration, value.active.remaining, value.active.startedAt, value.active.focusSeconds].every(number => Number.isFinite(number) && number >= 0))) throw new Error('Invalid active timer.')
-  if (value.mockDraft != null && (!record(value.mockDraft) || !stringList(value.mockDraft.ids) || value.mockDraft.ids.length > 8 || !strings(value.mockDraft.answers) || ![20, 45].includes(value.mockDraft.minutes) || !Number.isFinite(value.mockDraft.startedAt) || !validDate(value.mockDraft.date) || typeof value.mockDraft.submitted !== 'boolean')) throw new Error('Invalid active mock.')
+  if (value.mockDraft != null) {
+    const draft = value.mockDraft
+    if (!record(draft) || !stringList(draft.ids) || !draft.ids.length || draft.ids.length > 8 || new Set(draft.ids).size !== draft.ids.length || !strings(draft.answers) || ![20, 45].includes(draft.minutes) || !Number.isFinite(draft.startedAt) || !validDate(draft.date) || typeof draft.submitted !== 'boolean') throw new Error('Invalid active mock.')
+    if (!optionalText(draft, ['weakness']) || (draft.scores !== undefined && (!Array.isArray(draft.scores) || draft.scores.length !== 4 || !draft.scores.every((n) => Number.isInteger(n) && n >= 0 && n <= 4)))) throw new Error('Invalid mock rubric.')
+  }
   const os = value.os !== undefined ? validateOs(value.os) : emptyOs()
   const lab = value.lab !== undefined ? validateLab(value.lab) : emptyLab()
-  const sim = value.sim !== undefined ? validateSim(value.sim) : emptySim()
+  const sim = value.sim !== undefined ? validateSim(value.sim, lab) : emptySim()
   const incidents = value.incidents !== undefined ? validateIncidents(value.incidents) : {}
   const career = value.career !== undefined ? validateCareer(value.career) : emptyCareer()
   // Only the preference fields added later get defaults; older settings are kept exactly as saved.
-  return { ...initialState(), ...value, settings: { name: '', goal: 'job-ready', level: 'intermediate', ...value.settings }, os, lab, sim, incidents, career, active: null }
+  return { ...initialState(), ...value, settings: { ...preferences, ...value.settings }, os, lab, sim, incidents, career, active: null }
 }

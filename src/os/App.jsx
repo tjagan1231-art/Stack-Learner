@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Briefcase, CalendarDays, Code2, FolderGit2, Home as HomeIcon, Layers3, LineChart, Menu, Mic, NotebookPen, RefreshCw, Search as SearchIcon, Settings2, ShieldCheck, Users, X } from 'lucide-react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { localDate } from '../engine.mjs'
@@ -9,6 +9,9 @@ import { AccountButton, ConflictDialog } from '../account/Account.jsx'
 import { IconButton } from '../UI.jsx'
 import Settings from '../Settings.jsx'
 import { readiness } from './engine.mjs'
+import { labProblemById } from '../lab/mastery.mjs'
+import { trackAchievements } from './achievements.mjs'
+import Celebrations from './Celebrations.jsx'
 import { dueCardCount } from './learn.mjs'
 import { BandBadge, Meter } from './ui.jsx'
 import Home from './Home.jsx'
@@ -21,6 +24,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '../styles.css'
 import '../os.css'
 import '../learn.css'
+import '../studio.css'
 
 // Today loads with the app; every other screen loads when first opened (and is cached for offline use).
 const Lab = lazy(() => import('./Lab.jsx'))
@@ -62,34 +66,92 @@ const parseHash = () => {
 }
 const typing = (target) => target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
+const brand = `${import.meta.env.BASE_URL}brand/stack.svg`
+const brandDark = `${import.meta.env.BASE_URL}brand/stack-dark.svg`
+
+function StackLogo({ theme }) {
+  return (
+    <picture className="brand-lockup">
+      {theme === 'system' && <source media="(prefers-color-scheme: dark)" srcSet={brandDark} />}
+      <img src={theme === 'dark' ? brandDark : brand} width="370" height="100" alt="Stack" />
+    </picture>
+  )
+}
+
 export default function App() {
-  const { state, setState, status, error } = useStudyStore()
+  const { state, committed, recovery, setState, status, error } = useStudyStore()
   const [route, setRoute] = useState(parseHash)
   const [date, setDate] = useState(localDate)
+  const [focus, setFocus] = useState(false)
+  const editStudy = useCallback((edit) => {
+    setState((before) => trackAchievements(before, edit(before), date))
+  }, [date, setState])
   const [settings, setSettings] = useState(false)
   const [more, setMore] = useState(false)
   const [manifest, setManifest] = useState(null)
   const [notice, setNotice] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
   const [searching, setSearching] = useState(false)
-  const squad = useSquad(state, date)
+  const [registration, setRegistration] = useState(null)
+  const moreTrigger = useRef(null)
+  const moreSheet = useRef(null)
+  const theme = state?.settings.theme || 'system'
+  const reduceMotion = state?.settings.reduceMotion
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.toggleAttribute('data-still', Boolean(reduceMotion))
+    const preference = matchMedia('(prefers-color-scheme: dark)')
+    const update = () => {
+      const dark = theme === 'dark' || (theme === 'system' && preference.matches)
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#101a19' : '#f6f7f3'
+    }
+    update()
+    preference.addEventListener('change', update)
+    return () => preference.removeEventListener('change', update)
+  }, [theme, reduceMotion])
+  const squad = useSquad(committed, date)
   // Returning from an email link (confirm, magic link, password reset) opens the account section.
-  const account = useAccount(state, setState, () => setSettings('sync'))
+  const account = useAccount(state, setState, () => setSettings('sync'), error)
   const {
     offlineReady: [offlineReady],
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
-    // A tab left open for days should still notice new versions: check hourly and whenever it becomes visible.
-    onRegisteredSW(_url, registration) {
-      if (!registration) return
-      const check = () => registration.update().catch(() => {})
-      setInterval(check, 60 * 60 * 1000)
-      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check())
-    },
+    onRegisteredSW: (_url, worker) => setRegistration(worker),
   })
   useEffect(() => {
+    if (!registration) return
+    const check = () => {
+      if (navigator.onLine && document.visibilityState === 'visible')
+        registration.update().catch((problem) => console.warn('Unable to check for an offline update:', problem))
+    }
+    const timer = setInterval(check, 60 * 60 * 1000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [registration])
+  useEffect(() => {
+    if (!more) return
+    moreSheet.current?.querySelector('button')?.focus()
+    const dismiss = (event) => {
+      if (!moreSheet.current?.contains(event.target) && !moreTrigger.current?.contains(event.target)) setMore(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
+  }, [more])
+  useEffect(() => {
     const onKey = (event) => {
+      if (document.querySelector('dialog[open]')) return
+      if (event.key === 'Escape' && moreSheet.current) {
+        setMore(false)
+        moreTrigger.current?.focus()
+      }
       if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing(event.target))) {
         event.preventDefault()
         setSearching(true)
@@ -104,22 +166,30 @@ export default function App() {
       .then(setManifest)
       .catch(() => {})
     const handleOnline = () => setOnline(navigator.onLine)
-    const handleHash = () => setRoute(parseHash())
+    const handleHash = () => {
+      setFocus(false)
+      setRoute(parseHash())
+    }
     // A PWA left open overnight should roll over to the new day. There is no end date to clamp to.
     const handleVisible = () => document.visibilityState === 'visible' && setDate(localDate())
+    const rollover = setInterval(handleVisible, 30_000)
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOnline)
     window.addEventListener('hashchange', handleHash)
     document.addEventListener('visibilitychange', handleVisible)
     return () => {
+      clearInterval(rollover)
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOnline)
       window.removeEventListener('hashchange', handleHash)
       document.removeEventListener('visibilitychange', handleVisible)
     }
   }, [])
-  const ready = useMemo(() => state && readiness(state.os, state.mocks, date, state.lab), [state, date])
+  const { os, mocks, lab } = state || {}
+  const attempts = lab?.attempts
+  const ready = useMemo(() => os && readiness(os, mocks, date, { attempts }), [os, mocks, date, attempts])
   function navigate(tab, sub = null) {
+    setFocus(false)
     window.location.assign(`#${sub ? `${tab}/${sub}` : tab}`)
     setRoute({ tab, sub })
     setMore(false)
@@ -128,14 +198,18 @@ export default function App() {
   if (!state)
     return (
       <main className="loading-screen">
-        <Layers3 size={36} />
-        <h1>Stack</h1>
-        <p>{error || 'Opening your study workspace...'}</p>
+        <h1><StackLogo theme={theme} /></h1>
+        <p role={error ? 'alert' : 'status'}>{error || 'Opening your study workspace...'}</p>
+        {recovery && <button onClick={() => downloadBackup(recovery)}>Download original records for recovery</button>}
         {error && <button onClick={() => location.reload()}>Retry storage</button>}
       </main>
     )
   const due = dueCardCount(state, date)
-  const props = { state, setState, date, navigate, sub: route.sub, manifest, openSettings: () => setSettings(true) }
+  const hasEvidence = ready.overall > 0 && (os.events.length >= 3 || mocks.length > 0)
+  const props = { state, setState: editStudy, date, navigate, sub: route.sub, manifest, openSettings: () => setSettings(true) }
+  const working = focus || state.active || state.mockDraft || state.sim.draft ||
+    (route.tab === 'practice' && labProblemById[route.sub]) ||
+    (route.tab === 'interview' && ['recall', 'incidents', 'cases'].includes(route.sub?.split(':')[0]))
   // Screens opened from inside others highlight the destination they belong to.
   const current = route.tab === 'learn' ? 'skills' : route.tab === 'revise' ? 'home' : route.tab
   const navButton = ([id, label, Icon]) => (
@@ -147,15 +221,12 @@ export default function App() {
   )
   return (
     <>
-      <a href="#main" className="skip-link">
+      <a href="#main" className="skip-link" onClick={(event) => { event.preventDefault(); document.getElementById('main').focus() }}>
         Skip to content
       </a>
       <header className="app-header">
-        <a className="brand" href="#home" onClick={() => navigate('home')}>
-          <img src={`${import.meta.env.BASE_URL}icon-192.png`} width="36" height="36" alt="" />
-          <span>
-            stack<span className="brand-period">.</span>
-          </span>
+        <a className="brand" href="#home" aria-label="Stack home" onClick={() => navigate('home')}>
+          <StackLogo theme={theme} />
           <span className="brand-sub">DATA ENGINEERING</span>
         </a>
         <div className="header-actions">
@@ -166,7 +237,8 @@ export default function App() {
           </button>
           <span className="storage-status">
             <i className={online ? '' : 'offline'} />
-            {online ? status : 'Offline · on this device'}
+            {online ? status : `Offline · ${status}`}
+            {account.signedIn && <span>· {({ syncing: 'Syncing', pending: 'Changes pending', synced: 'Synced', offline: 'Offline', error: 'Sync failed' })[account.phase] || 'Action required'}</span>}
           </span>
           <AccountButton account={account} onOpen={() => setSettings('sync')} />
           <IconButton icon={Settings2} label="Settings and backup" onClick={() => setSettings(true)} />
@@ -180,13 +252,16 @@ export default function App() {
           <nav className="desktop-nav secondary-nav" aria-label="More">
             {SECONDARY.map(navButton)}
           </nav>
-          <div className="deadline">
-            <p className="eyebrow">MASTERY · EVIDENCE ONLY</p>
+          {hasEvidence ? <div className="deadline">
+            <p className="eyebrow">Practice evidence</p>
             <p>
               {ready.overall}% <BandBadge band={ready.band} />
             </p>
             <Meter value={ready.overall} band={ready.band} label="Overall mastery" />
-          </div>
+          </div> : <button className="rail-check" onClick={() => navigate('practice', 'check')}>
+            <Code2 size={18} /> Find your starting point
+            <small>Check your skills on real problems.</small>
+          </button>}
           <div className="sidebar-note">
             <ShieldCheck size={17} />
             <span>
@@ -200,14 +275,20 @@ export default function App() {
             </span>
           </div>
         </aside>
-        <main id="main" className="main-content">
+        <main id="main" className="main-content" tabIndex={-1}>
           {error && (
             <div className="alert danger" role="alert">
               {error}
               <button onClick={() => downloadBackup(state)}>Export backup</button>
             </div>
           )}
-          {notice && (
+          {account.signedIn && (account.phase === 'error' || account.phase === 'choice-later') && (
+            <div className="alert" role="status">
+              <span>{account.phase === 'error' ? `Sync failed: ${account.syncError}` : 'Sync is paused. Choose which progress to keep.'}</span>
+              <button className="secondary" onClick={() => setSettings('sync')}>Review sync</button>
+            </div>
+          )}
+          {notice && !error && (
             <div className="alert" role="status">
               <span>{notice}</span>
               <IconButton icon={X} label="Dismiss message" onClick={() => setNotice('')} />
@@ -216,34 +297,34 @@ export default function App() {
           {needRefresh && (
             <div className="alert">
               <span>An app update is ready. Your saved records will stay.</span>
-              <button className="secondary" disabled={Boolean(state.active || state.mockDraft) || status !== 'Saved on device'} onClick={() => updateServiceWorker(true)}>
+              <button className="secondary" disabled={Boolean(working) || status !== 'Saved on device'} onClick={() => updateServiceWorker(true)}>
                 <RefreshCw size={16} />
                 Update
               </button>
             </div>
           )}
-          {route.tab === 'home' && <Home {...props} />}
+          {route.tab === 'home' && <Home key={date} {...props} focus={focus} setFocus={setFocus} />}
           <Suspense fallback={<p className="loading-inline">Loading…</p>}>
             {route.tab === 'practice' && <Lab {...props} />}
             {route.tab === 'path' && <Path {...props} />}
             {route.tab === 'skills' && <Skills key={route.sub} {...props} />}
-            {route.tab === 'build' && <Build {...props} />}
+            {route.tab === 'build' && <Build key={route.sub} {...props} />}
             {route.tab === 'interview' && <Interview {...props} />}
             {route.tab === 'career' && <Career {...props} />}
             {route.tab === 'squad' && <Squad squad={squad} date={date} />}
-            {route.tab === 'learn' && <Lesson {...props} />}
+            {route.tab === 'learn' && <Lesson {...props} focus={focus} setFocus={setFocus} />}
             {route.tab === 'revise' && <Revision {...props} />}
             {route.tab === 'progress' && <Progress {...props} />}
             {route.tab === 'notes' && <Notes {...props} />}
           </Suspense>
           <footer className="page-footer">
-            <span>NO DEADLINE · EVIDENCE OVER HOURS</span>
-            <span>Consistency, not perfection.</span>
+            <span>Stack · Data Engineering</span>
+            <span>{online ? status : `Offline · ${status}`}</span>
           </footer>
         </main>
       </div>
       {more && (
-        <div className="more-sheet" role="dialog" aria-label="More destinations">
+        <div className="more-sheet" id="more-destinations" ref={moreSheet} role="dialog" aria-label="More destinations">
           {[...NAV, ...SECONDARY].filter(([id]) => !MOBILE.includes(id)).map(([id, label, Icon]) => (
             <button key={id} className={route.tab === id ? 'active' : ''} onClick={() => navigate(id)}>
               <Icon size={19} />
@@ -262,7 +343,7 @@ export default function App() {
             {label}
           </button>
         ))}
-        <button className={!MOBILE.includes(current) || more ? 'active' : ''} aria-expanded={more} onClick={() => setMore(!more)}>
+        <button ref={moreTrigger} aria-controls={more ? 'more-destinations' : undefined} className={!MOBILE.includes(current) || more ? 'active' : ''} aria-expanded={more} onClick={() => setMore(!more)}>
           <span>
             <Menu size={21} />
           </span>
@@ -283,6 +364,7 @@ export default function App() {
           state={state}
           setState={setState}
           status={status}
+          navigate={navigate}
           account={account}
           focus={settings === 'sync' ? 'sync' : null}
           onClose={() => {
@@ -293,6 +375,13 @@ export default function App() {
         />
       )}
       {account.conflict && <ConflictDialog account={account} />}
+      <Celebrations
+        state={state}
+        setState={setState}
+        date={date}
+        paused={Boolean(working || settings || searching || more || account.conflict || (online && account.checkingHistory))}
+        viewBadges={() => navigate('progress', 'badges')}
+      />
       {searching && (
         <Suspense fallback={null}>
           <SearchDialog notes={state.notes} onClose={() => setSearching(false)} navigate={navigate} />

@@ -1328,5 +1328,2843 @@
     "99.00"
    ]
   ]
+ },
+ "sql-f09": {
+  "columns": [
+   {
+    "name": "feed_id",
+    "oid": 23
+   },
+   {
+    "name": "alert_team",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "fm ops"
+   ],
+   [
+    "2",
+    "fm ops"
+   ],
+   [
+    "3",
+    "growth"
+   ],
+   [
+    "4",
+    "unassigned"
+   ]
+  ]
+ },
+ "sql-f10": {
+  "columns": [
+   {
+    "name": "job_id",
+    "oid": 23
+   },
+   {
+    "name": "priority",
+    "oid": 23
+   },
+   {
+    "name": "retry_at",
+    "oid": 1114
+   }
+  ],
+  "rows": [
+   [
+    "8",
+    "4",
+    "2026-03-31 21:00:00"
+   ],
+   [
+    "7",
+    "3",
+    null
+   ],
+   [
+    "4",
+    "3",
+    "2026-04-01 08:00:00"
+   ]
+  ]
+ },
+ "sql-f11": {
+  "columns": [
+   {
+    "name": "file_id",
+    "oid": 23
+   },
+   {
+    "name": "issue",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "missing"
+   ],
+   [
+    "2",
+    "format"
+   ],
+   [
+    "3",
+    "format"
+   ],
+   [
+    "7",
+    "missing"
+   ],
+   [
+    "8",
+    "format"
+   ]
+  ]
+ },
+ "sql-f12": {
+  "columns": [
+   {
+    "name": "worker",
+    "oid": 25
+   },
+   {
+    "name": "batches",
+    "oid": 20
+   },
+   {
+    "name": "rows_per_second",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "2",
+    "5.50"
+   ],
+   [
+    "b",
+    "1",
+    "1.67"
+   ]
+  ]
+ },
+ "sql-f13": {
+  "columns": [
+   {
+    "name": "parcel_id",
+    "oid": 23
+   },
+   {
+    "name": "belt",
+    "oid": 25
+   },
+   {
+    "name": "routing",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "A",
+    "ready"
+   ],
+   [
+    "2",
+    "C",
+    "ready"
+   ],
+   [
+    "4",
+    null,
+    "unknown"
+   ],
+   [
+    "8",
+    null,
+    "paused"
+   ],
+   [
+    "9",
+    null,
+    "unknown"
+   ]
+  ]
+ },
+ "sql-f14": {
+  "columns": [
+   {
+    "name": "path",
+    "oid": 25
+   },
+   {
+    "name": "revision",
+    "oid": 23
+   },
+   {
+    "name": "reports",
+    "oid": 20
+   },
+   {
+    "name": "smallest_bytes",
+    "oid": 23
+   },
+   {
+    "name": "largest_bytes",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "b",
+    "1",
+    "4",
+    "0",
+    "20"
+   ]
+  ]
+ },
+ "sql-f15": {
+  "columns": [
+   {
+    "name": "day",
+    "oid": 1082
+   },
+   {
+    "name": "region",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "2026-05-01",
+    "west"
+   ],
+   [
+    "2026-05-02",
+    "east"
+   ],
+   [
+    "2026-05-02",
+    "west"
+   ]
+  ]
+ },
+ "sql-f16": {
+  "columns": [
+   {
+    "name": "destination",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "lake"
+   ]
+  ]
+ },
+ "sql-f17": {
+  "columns": [
+   {
+    "name": "batch_id",
+    "oid": 23
+   },
+   {
+    "name": "issue",
+    "oid": 25
+   },
+   {
+    "name": "failures",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "date",
+    "3"
+   ],
+   [
+    "1",
+    "key",
+    "3"
+   ],
+   [
+    "2",
+    "key",
+    "1"
+   ],
+   [
+    "4",
+    "type",
+    "2"
+   ]
+  ]
+ },
+ "sql-f18": {
+  "columns": [
+   {
+    "name": "release_id",
+    "oid": 23
+   },
+   {
+    "name": "blocked_by",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "key, volume"
+   ],
+   [
+    "2",
+    "clear"
+   ],
+   [
+    "3",
+    "clear"
+   ]
+  ]
+ },
+ "sql-i16": {
+  "columns": [
+   {
+    "name": "change_id",
+    "oid": 23
+   },
+   {
+    "name": "changed_at",
+    "oid": 1114
+   }
+  ],
+  "rows": [
+   [
+    "11",
+    "2026-05-04 10:00:00"
+   ],
+   [
+    "13",
+    "2026-05-04 10:00:00"
+   ],
+   [
+    "3",
+    "2026-05-04 10:05:00"
+   ]
+  ]
+ },
+ "sql-i17": {
+  "columns": [
+   {
+    "name": "site",
+    "oid": 25
+   },
+   {
+    "name": "local_day",
+    "oid": 1082
+   },
+   {
+    "name": "signals",
+    "oid": 20
+   },
+   {
+    "name": "devices",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "in",
+    "2026-11-02",
+    "1",
+    "1"
+   ],
+   [
+    "ny",
+    "2026-10-31",
+    "1",
+    "1"
+   ],
+   [
+    "ny",
+    "2026-11-01",
+    "3",
+    "1"
+   ]
+  ]
+ },
+ "sql-i18": {
+  "columns": [
+   {
+    "name": "sku",
+    "oid": 25
+   },
+   {
+    "name": "label",
+    "oid": 25
+   },
+   {
+    "name": "log_pos",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "b",
+    "blue",
+    "50"
+   ],
+   [
+    "c",
+    null,
+    "10"
+   ]
+  ]
+ },
+ "sql-i19": {
+  "columns": [
+   {
+    "name": "service",
+    "oid": 25
+   },
+   {
+    "name": "seq",
+    "oid": 23
+   },
+   {
+    "name": "state",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "api",
+    "2",
+    "up"
+   ],
+   [
+    "api",
+    "7",
+    null
+   ],
+   [
+    "api",
+    "9",
+    "up"
+   ],
+   [
+    "db",
+    "1",
+    null
+   ],
+   [
+    "db",
+    "3",
+    "down"
+   ]
+  ]
+ },
+ "sql-i20": {
+  "columns": [
+   {
+    "name": "dataset",
+    "oid": 25
+   },
+   {
+    "name": "field",
+    "oid": 25
+   },
+   {
+    "name": "issue",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "name",
+    "tightened"
+   ],
+   [
+    "a",
+    "units",
+    "type"
+   ],
+   [
+    "b",
+    "id",
+    "required_add"
+   ],
+   [
+    "b",
+    "name",
+    "removed"
+   ]
+  ]
+ },
+ "sql-i21": {
+  "columns": [
+   {
+    "name": "pipeline",
+    "oid": 25
+   },
+   {
+    "name": "run_id",
+    "oid": 23
+   },
+   {
+    "name": "first_ok",
+    "oid": 23
+   },
+   {
+    "name": "failures",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "1",
+    "8",
+    "1"
+   ]
+  ]
+ },
+ "sql-i22": {
+  "columns": [
+   {
+    "name": "reading_id",
+    "oid": 23
+   },
+   {
+    "name": "probe_id",
+    "oid": 23
+   },
+   {
+    "name": "lag_seconds",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "2",
+    "-20.000000"
+   ],
+   [
+    "2",
+    "8",
+    "2.000000"
+   ],
+   [
+    "3",
+    null,
+    null
+   ],
+   [
+    "4",
+    null,
+    null
+   ]
+  ]
+ },
+ "sql-i23": {
+  "columns": [
+   {
+    "name": "tag",
+    "oid": 25
+   },
+   {
+    "name": "datasets",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "gold",
+    "3"
+   ],
+   [
+    "bi",
+    "2"
+   ],
+   [
+    "finance",
+    "2"
+   ]
+  ]
+ },
+ "sql-i24": {
+  "columns": [
+   {
+    "name": "release_id",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1"
+   ],
+   [
+    "3"
+   ]
+  ]
+ },
+ "sql-i25": {
+  "columns": [
+   {
+    "name": "level_no",
+    "oid": 23
+   },
+   {
+    "name": "region",
+    "oid": 25
+   },
+   {
+    "name": "tier",
+    "oid": 25
+   },
+   {
+    "name": "bytes_used",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "0",
+    null,
+    "cold",
+    "7"
+   ],
+   [
+    "0",
+    null,
+    "hot",
+    "4"
+   ],
+   [
+    "0",
+    "east",
+    "hot",
+    "12"
+   ],
+   [
+    "0",
+    "west",
+    "cold",
+    "1"
+   ],
+   [
+    "0",
+    "west",
+    "hot",
+    "10"
+   ],
+   [
+    "1",
+    null,
+    null,
+    "11"
+   ],
+   [
+    "1",
+    "east",
+    null,
+    "12"
+   ],
+   [
+    "1",
+    "west",
+    null,
+    "11"
+   ],
+   [
+    "2",
+    null,
+    null,
+    "34"
+   ]
+  ]
+ },
+ "sql-i26": {
+  "columns": [
+   {
+    "name": "cluster_id",
+    "oid": 23
+   },
+   {
+    "name": "shard",
+    "oid": 25
+   },
+   {
+    "name": "shard_bytes",
+    "oid": 20
+   },
+   {
+    "name": "through_tier",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "a",
+    "60",
+    "60"
+   ],
+   [
+    "1",
+    "b",
+    "15",
+    "90"
+   ],
+   [
+    "1",
+    "c",
+    "15",
+    "90"
+   ],
+   [
+    "2",
+    "a",
+    "80",
+    "80"
+   ]
+  ]
+ },
+ "sql-i27": {
+  "columns": [
+   {
+    "name": "agent",
+    "oid": 25
+   },
+   {
+    "name": "seq",
+    "oid": 23
+   },
+   {
+    "name": "effective_quota",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "1",
+    null
+   ],
+   [
+    "a",
+    "2",
+    "12"
+   ],
+   [
+    "a",
+    "3",
+    "12"
+   ],
+   [
+    "a",
+    "4",
+    "4"
+   ],
+   [
+    "a",
+    "8",
+    "4"
+   ],
+   [
+    "b",
+    "1",
+    "0"
+   ],
+   [
+    "b",
+    "2",
+    "0"
+   ]
+  ]
+ },
+ "sql-i28": {
+  "columns": [
+   {
+    "name": "report_day",
+    "oid": 1082
+   },
+   {
+    "name": "active_writers",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "2026-06-03",
+    "2"
+   ],
+   [
+    "2026-06-04",
+    "3"
+   ],
+   [
+    "2026-06-08",
+    "0"
+   ]
+  ]
+ },
+ "sql-i29": {
+  "columns": [
+   {
+    "name": "ticket_id",
+    "oid": 23
+   },
+   {
+    "name": "due_day",
+    "oid": 1082
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "2026-04-07"
+   ],
+   [
+    "2",
+    null
+   ],
+   [
+    "3",
+    "2026-04-04"
+   ]
+  ]
+ },
+ "sql-i30": {
+  "columns": [
+   {
+    "name": "file_name",
+    "oid": 25
+   },
+   {
+    "name": "occurrence",
+    "oid": 20
+   },
+   {
+    "name": "send_id",
+    "oid": 23
+   },
+   {
+    "name": "receipt_id",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "x",
+    "1",
+    "1",
+    "4"
+   ],
+   [
+    "x",
+    "2",
+    "8",
+    "7"
+   ],
+   [
+    "x",
+    "3",
+    "9",
+    null
+   ],
+   [
+    "y",
+    "1",
+    "2",
+    "5"
+   ],
+   [
+    "y",
+    "2",
+    null,
+    "9"
+   ],
+   [
+    "z",
+    "1",
+    null,
+    "3"
+   ]
+  ]
+ },
+ "sql-i31": {
+  "columns": [
+   {
+    "name": "source_name",
+    "oid": 25
+   },
+   {
+    "name": "dependent",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "dim",
+    "mart"
+   ],
+   [
+    "raw",
+    "dim"
+   ],
+   [
+    "raw",
+    "facts"
+   ],
+   [
+    "raw",
+    "mart"
+   ]
+  ]
+ },
+ "sql-i32": {
+  "columns": [
+   {
+    "name": "stage_id",
+    "oid": 23
+   },
+   {
+    "name": "worker_id",
+    "oid": 23
+   },
+   {
+    "name": "peer_avg_ms",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "3",
+    "10.00"
+   ]
+  ]
+ },
+ "sql-i33": {
+  "columns": [
+   {
+    "name": "file_id",
+    "oid": 23
+   },
+   {
+    "name": "source",
+    "oid": 25
+   },
+   {
+    "name": "turn_no",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "a",
+    "1"
+   ],
+   [
+    "6",
+    "b",
+    "1"
+   ],
+   [
+    "7",
+    "c",
+    "1"
+   ],
+   [
+    "2",
+    "a",
+    "2"
+   ],
+   [
+    "5",
+    "b",
+    "2"
+   ]
+  ]
+ },
+ "sql-a08": {
+  "columns": [
+   {
+    "name": "service",
+    "oid": 25
+   },
+   {
+    "name": "start_min",
+    "oid": 23
+   },
+   {
+    "name": "end_min",
+    "oid": 23
+   },
+   {
+    "name": "duration_min",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "api",
+    "0",
+    "125",
+    "125"
+   ],
+   [
+    "api",
+    "1400",
+    "1440",
+    "40"
+   ],
+   [
+    "db",
+    "30",
+    "60",
+    "30"
+   ]
+  ]
+ },
+ "sql-a09": {
+  "columns": [
+   {
+    "name": "pool",
+    "oid": 25
+   },
+   {
+    "name": "peak_jobs",
+    "oid": 1700
+   },
+   {
+    "name": "first_peak_at",
+    "oid": 1114
+   },
+   {
+    "name": "peak_seconds",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "2",
+    "2026-07-01 09:30:00",
+    "3300"
+   ],
+   [
+    "b",
+    "1",
+    "2026-07-01 11:55:00",
+    "300"
+   ]
+  ]
+ },
+ "sql-a10": {
+  "columns": [
+   {
+    "name": "ticket_id",
+    "oid": 23
+   },
+   {
+    "name": "staffed_minutes",
+    "oid": 20
+   },
+   {
+    "name": "breached",
+    "oid": 16
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "60",
+    "f"
+   ],
+   [
+    "2",
+    "60",
+    "t"
+   ],
+   [
+    "3",
+    "0",
+    "f"
+   ],
+   [
+    "4",
+    "0",
+    "f"
+   ]
+  ]
+ },
+ "sql-a11": {
+  "columns": [
+   {
+    "name": "outage_id",
+    "oid": 23
+   },
+   {
+    "name": "unplanned_from",
+    "oid": 23
+   },
+   {
+    "name": "unplanned_to",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "8",
+    "10"
+   ],
+   [
+    "1",
+    "20",
+    "25"
+   ],
+   [
+    "1",
+    "30",
+    "44"
+   ],
+   [
+    "3",
+    "0",
+    "10"
+   ]
+  ]
+ },
+ "sql-a12": {
+  "columns": [
+   {
+    "name": "quote_id",
+    "oid": 23
+   },
+   {
+    "name": "effective_on",
+    "oid": 1082
+   },
+   {
+    "name": "cents",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "2026-05-15",
+    "130"
+   ],
+   [
+    "2",
+    "2026-05-15",
+    "125"
+   ],
+   [
+    "3",
+    "2026-05-01",
+    "100"
+   ],
+   [
+    "4",
+    null,
+    null
+   ]
+  ]
+ },
+ "sql-a13": {
+  "columns": [
+   {
+    "name": "account_id",
+    "oid": 23
+   },
+   {
+    "name": "plan",
+    "oid": 25
+   },
+   {
+    "name": "valid_from",
+    "oid": 1082
+   },
+   {
+    "name": "valid_to",
+    "oid": 1082
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "trial",
+    "2026-02-01",
+    "2026-02-10"
+   ],
+   [
+    "1",
+    "paid",
+    "2026-02-10",
+    "2026-02-15"
+   ],
+   [
+    "1",
+    "trial",
+    "2026-02-15",
+    null
+   ],
+   [
+    "2",
+    null,
+    "2026-02-03",
+    "2026-02-04"
+   ],
+   [
+    "2",
+    "free",
+    "2026-02-04",
+    null
+   ]
+  ]
+ },
+ "sql-a14": {
+  "columns": [
+   {
+    "name": "run_id",
+    "oid": 23
+   },
+   {
+    "name": "unpriced_minutes",
+    "oid": 20
+   },
+   {
+    "name": "bill_cents",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "0",
+    "190"
+   ],
+   [
+    "2",
+    "15",
+    null
+   ],
+   [
+    "3",
+    "20",
+    null
+   ]
+  ]
+ },
+ "sql-a15": {
+  "columns": [
+   {
+    "name": "stream",
+    "oid": 25
+   },
+   {
+    "name": "arrival_no",
+    "oid": 23
+   },
+   {
+    "name": "watermark",
+    "oid": 1114
+   },
+   {
+    "name": "decision",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "1",
+    null,
+    "accept"
+   ],
+   [
+    "a",
+    "3",
+    "2026-06-01 09:20:00",
+    "accept"
+   ],
+   [
+    "a",
+    "4",
+    "2026-06-01 09:20:00",
+    "late"
+   ],
+   [
+    "a",
+    "6",
+    "2026-06-01 09:20:00",
+    "invalid"
+   ],
+   [
+    "a",
+    "8",
+    "2026-06-01 09:20:00",
+    "accept"
+   ],
+   [
+    "b",
+    "1",
+    null,
+    "invalid"
+   ],
+   [
+    "b",
+    "2",
+    null,
+    "accept"
+   ]
+  ]
+ },
+ "sql-a16": {
+  "columns": [
+   {
+    "name": "device",
+    "oid": 25
+   },
+   {
+    "name": "usage_units",
+    "oid": 20
+   },
+   {
+    "name": "wraps",
+    "oid": 20
+   },
+   {
+    "name": "reboots",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "30",
+    "1",
+    "1"
+   ],
+   [
+    "b",
+    "0",
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "sql-a17": {
+  "columns": [
+   {
+    "name": "request_id",
+    "oid": 23
+   },
+   {
+    "name": "estimate",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "8.33"
+   ],
+   [
+    "2",
+    "15.00"
+   ],
+   [
+    "3",
+    null
+   ],
+   [
+    "4",
+    null
+   ]
+  ]
+ },
+ "sql-a18": {
+  "columns": [
+   {
+    "name": "shard",
+    "oid": 23
+   },
+   {
+    "name": "committed_through",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "9"
+   ],
+   [
+    "2",
+    "0"
+   ],
+   [
+    "3",
+    "20"
+   ]
+  ]
+ },
+ "sql-a19": {
+  "columns": [
+   {
+    "name": "stream",
+    "oid": 25
+   },
+   {
+    "name": "commit_no",
+    "oid": 23
+   },
+   {
+    "name": "rows_in_batch",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "1",
+    "40"
+   ],
+   [
+    "a",
+    "4",
+    "100"
+   ],
+   [
+    "b",
+    "8",
+    "110"
+   ],
+   [
+    "c",
+    "3",
+    "10"
+   ]
+  ]
+ },
+ "sql-a20": {
+  "columns": [
+   {
+    "name": "bucket",
+    "oid": 23
+   },
+   {
+    "name": "code",
+    "oid": 25
+   },
+   {
+    "name": "cents",
+    "oid": 23
+   },
+   {
+    "name": "excess_side",
+    "oid": 25
+   },
+   {
+    "name": "extra_copies",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "a",
+    "9",
+    "old",
+    "2"
+   ],
+   [
+    "1",
+    "b",
+    "9",
+    "new",
+    "2"
+   ],
+   [
+    "2",
+    "x",
+    null,
+    "new",
+    "1"
+   ],
+   [
+    "2",
+    "x",
+    "0",
+    "old",
+    "1"
+   ]
+  ]
+ },
+ "sql-a21": {
+  "columns": [
+   {
+    "name": "journal_id",
+    "oid": 23
+   },
+   {
+    "name": "currency",
+    "oid": 25
+   },
+   {
+    "name": "issue",
+    "oid": 25
+   },
+   {
+    "name": "net_cents",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "EUR",
+    "unbalanced",
+    "-2"
+   ],
+   [
+    "1",
+    "USD",
+    "unbalanced",
+    "2"
+   ],
+   [
+    "2",
+    "EUR",
+    "single_account",
+    "0"
+   ],
+   [
+    "3",
+    "USD",
+    "unknown",
+    null
+   ]
+  ]
+ },
+ "sql-a22": {
+  "columns": [
+   {
+    "name": "order_id",
+    "oid": 23
+   },
+   {
+    "name": "valid_lines",
+    "oid": 20
+   },
+   {
+    "name": "rejected_lines",
+    "oid": 20
+   },
+   {
+    "name": "subtotal_cents",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "2",
+    "2",
+    "300"
+   ],
+   [
+    "2",
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    "3",
+    "0",
+    "0",
+    "0"
+   ],
+   [
+    "4",
+    "0",
+    "3",
+    "0"
+   ]
+  ]
+ },
+ "sql-a23": {
+  "columns": [
+   {
+    "name": "topic",
+    "oid": 25
+   },
+   {
+    "name": "field",
+    "oid": 25
+   },
+   {
+    "name": "missing",
+    "oid": 20
+   },
+   {
+    "name": "explicit_null",
+    "oid": 20
+   },
+   {
+    "name": "wrong_type",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "active",
+    "2",
+    "1",
+    "0"
+   ],
+   [
+    "a",
+    "qty",
+    "1",
+    "1",
+    "1"
+   ],
+   [
+    "b",
+    "id",
+    "0",
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "sql-a24": {
+  "columns": [
+   {
+    "name": "feed",
+    "oid": 25
+   },
+   {
+    "name": "due_slots",
+    "oid": 20
+   },
+   {
+    "name": "late_slots",
+    "oid": 20
+   },
+   {
+    "name": "missing_slots",
+    "oid": 20
+   },
+   {
+    "name": "first_miss",
+    "oid": 1114
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "3",
+    "1",
+    "1",
+    "2026-10-01 11:00:00"
+   ],
+   [
+    "b",
+    "1",
+    "0",
+    "1",
+    "2026-10-01 11:50:00"
+   ],
+   [
+    "c",
+    "0",
+    "0",
+    "0",
+    null
+   ]
+  ]
+ },
+ "sql-a25": {
+  "columns": [
+   {
+    "name": "loop_path",
+    "oid": 25
+   },
+   {
+    "name": "hops",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1>2>3>1",
+    "3"
+   ],
+   [
+    "2>4>2",
+    "2"
+   ],
+   [
+    "6>6",
+    "1"
+   ]
+  ]
+ },
+ "sql-a26": {
+  "columns": [
+   {
+    "name": "sink_id",
+    "oid": 23
+   },
+   {
+    "name": "finish_min",
+    "oid": 20
+   },
+   {
+    "name": "critical_path",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "4",
+    "14",
+    "2>3>4"
+   ],
+   [
+    "5",
+    "6",
+    "2>5"
+   ],
+   [
+    "6",
+    "4",
+    "6"
+   ]
+  ]
+ },
+ "sql-a27": {
+  "columns": [
+   {
+    "name": "order_id",
+    "oid": 23
+   },
+   {
+    "name": "part",
+    "oid": 25
+   },
+   {
+    "name": "units_needed",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "bar",
+    "8"
+   ],
+   [
+    "1",
+    "bolt",
+    "21"
+   ],
+   [
+    "1",
+    "panel",
+    "2"
+   ],
+   [
+    "2",
+    "bolt",
+    "12"
+   ],
+   [
+    "2",
+    "panel",
+    "3"
+   ]
+  ]
+ },
+ "sql-a28": {
+  "columns": [
+   {
+    "name": "invoice_id",
+    "oid": 23
+   },
+   {
+    "name": "team_id",
+    "oid": 23
+   },
+   {
+    "name": "allocated_cents",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "1",
+    "4"
+   ],
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "1",
+    "3",
+    "3"
+   ],
+   [
+    "2",
+    "3",
+    "3"
+   ],
+   [
+    "2",
+    "9",
+    "2"
+   ],
+   [
+    "3",
+    "5",
+    "4"
+   ],
+   [
+    "3",
+    "6",
+    "3"
+   ],
+   [
+    "3",
+    "7",
+    "0"
+   ]
+  ]
+ },
+ "sql-a29": {
+  "columns": [
+   {
+    "name": "event_id",
+    "oid": 23
+   },
+   {
+    "name": "month_units",
+    "oid": 20
+   },
+   {
+    "name": "charge_cents",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "80",
+    "0"
+   ],
+   [
+    "2",
+    "120",
+    "60"
+   ],
+   [
+    "3",
+    "340",
+    "580"
+   ],
+   [
+    "4",
+    "301",
+    "601"
+   ],
+   [
+    "5",
+    "100",
+    "0"
+   ],
+   [
+    "6",
+    "100",
+    "0"
+   ]
+  ]
+ },
+ "sql-a30": {
+  "columns": [
+   {
+    "name": "pick_id",
+    "oid": 23
+   },
+   {
+    "name": "lot_id",
+    "oid": 23
+   },
+   {
+    "name": "allocated_units",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "1",
+    "2"
+   ],
+   [
+    "2",
+    "1",
+    "3"
+   ],
+   [
+    "2",
+    "2",
+    "8"
+   ],
+   [
+    "2",
+    "3",
+    "1"
+   ],
+   [
+    "3",
+    "3",
+    "1"
+   ],
+   [
+    "4",
+    "4",
+    "5"
+   ]
+  ]
+ },
+ "sql-a31": {
+  "columns": [
+   {
+    "name": "purchase_id",
+    "oid": 23
+   },
+   {
+    "name": "touch_id",
+    "oid": 23
+   },
+   {
+    "name": "channel",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "5",
+    "email"
+   ],
+   [
+    "2",
+    null,
+    null
+   ],
+   [
+    "3",
+    "2",
+    "social"
+   ]
+  ]
+ },
+ "sql-a32": {
+  "columns": [
+   {
+    "name": "cohort_day",
+    "oid": 1082
+   },
+   {
+    "name": "week_no",
+    "oid": 23
+   },
+   {
+    "name": "cohort_size",
+    "oid": 20
+   },
+   {
+    "name": "active_users",
+    "oid": 20
+   },
+   {
+    "name": "active_pct",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "2026-05-25",
+    "0",
+    "2",
+    "1",
+    "50.0"
+   ],
+   [
+    "2026-05-25",
+    "1",
+    "2",
+    "2",
+    "100.0"
+   ],
+   [
+    "2026-05-25",
+    "2",
+    "2",
+    "0",
+    "0.0"
+   ],
+   [
+    "2026-06-01",
+    "0",
+    "1",
+    "0",
+    "0.0"
+   ],
+   [
+    "2026-06-01",
+    "1",
+    "1",
+    "1",
+    "100.0"
+   ],
+   [
+    "2026-06-08",
+    "0",
+    "1",
+    "0",
+    "0.0"
+   ]
+  ]
+ },
+ "sql-a33": {
+  "columns": [
+   {
+    "name": "user_id",
+    "oid": 23
+   },
+   {
+    "name": "view_min",
+    "oid": 23
+   },
+   {
+    "name": "cart_min",
+    "oid": 23
+   },
+   {
+    "name": "pay_min",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "0",
+    "3",
+    null
+   ],
+   [
+    "1",
+    "5",
+    "10",
+    "35"
+   ],
+   [
+    "2",
+    "2",
+    null,
+    null
+   ]
+  ]
+ },
+ "sql-a34": {
+  "columns": [
+   {
+    "name": "region",
+    "oid": 25
+   },
+   {
+    "name": "item_a",
+    "oid": 25
+   },
+   {
+    "name": "item_b",
+    "oid": 25
+   },
+   {
+    "name": "pair_baskets",
+    "oid": 20
+   },
+   {
+    "name": "lift",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "n",
+    "a",
+    "b",
+    "2",
+    "1.667"
+   ]
+  ]
+ },
+ "sql-a35": {
+  "columns": [
+   {
+    "name": "variant",
+    "oid": 25
+   },
+   {
+    "name": "eligible",
+    "oid": 20
+   },
+   {
+    "name": "converted",
+    "oid": 20
+   },
+   {
+    "name": "rate_pct",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "2",
+    "1",
+    "50.00"
+   ],
+   [
+    "b",
+    "1",
+    "1",
+    "100.00"
+   ]
+  ]
+ },
+ "sql-a36": {
+  "columns": [
+   {
+    "name": "feed",
+    "oid": 25
+   },
+   {
+    "name": "run_no",
+    "oid": 23
+   },
+   {
+    "name": "row_count",
+    "oid": 23
+   },
+   {
+    "name": "baseline",
+    "oid": 23
+   },
+   {
+    "name": "mad",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "8",
+    "30",
+    "10",
+    "1"
+   ]
+  ]
+ },
+ "sql-a37": {
+  "columns": [
+   {
+    "name": "service",
+    "oid": 25
+   },
+   {
+    "name": "requests",
+    "oid": 1700
+   },
+   {
+    "name": "p50_ms",
+    "oid": 23
+   },
+   {
+    "name": "p95_ms",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "20",
+    "10",
+    "15"
+   ],
+   [
+    "b",
+    "7",
+    "5",
+    "5"
+   ]
+  ]
+ },
+ "sql-a38": {
+  "columns": [
+   {
+    "name": "partition_id",
+    "oid": 23
+   },
+   {
+    "name": "group_no",
+    "oid": 23
+   },
+   {
+    "name": "first_file",
+    "oid": 23
+   },
+   {
+    "name": "last_file",
+    "oid": 23
+   },
+   {
+    "name": "total_mib",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "1",
+    "1",
+    "1",
+    "70"
+   ],
+   [
+    "1",
+    "2",
+    "4",
+    "9",
+    "128"
+   ],
+   [
+    "1",
+    "3",
+    "11",
+    "11",
+    "10"
+   ],
+   [
+    "2",
+    "1",
+    "1",
+    "1",
+    "140"
+   ],
+   [
+    "2",
+    "2",
+    "2",
+    "3",
+    "128"
+   ],
+   [
+    "2",
+    "3",
+    "9",
+    "9",
+    "160"
+   ]
+  ]
+ },
+ "sql-a39": {
+  "columns": [
+   {
+    "name": "tenant",
+    "oid": 25
+   },
+   {
+    "name": "event_rows",
+    "oid": 1700
+   },
+   {
+    "name": "projected_rows",
+    "oid": 1700
+   },
+   {
+    "name": "unmatched_events",
+    "oid": 1700
+   },
+   {
+    "name": "extra_rows",
+    "oid": 1700
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "4",
+    "8",
+    "2",
+    "4"
+   ],
+   [
+    "b",
+    "2",
+    "2",
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "sql-a40": {
+  "columns": [
+   {
+    "name": "day",
+    "oid": 1082
+   },
+   {
+    "name": "site",
+    "oid": 25
+   },
+   {
+    "name": "units",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "2026-05-01",
+    "a",
+    "8"
+   ],
+   [
+    "2026-05-01",
+    "b",
+    "0"
+   ],
+   [
+    "2026-05-03",
+    "c",
+    "17"
+   ]
+  ]
+ },
+ "sql-a41": {
+  "columns": [
+   {
+    "name": "user_id",
+    "oid": 23
+   },
+   {
+    "name": "city",
+    "oid": 25
+   },
+   {
+    "name": "tier",
+    "oid": 25
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "west",
+    "pro"
+   ],
+   [
+    "2",
+    null,
+    "pro"
+   ],
+   [
+    "3",
+    null,
+    "team"
+   ],
+   [
+    "4",
+    null,
+    "free"
+   ]
+  ]
+ },
+ "sql-a42": {
+  "columns": [
+   {
+    "name": "fact_id",
+    "oid": 23
+   },
+   {
+    "name": "customer_ref",
+    "oid": 25
+   },
+   {
+    "name": "booked_on",
+    "oid": 1082
+   },
+   {
+    "name": "customer_sk",
+    "oid": 23
+   },
+   {
+    "name": "cents",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "a",
+    "2026-04-30",
+    "10",
+    "70"
+   ],
+   [
+    "2",
+    "a",
+    "2026-05-01",
+    "11",
+    "90"
+   ],
+   [
+    "3",
+    "a",
+    "2026-05-06",
+    "-1",
+    "90"
+   ],
+   [
+    "4",
+    "a",
+    "2026-05-01",
+    "88",
+    "20"
+   ],
+   [
+    "5",
+    null,
+    "2026-05-01",
+    "-1",
+    "13"
+   ]
+  ]
+ },
+ "sql-a43": {
+  "columns": [
+   {
+    "name": "kind",
+    "oid": 25
+   },
+   {
+    "name": "item",
+    "oid": 25
+   },
+   {
+    "name": "event_id",
+    "oid": 23
+   },
+   {
+    "name": "units",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "balance",
+    "a",
+    null,
+    "14"
+   ],
+   [
+    "balance",
+    "b",
+    null,
+    "11"
+   ],
+   [
+    "balance",
+    "c",
+    null,
+    "4"
+   ],
+   [
+    "event",
+    "a",
+    "1",
+    "5"
+   ],
+   [
+    "event",
+    "a",
+    "2",
+    "-3"
+   ],
+   [
+    "event",
+    "a",
+    "3",
+    "-3"
+   ],
+   [
+    "event",
+    "b",
+    "4",
+    "2"
+   ]
+  ]
+ },
+ "sql-a44": {
+  "columns": [
+   {
+    "name": "sku",
+    "oid": 25
+   },
+   {
+    "name": "valid_from",
+    "oid": 1082
+   },
+   {
+    "name": "valid_to",
+    "oid": 1082
+   },
+   {
+    "name": "cents",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "a",
+    "2026-01-01",
+    "2026-02-01",
+    "20"
+   ],
+   [
+    "a",
+    "2026-02-01",
+    "2026-03-10",
+    "25"
+   ],
+   [
+    "a",
+    "2026-03-10",
+    "2026-05-01",
+    "30"
+   ],
+   [
+    "a",
+    "2026-05-01",
+    null,
+    "41"
+   ],
+   [
+    "b",
+    "2026-02-01",
+    null,
+    "15"
+   ],
+   [
+    "c",
+    "2026-04-01",
+    null,
+    "7"
+   ]
+  ]
+ },
+ "sql-a45": {
+  "columns": [
+   {
+    "name": "run_id",
+    "oid": 23
+   },
+   {
+    "name": "pipeline",
+    "oid": 25
+   },
+   {
+    "name": "status",
+    "oid": 25
+   },
+   {
+    "name": "finished_at",
+    "oid": 1114
+   },
+   {
+    "name": "pinned",
+    "oid": 16
+   }
+  ],
+  "rows": [
+   [
+    "2",
+    "a",
+    "OK",
+    "2026-02-01 00:00:00",
+    "f"
+   ],
+   [
+    "5",
+    "b",
+    "OK",
+    "2026-06-01 00:00:00",
+    "f"
+   ],
+   [
+    "6",
+    "c",
+    "FAIL",
+    "2025-12-01 00:00:00",
+    "t"
+   ],
+   [
+    "7",
+    "c",
+    "RUN",
+    null,
+    "f"
+   ]
+  ]
+ },
+ "sql-a46": {
+  "columns": [
+   {
+    "name": "order_id",
+    "oid": 23
+   },
+   {
+    "name": "opened_at",
+    "oid": 1114
+   },
+   {
+    "name": "packed_at",
+    "oid": 1114
+   },
+   {
+    "name": "shipped_at",
+    "oid": 1114
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "2026-04-02 00:00:00",
+    "2026-04-03 00:00:00",
+    "2026-04-05 00:00:00"
+   ],
+   [
+    "2",
+    null,
+    "2026-04-06 00:00:00",
+    null
+   ],
+   [
+    "3",
+    null,
+    null,
+    "2026-04-04 00:00:00"
+   ]
+  ]
+ },
+ "sql-a47": {
+  "columns": [
+   {
+    "name": "supplier_sk",
+    "oid": 23
+   },
+   {
+    "name": "supplier_code",
+    "oid": 25
+   },
+   {
+    "name": "supplier_name",
+    "oid": 25
+   },
+   {
+    "name": "inferred",
+    "oid": 16
+   }
+  ],
+  "rows": [
+   [
+    "-1",
+    null,
+    "Unknown",
+    "f"
+   ],
+   [
+    "4",
+    "A",
+    "Alpha",
+    "f"
+   ],
+   [
+    "9",
+    "X",
+    null,
+    "t"
+   ],
+   [
+    "10",
+    "B",
+    null,
+    "t"
+   ],
+   [
+    "11",
+    "C",
+    null,
+    "t"
+   ]
+  ]
+ },
+ "sql-a48": {
+  "columns": [
+   {
+    "name": "day",
+    "oid": 1082
+   },
+   {
+    "name": "region",
+    "oid": 25
+   },
+   {
+    "name": "orders",
+    "oid": 20
+   },
+   {
+    "name": "cents",
+    "oid": 20
+   }
+  ],
+  "rows": [
+   [
+    "2026-05-01",
+    "z",
+    "2",
+    "25"
+   ],
+   [
+    "2026-06-01",
+    "a",
+    "1",
+    "30"
+   ],
+   [
+    "2026-06-02",
+    "a",
+    "2",
+    "100"
+   ]
+  ]
+ },
+ "sql-a49": {
+  "columns": [
+   {
+    "name": "task_id",
+    "oid": 23
+   },
+   {
+    "name": "queue",
+    "oid": 25
+   },
+   {
+    "name": "state",
+    "oid": 25
+   },
+   {
+    "name": "priority",
+    "oid": 23
+   },
+   {
+    "name": "ready_at",
+    "oid": 1114
+   },
+   {
+    "name": "batch_id",
+    "oid": 23
+   }
+  ],
+  "rows": [
+   [
+    "1",
+    "a",
+    "DONE",
+    "1",
+    "2026-03-01 08:00:00",
+    "9"
+   ],
+   [
+    "2",
+    "a",
+    "CLAIMED",
+    "5",
+    "2026-03-01 10:00:00",
+    "9"
+   ],
+   [
+    "3",
+    "a",
+    "PENDING",
+    "5",
+    "2026-03-01 10:00:00",
+    null
+   ],
+   [
+    "4",
+    "a",
+    "CLAIMED",
+    "8",
+    "2026-03-01 09:30:00",
+    "9"
+   ],
+   [
+    "5",
+    "a",
+    "PENDING",
+    "10",
+    "2026-03-01 10:01:00",
+    null
+   ],
+   [
+    "6",
+    "b",
+    "CLAIMED",
+    "4",
+    "2026-03-01 09:00:00",
+    "9"
+   ],
+   [
+    "7",
+    "b",
+    "PENDING",
+    "8",
+    null,
+    null
+   ]
+  ]
  }
 }

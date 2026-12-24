@@ -1,0 +1,31 @@
+# Stack defensive engineering and assurance status - 24 December 2026
+
+**Security release gate: not cleared.** This document records defensive engineering and functional verification only. No vulnerability discovery, penetration testing, exploit verification, secret scan, `npm audit`, CVSS scoring, or independent security assessment was performed. There is no basis here for a claim of zero Critical or High vulnerabilities, compliance, or a verified absence of secrets. The priorities in the [product register](STACK_QA_AUDIT.md) are not vulnerability severities.
+
+## Observed controls and functional results
+
+| Area | What was exercised | What that does not establish |
+| --- | --- | --- |
+| Local state and backups | Disposable profiles, v1 normalization, malformed JSON, impossible dates, invalid panel positions, size limits, replacement confirmation, original-record download and stale-tab handling. A second tab was prevented from replacing a newer note. | No guarantee against hostile input, storage eviction or physical device access. Backups contain private material and should be protected by the learner. |
+| Grading | Real PGlite and Pyodide runs. Complete SQL jobs share the DB sequentially; DML checks first state and retry. Fresh Python namespaces, bounded captured output and both worker timeouts were exercised. | Workers improve responsiveness, **not** isolation of untrusted code. No claim about hostile programs, memory quotas, or tamper resistance. Use only trusted practice code and synthetic data. |
+| Accounts | The existing in-memory service exercised normal registration, confirmation, two- and three-profile sync, conflicting versions, offline removal guards, account switching and deletion of test records. Concurrent distinct assessment drafts now stop a merge rather than losing one copy. | Test doubles cannot certify deployed account policy, real email delivery, real session expiry or live isolation. No real account was used. |
+| Squad | New-member form starts in Watch only. Opt-in and opt-out were exercised without contacting a service. Unit tests verify completion summaries and the exact numeric stats shape; private account sync remains separate. | Hosted membership, row-level access, realtime delivery and closed-app push were not validated. |
+| Deployment | Confirmed that the production preview's CSP string matches the Netlify/Cloudflare template and Vercel declaration. Preview sent CSP, `nosniff` and same-origin opener policy. Static host templates additionally declare frame denial, referrer and permissions policies. No policy relaxation was made. | The preview is not an HTTPS deployment. Local header equality is not a hosted header audit. |
+| Offline | Inspected production asset inventory and exercised a controlled PWA update, subsequent offline reload and retained notes. Both runtime families were warmed and graded offline. | No guarantee for an evicted cache, an unwarmed runtime, an outdated browser or a device without service worker support. |
+| Dependencies and artifacts | `npm ls --depth=0` ran. Manifest and lock root agreed and 513 package entries had integrity metadata. The generated distribution contained no `.env` files or `.map` files. Build-time live sync settings were excluded from QA builds. | Metadata presence is not cryptographic verification of installed files. File names do not establish that bundles contain no private data. No advisory or credential clearance is implied. |
+
+## Changes and residual risks
+
+- The controls associated with QA-01 through QA-11 are covered by the data and grader regressions in the [E2E report](STACK_E2E_REPORT.md). They are functional corrections, not claims of verified vulnerability remediation.
+- No dependency versions, lockfile, database policies or hosting privileges were changed. The installed tree reported two extraneous local packages, `@emnapi/runtime` and `@img/sharp-wasm32`. The shared installation was not pruned. Vite reported dependency externalization, direct-eval and chunk-size warnings; they were not suppressed.
+- Private account sync contains study records; Squad sharing is a separate choice. A device backup is an ordinary JSON file, not an encrypted vault. A browser can remove site data. Verify downloads before changing profiles or devices.
+
+## Outstanding deployment checks
+
+1. The deployment owner should use a disposable, authorized staging project and the [documented account setup](../README.md#accounts-and-sync-optional), never a production learner profile. Only a public browser key belongs in deployment client settings. Keep email provider, push service and administrative credentials on the service side.
+2. Confirm registration, same-browser email redirects, sign-in and normal session renewal on two test devices. Save a synthetic note, wait for Synced, edit offline and reconnect. Compare the two exported records and resolve any pending choice before using removal on a disposable profile.
+3. Confirm normal private workspace behavior when switching between two test users. In a test Squad compare Watch only and explicitly shared completion summaries, then return to Watch only. Verify foreground and installed-app notifications on approved physical phones. Do not use real personal records or contact real learners.
+4. On the intended HTTPS host, verify actual response headers against the deployment configuration, warm the engines, install the PWA, update, and repeat the offline reload. Keep the existing WebAssembly requirement; do not relax the policy to conceal runtime errors.
+5. Obtain separate authorized assurance for deployment, dependency and credential status and data boundaries before sign-off. No live infrastructure test or risk exception is represented as accepted here.
+
+Assurance references for the release owner: [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [OWASP Top Ten](https://owasp.org/www-project-top-ten/), [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/), [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) and [MDN Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API). These references are not a statement that an assessment against them was performed.

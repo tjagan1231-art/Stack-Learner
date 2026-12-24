@@ -7,9 +7,9 @@ import { dsaDays, problemList } from '../data/os/dsa.mjs'
 import { projectTasks } from '../data/os/projectTasks.mjs'
 import { SKILLS } from '../data/os/resources.mjs'
 import { concepts } from '../data/lab/concepts.mjs'
-import { labProblems, conceptMastery, problemStats, labMetrics, dueReviews, emptyLab } from '../lab/mastery.mjs'
+import { labProblems, labProblemById, conceptMastery, problemStats, labMetrics, dueReviews, emptyLab } from '../lab/mastery.mjs'
 import { incidentScore, incidents } from '../data/incidents.mjs'
-import { UNIT_ORDER, indexEvents, readiness, band } from './engine.mjs'
+import { UNIT_ORDER, indexEvents, readiness, band, blockDone, coreProblems } from './engine.mjs'
 import { describe } from './describe.mjs'
 import { revisionSchedule, dueRevisions } from './revision.mjs'
 
@@ -21,6 +21,7 @@ export const STEP_SPLIT = {
   beginner: { concept: 0.35, example: 0.15, practice: 0.3, interview: 0.1, check: 0.1 },
   intermediate: { concept: 0.25, example: 0.15, practice: 0.4, interview: 0.1, check: 0.1 },
   advanced: { concept: 0.15, example: 0.1, practice: 0.55, interview: 0.1, check: 0.1 },
+  expert: { concept: 0.1, example: 0.05, practice: 0.55, interview: 0.2, check: 0.1 },
 }
 export const STEP_TITLES = {
   goal: 'What you will learn',
@@ -59,6 +60,7 @@ const PHASES = {
   build: 'Build your project',
 }
 export function phaseOf(block) {
+  if (block.review) return 'revise'
   if (['revise', 'dsa-resolve', 'sql-resolve'].includes(block.kind) || (block.kind === 'lab' && block.review)) return 'revise'
   if (['learn', 'sprint'].includes(block.kind)) return 'learn'
   if (['lab', 'sql', 'dsa'].includes(block.kind)) return 'practice'
@@ -110,9 +112,9 @@ export const skipKey = (block) =>
   block.kind === 'learn' ? block.unitId : block.kind === 'lab' ? block.problemId : block.kind === 'sql' ? block.sqlId : block.kind === 'dsa' ? block.dsaId : block.kind
 
 // Lesson notes with text, for the Notes page, search and export.
-export const lessonNotes = (state) =>
+export const lessonNotes = (state, editing = null) =>
   Object.entries(state.notes || {})
-    .filter(([key, text]) => key.startsWith('lesson:') && unitById[key.slice(7)] && text.trim())
+    .filter(([key, text]) => key.startsWith('lesson:') && unitById[key.slice(7)] && (text.trim() || key === editing))
     .map(([key, text]) => ({ key, unit: unitById[key.slice(7)], text, important: Boolean(state.noteFlags?.[key]) }))
 
 export function notesMarkdown(state) {
@@ -127,13 +129,28 @@ export function consistency(os, date) {
 }
 
 // ---------------- Resume ----------------
-// Where to pick up: a lesson you opened and left mid-way (most recent first), otherwise today's next block.
+// Respect an explicit plan override before resuming a saved interview, editor or lesson.
 export function resumeTarget(state, now) {
   const ix = indexEvents(state.os)
+  const mode = state.os.modes?.[now.date] || 'balanced'
+  const resume = mode === 'balanced' && !state.os.focus?.[now.date]
+  const skipped = state.os.skip?.[now.date] || []
+  if ((resume || mode === 'interview') && !skipped.includes('mock')) {
+    if (state.mockDraft) return { kind: 'interview', sub: 'mock', title: 'Timed mock interview' }
+    if (state.sim?.draft) return { kind: 'interview', sub: 'simulator', title: 'Mock panel' }
+  }
   const open = Object.entries(state.lessons || {})
-    .filter(([id, item]) => unitById[id] && item.step > 0 && !ix.has(`u:${id}:check`))
-    .sort(([, a], [, b]) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
-  if (open.length) {
+    .filter(([id, item]) => unitById[id] && item.step > 0 && !ix.has(`u:${id}:check`) && !skipped.includes(id))
+    .sort(([, a], [, b]) => b.at.localeCompare(a.at) || (b.edited || 0) - (a.edited || 0))
+  const draft = Object.entries(state.lab.draftTimes || {})
+    .filter(([id]) => !skipped.includes(id) && state.lab.drafts[id]?.trim() && Object.hasOwn(labProblemById, id))
+    .sort(([, a], [, b]) => b - a)
+    .find(([id, time]) => !state.lab.attempts.some((attempt) => attempt.id === id && attempt.status === 'pass' && Date.parse(attempt.at) >= time))
+  if (resume && draft && (!open.length || draft[1] > (open[0][1].edited || Date.parse(open[0][1].at)))) {
+    const problem = labProblemById[draft[0]]
+    return { kind: 'draft', problemId: problem.id, title: problem.title, minutes: problem.minutes }
+  }
+  if (resume && open.length) {
     const [unitId, item] = open[0]
     return { kind: 'lesson', unitId, step: item.step, title: unitById[unitId].subtopic }
   }
@@ -153,7 +170,7 @@ export function recommendations(state, date, now) {
     list.push({
       id: `mistake:${repeated.problemId}`,
       title: `Fix a repeated mistake: ${repeated.label}`,
-      reason: `You made this mistake ${repeated.count} times in "${repeated.title}".`,
+      reason: `Your output matched this pattern ${repeated.count} times in "${repeated.title}". Check the cause against your code.`,
       action: { tab: 'practice', sub: repeated.problemId, label: 'Retry the problem' },
     })
   for (const concept of metrics.weak.slice(0, 2)) {
@@ -213,13 +230,13 @@ export function skillReport(state, date) {
     const ids = unitIdsOf(skill.id)
     // SQL and DSA are taught as topic days of problems; a topic counts as mastered when every core problem is solved.
     const days = skill.id === 'sql' || skill.id === 'dsa' ? itemsOf(skill.id) : null
-    const core = (day) => (day.problems || problemList(day).filter((problem) => !problem.optional))
+    const core = (day) => day.problems || coreProblems(day)
     const lessons = days
       ? {
           total: days.length,
           studied: days.filter((day) => core(day).some((problem) => ix.has(`p:${problem.id}`))).length,
           practised: 0,
-          checked: days.filter((day) => core(day).every((problem) => ix.has(`p:${problem.id}`))).length,
+          checked: days.filter((day) => blockDone({ kind: skill.id, sqlId: day.id, dsaId: day.id }, ix, date)).length,
           kind: 'topics',
         }
       : {
@@ -231,11 +248,12 @@ export function skillReport(state, date) {
         }
     const graded = labProblems.filter((problem) => problem.skill === skill.id)
     const solved = graded.filter((problem) => problemStats(lab, problem.id, date).solved).length
-    const external = skill.id === 'sql' || skill.id === 'dsa' ? itemsOf(skill.id).flatMap((day) => day.problems || []).filter((problem) => ix.has(`p:${problem.id}`)).length : 0
+    const external = days ? new Set(days.flatMap((day) => day.problems || problemList(day)).filter((problem) => ix.has(`p:${problem.id}`)).map((problem) => problem.id)).size : 0
     const reviews = ids.map((id) => revisionSchedule(ix, id)).filter((item) => item && item.attempts > 0)
     const revision = { attempts: reviews.reduce((sum, item) => sum + item.attempts, 0), successes: reviews.reduce((sum, item) => sum + item.successes, 0) }
     const projects = projectTasks.filter((task) => task.after.some((id) => unitById[id]?.skill === skill.id) && ix.has(`t:${task.id}`) && os.proofs[task.id]?.trim()).length
-    const evidence = lessons.checked + lessons.practised + solved + external + revision.successes + projects
+    const checks = days ? days.filter((day) => day.custom && ix.has(`s:${day.id}`)).length : lessons.checked
+    const evidence = checks + lessons.practised + solved + external + revision.successes + projects
     const conceptStates = concepts.filter((concept) => concept.skill === skill.id).map((concept) => conceptMastery(lab, concept.id, date))
     const strengths = [
       ...conceptStates.filter((item) => item.level >= 4).map((item) => item.name),
@@ -290,8 +308,8 @@ function nextStep(skill, ix, lab, date, conceptStates) {
   const problem = labProblems.find((item) => item.skill === skill && !problemStats(lab, item.id, date).solved)
   if (problem) return { label: `Solve "${problem.title}".`, tab: 'practice', sub: problem.id }
   if (skill === 'dsa' || skill === 'sql') {
-    const topic = itemsOf(skill).find((day) => (day.problems || problemList(day).filter((item) => !item.optional)).some((item) => !ix.has(`p:${item.id}`)))
-    if (topic) return { label: `Work through the topic "${topic.topic}".`, tab: 'skills', sub: skill }
+    const topic = itemsOf(skill).find((day) => !blockDone({ kind: skill, sqlId: day.id, dsaId: day.id }, ix, date))
+    if (topic) return { label: `Work through the topic "${topic.topic}".`, tab: 'skills', sub: `${skill}:${topic.id}` }
   }
   return { label: 'Keep revising on schedule and run a mock interview on this skill.', tab: 'interview', sub: null }
 }
@@ -314,7 +332,7 @@ export function practiceAreas(state, date) {
       id: 'interview',
       name: 'Interview readiness',
       value: mocks.length ? Math.round(readiness(state.os, state.mocks, date, state.lab).parts.mock) : null,
-      detail: mocks.length || sessions.length ? `${mocks.length} scored self-mock${mocks.length === 1 ? '' : 's'} and ${sessions.length} mock panel${sessions.length === 1 ? '' : 's'} (self-assessed against key points).` : 'Not enough evidence yet. Run a mock panel or a self-mock.',
+      detail: mocks.length || sessions.length ? `${mocks.length} scored interview${mocks.length === 1 ? '' : 's'} in total. ${sessions.length} saved panel report${sessions.length === 1 ? '' : 's'} (self-assessed against key points).` : 'Not enough evidence yet. Run a mock panel or a self-mock.',
       tab: 'interview',
       sub: 'simulator',
     },

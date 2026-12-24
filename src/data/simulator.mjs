@@ -271,14 +271,25 @@ export function pushBacks(answer, round) {
 }
 
 // Coding rounds are scored from the Lab attempt made during the session.
-export function codingScore(lab, problemId, since) {
+export function codingScore(lab, problemId, since, until) {
   const problem = labProblemById[problemId]
-  const attempts = (lab?.attempts || []).filter((attempt) => attempt.id === problemId && attempt.at >= since)
+  const attempts = (lab?.attempts || []).filter((attempt) => attempt.id === problemId && attempt.at >= since && (!until || attempt.at <= until))
   if (!attempts.length) return 0
   const pass = attempts.find((attempt) => attempt.status === 'pass')
   if (!pass) return 1
   if (pass.hints || pass.revealed) return 2
   return Number.isFinite(pass.ms) && pass.ms <= problem.minutes * 60_000 ? 4 : 3
+}
+
+export const PANEL_CAP = 50
+
+export function finishPanel(draft, lab, finishedAt) {
+  const { id, persona, format, startedAt } = draft
+  const items = draft.items.map((item) => {
+    const problem = questionById[item.qid].lab
+    return problem ? { ...item, codingPoints: codingScore(lab, problem, startedAt, finishedAt) } : item
+  })
+  return { id, persona, format, startedAt, finishedAt, items }
 }
 
 // Dimension scores (0-4) from covered key points and coding results. Dimensions with no evidence stay null.
@@ -293,7 +304,7 @@ export function scoreSession(session, lab) {
     })
     for (const index of item.flags || []) flags.push(question.redFlags[index])
     if (question.lab) {
-      const score = codingScore(lab, question.lab, session.startedAt)
+      const score = item.codingPoints ?? codingScore(lab, question.lab, session.startedAt, session.finishedAt)
       totals.coding.max += 4
       totals.coding.got += score
       totals.correctness.max += 4
@@ -314,33 +325,65 @@ export function scoreSession(session, lab) {
 }
 
 export function signal(overall) {
-  if (overall >= 3.5) return 'Strong hire (self-assessed)'
-  if (overall >= 3) return 'Hire (self-assessed)'
-  if (overall >= 2.3) return 'Lean no hire (self-assessed)'
-  return 'No hire (self-assessed)'
+  if (overall >= 3.5) return 'Strong evidence (self-assessed)'
+  if (overall >= 3) return 'Solid coverage (self-assessed)'
+  if (overall >= 2.3) return 'Refine the gaps (self-assessed)'
+  return 'Targeted practice suggested (self-assessed)'
 }
 
 // Maps a session onto the original four-part mock rubric so readiness keeps one mock history.
 export function legacyMock(session, result, date) {
   const avg = (...values) => {
     const list = values.filter((value) => value !== null)
-    return list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : 0
+    return list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : null
   }
   const conservative = (value) => Math.min(4, Math.floor(value + 0.25))
   const { scores } = result
-  const legacy = [avg(scores.correctness), avg(scores.concepts, scores.tradeoffs, scores.problem), avg(scores.communication), avg(scores.production)].map(conservative)
-  return { date, scores: legacy, average: legacy.reduce((sum, value) => sum + value, 0) / 4, weakness: `Panel (${session.persona}): ${result.flags.slice(0, 2).join('; ') || 'see report'}`, at: new Date().toISOString() }
+  const parts = [avg(scores.correctness), avg(scores.concepts, scores.tradeoffs, scores.problem), avg(scores.communication), avg(scores.production)]
+  // Version 1 requires four integers, but a placeholder for an untested part is not a zero grade.
+  const measured = parts.filter((part) => part !== null).map(conservative)
+  const legacy = parts.map((part) => part === null ? 0 : conservative(part))
+  return { date, panelId: session.id, scores: legacy, average: avg(...measured) ?? 0, weakness: `Panel (${session.persona}): ${result.flags.slice(0, 2).join('; ') || 'see report'}`, at: new Date().toISOString() }
 }
 
-export function validateSim(value) {
+export function validateSim(value, lab) {
   const record = (item) => item && typeof item === 'object' && !Array.isArray(item)
   const text = (item, max = 6000) => typeof item === 'string' && item.length <= max
-  const ints = (list) => Array.isArray(list) && list.every((item) => Number.isInteger(item) && item >= 0 && item < 20)
-  const itemValid = (item) => record(item) && questionById[item.qid] && text(item.answer ?? '') && Array.isArray(item.followUps) && item.followUps.every((answer) => text(answer)) && (item.covered === undefined || ints(item.covered)) && (item.flags === undefined || ints(item.flags)) && (item.struggled === undefined || ints(item.struggled))
+  const indexes = (list, source) => list === undefined || (Array.isArray(list) && list.every((i) => Number.isInteger(i) && i >= 0 && i < source.length))
+  const itemValid = (item) => {
+    if (!record(item) || !Object.hasOwn(questionById, item.qid)) return false
+    const q = questionById[item.qid]
+    return text(item.answer ?? '') && Array.isArray(item.followUps) && item.followUps.length <= q.followUps.length &&
+      item.followUps.every((answer) => text(answer)) && indexes(item.covered, q.points) && indexes(item.flags, q.redFlags) &&
+      indexes(item.struggled, q.followUps) && (item.codingPoints === undefined ||
+        (q.lab && Number.isInteger(item.codingPoints) && item.codingPoints >= 0 && item.codingPoints <= 4))
+  }
+  const timestamp = (time) => typeof time === 'string' && Number.isFinite(Date.parse(time))
   const sessionValid = (session) =>
-    record(session) && text(session.id, 80) && PERSONAS.some((item) => item.id === session.persona) && FORMATS.some((item) => item.id === session.format) && typeof session.startedAt === 'string' && Array.isArray(session.items) && session.items.length <= 12 && session.items.every(itemValid)
-  if (!record(value) || !Array.isArray(value.sessions) || value.sessions.length > 50 || !value.sessions.every(sessionValid)) throw new Error('Invalid mock panel data.')
-  if (value.draft != null && !sessionValid(value.draft)) throw new Error('Invalid mock panel draft.')
-  return value
+    record(session) && text(session.id, 80) && PERSONAS.some((item) => item.id === session.persona) && FORMATS.some((item) => item.id === session.format) &&
+    timestamp(session.startedAt) && (session.finishedAt === undefined || timestamp(session.finishedAt)) &&
+    Array.isArray(session.items) && session.items.length > 0 && session.items.length <= 12 && session.items.every(itemValid)
+  if (!record(value) || !Array.isArray(value.sessions) || value.sessions.length > PANEL_CAP || !value.sessions.every(sessionValid)) throw new Error('Invalid mock panel data.')
+  const sessions = value.sessions.map((session) => {
+    if (!lab || !session.finishedAt) return session
+    const items = session.items.map((item) => {
+      const problem = questionById[item.qid].lab
+      return problem && item.codingPoints === undefined
+        ? { ...item, codingPoints: codingScore(lab, problem, session.startedAt, session.finishedAt) }
+        : item
+    })
+    return { ...session, items }
+  })
+  const draft = value.draft
+  if (draft == null) return { ...value, sessions }
+  if (!sessionValid(draft) || !text(draft.workingAnswer ?? '') || !['interview', 'assess'].includes(draft.phase))
+    throw new Error('Invalid mock panel draft.')
+  if (draft.phase === 'interview') {
+    const { item, stage } = draft.cursor || {}
+    if (!Number.isInteger(item) || !draft.items[item] || !Number.isInteger(stage) || stage < -1 || stage >= questionById[draft.items[item].qid].followUps.length)
+      throw new Error('Invalid mock panel position.')
+  }
+  const items = draft.items.map((item) => ({ covered: [], flags: [], struggled: [], ...item }))
+  return { ...value, sessions, draft: { ...draft, items } }
 }
 export const emptySim = () => ({ sessions: [], draft: null })

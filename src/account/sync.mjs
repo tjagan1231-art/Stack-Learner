@@ -1,17 +1,16 @@
 // Cloud copy of the study state for signed-in accounts. Pure: decisions and merges are plain functions, and the two
 // network calls take the Supabase client as an argument, so all of it runs under node --test.
-import { validateBackup } from '../engine.mjs'
+import { checkBackupSize, validateBackup } from '../engine.mjs'
+import { baselineBadges, withBadgeHistory } from '../os/achievements.mjs'
 
 export const PUSH_DELAY = 2000
-const MAX_BYTES = 10_000_000
-const EVENT_CAP = 20_000
-const ATTEMPT_CAP = 3000
 const ROW_FIELDS = 'state, version, updated_at'
 
-// The running timer belongs to this device only; it is never uploaded.
+// Timers and deferred pop-ups belong to this device only.
 export function uploadable(state) {
   const rest = { ...state }
   delete rest.active
+  delete rest.pendingBadges
   return rest
 }
 
@@ -35,9 +34,9 @@ const size = (item) => (Array.isArray(item) ? item.length : item && typeof item 
 // True when a state holds study work worth protecting (settings alone do not count).
 export function hasProgress(state) {
   if (!state) return false
-  const lists = [state.os?.events, state.lab?.attempts, state.history, state.recalls, state.mocks, state.sim?.sessions, state.career?.applications]
-  const maps = [state.checkins, state.tasks, state.mastery, state.reviews, state.notes, state.milestones, state.bullets, state.weekly, state.lessons, state.incidents, state.os?.proofs, state.lab?.drafts]
-  return [...lists, ...maps].some((item) => size(item) > 0)
+  const lists = [state.os?.events, state.lab?.attempts, state.history, state.recalls, state.mocks, state.sim?.sessions, state.career?.applications, state.career?.reports, state.career?.resumes]
+  const maps = [state.checkins, state.tasks, state.mastery, state.reviews, state.notes, state.milestones, state.bullets, state.weekly, state.lessons, state.incidents, state.os?.proofs, state.lab?.drafts, state.career?.jobs, state.career?.companies]
+  return Boolean(state.sim?.draft || state.mockDraft) || [...lists, ...maps].some((item) => size(item) > 0)
 }
 
 export function summary(state) {
@@ -54,7 +53,9 @@ export function parseRemote(row) {
   if (!row) return null
   if (!Number.isInteger(row.version) || typeof row.updated_at !== 'string' || !Number.isFinite(Date.parse(row.updated_at))) throw new Error('The cloud copy is damaged. Nothing on this device changed.')
   try {
-    return { state: validateBackup(row.state), version: row.version, updatedAt: row.updated_at }
+    const state = validateBackup(row.state)
+    state.pendingBadges = []
+    return { state: row.state.acknowledgedBadges ? state : baselineBadges(state), version: row.version, updatedAt: row.updated_at }
   } catch (problem) {
     throw new Error(`The cloud copy was rejected (${problem.message}). Nothing on this device changed.`, { cause: problem })
   }
@@ -76,24 +77,67 @@ export function mergeStates(local, remote, { localTime = 0, remoteTime = 0 } = {
   const b = validateBackup(remote)
   const localNewer = localTime > remoteTime
   const [newer, older] = localNewer ? [a, b] : [b, a]
-  const merged = { ...newer }
+  const merged = withBadgeHistory(newer, a, b)
   for (const key of ['checkins', 'tasks', 'mastery', 'reviews', 'notes', 'milestones', 'bullets', 'weekly', 'lessons', 'noteFlags', 'incidents']) merged[key] = records(older[key], newer[key])
   merged.history = stableSort(unionBy([older.history, newer.history], canonical), 'date')
   merged.mocks = stableSort(unionBy([older.mocks, newer.mocks], canonical), 'date')
   merged.recalls = unionBy([newer.recalls, older.recalls], (item) => item.id)
+  for (const [week, entry] of Object.entries(older.weekly)) {
+    if (newer.weekly[week]) merged.weekly[week] = records(entry, newer.weekly[week])
+  }
+  merged.career = {
+    ...newer.career,
+    companies: records(older.career.companies, newer.career.companies),
+    jobs: records(older.career.jobs, newer.career.jobs),
+  }
+  for (const key of ['applications', 'reports', 'resumes']) {
+    merged.career[key] = unionBy([newer.career[key], older.career[key]], (item) => item.id || canonical(item))
+  }
   merged.os = {
     ...newer.os,
-    events: stableSort(unionBy([older.os.events, newer.os.events], (event) => `${event.k}|${event.d}`), 'd').slice(-EVENT_CAP),
+    events: stableSort(unionBy([older.os.events, newer.os.events], (event) => `${event.k}|${event.d}`), 'd'),
     proofs: records(older.os.proofs, newer.os.proofs),
     short: records(older.os.short, newer.os.short),
     daily: records(older.os.daily, newer.os.daily),
+    modes: records(older.os.modes, newer.os.modes),
+    skip: records(older.os.skip, newer.os.skip),
+    focus: records(older.os.focus, newer.os.focus),
   }
   merged.lab = {
-    // Hints and reveals stay with the newer side, so a merge never turns a clean solve into an assisted one or back.
     ...newer.lab,
-    attempts: stableSort(unionBy([older.lab.attempts, newer.lab.attempts], (attempt) => `${attempt.id}|${attempt.at}`), 'at').slice(-ATTEMPT_CAP),
+    attempts: stableSort(unionBy([older.lab.attempts, newer.lab.attempts], canonical), 'at'),
     drafts: records(older.lab.drafts, newer.lab.drafts),
+    draftTimes: records(older.lab.draftTimes, newer.lab.draftTimes),
+    helped: { ...newer.lab.helped },
+    hints: { ...newer.lab.hints },
+    revealed: { ...newer.lab.revealed },
   }
+  // A settings edit on one device must not roll back a more recent lesson or editor on another.
+  for (const [id, lesson] of Object.entries(older.lessons)) {
+    const other = newer.lessons[id]
+    if (other && (lesson.at > other.at || (lesson.at === other.at && lesson.edited > (other.edited || 0)))) merged.lessons[id] = lesson
+  }
+  for (const [id, time] of Object.entries(older.lab.draftTimes)) {
+    if (time <= (newer.lab.draftTimes[id] || 0)) continue
+    merged.lab.draftTimes[id] = time
+    if (Object.hasOwn(older.lab.drafts, id)) merged.lab.drafts[id] = older.lab.drafts[id]
+  }
+  for (const [id, day] of Object.entries(older.lab.helped)) {
+    const other = newer.lab.helped[id]
+    if (other && other > day) continue
+    merged.lab.helped[id] = day
+    merged.lab.hints[id] = Math.max(older.lab.hints[id] || 0, other === day ? newer.lab.hints[id] || 0 : 0)
+    merged.lab.revealed[id] = Boolean(older.lab.revealed[id] || (other === day && newer.lab.revealed[id]))
+  }
+  const sessions = stableSort(unionBy([older.sim.sessions, newer.sim.sessions], (item) => item.id), 'startedAt')
+  // A preference change on the other device is not evidence that an assessment was finished.
+  const panels = [newer.sim.draft, older.sim.draft].filter((draft) => draft && !sessions.some((item) => item.id === draft.id))
+  const mocks = [newer.mockDraft, older.mockDraft].filter((draft) => draft && !merged.mocks.some((item) => item.startedAt === draft.startedAt))
+  if (new Set(panels.map((draft) => draft.id)).size > 1 || new Set(mocks.map((draft) => draft.startedAt)).size > 1)
+    throw new Error('Different interviews are in progress. Export both workspaces and finish one interview before merging.')
+  merged.sim = { ...newer.sim, sessions, draft: panels[0] || null }
+  if (a.mockDraft || b.mockDraft) merged.mockDraft = mocks[0] || null
+  // Reject an over-limit merge before applying it rather than truncating either device's history.
   return { ...validateBackup(merged), active: local.active || null }
 }
 
@@ -136,7 +180,7 @@ export async function fetchRemote(client, userId) {
 // caller pulls and merges first. Another device's write is never overwritten blindly.
 export async function saveRemote(client, userId, state, expected) {
   const body = uploadable(state)
-  if (JSON.stringify(body).length > MAX_BYTES) throw new Error('Your study data is over 10 MB, too large to sync. Export a backup instead.')
+  checkBackupSize(body)
   const fields = 'version, updated_at'
   if (expected == null) {
     const { data, error } = await client.from('user_state').insert({ user_id: userId, state: body }).select(fields).single()

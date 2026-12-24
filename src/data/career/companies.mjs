@@ -1,7 +1,6 @@
 // Target-company directory. Names and categories only, plus CANDIDATE careers URLs that are checked by
 // scripts/verify-careers.mjs (robots.txt respected) and shown as verified only when that check succeeded.
-// Facts that need evidence (India roles at 2-4 years, pay, interview patterns) are not stored here: you add them
-// with sources in the app, or a research pass adds them with sources.
+// Dated job evidence lives in roles.mjs, separate from the directory and the user's own assessments.
 const c = (id, name, category, careers, note = '') => ({ id, name, category, careers, note })
 
 // Stack's default interview-emphasis weights per category. Assumptions for planning, not facts about any company.
@@ -14,6 +13,18 @@ export const DEFAULT_FOCUS = {
 export const CATEGORIES = { product: 'Product', fintech: 'Financial services and fintech', gcc: 'Global capability centre', consulting: 'Consulting and engineering services' }
 
 export const companies = [
+  c('tiger-analytics', 'Tiger Analytics', 'consulting', 'https://www.tigeranalytics.com/about-us/current-openings/'),
+  c('sigmoid', 'Sigmoid', 'consulting', 'https://www.sigmoid.com/careers/current-openings/'),
+  c('tredence', 'Tredence', 'consulting', 'https://www.tredence.com/careers/greatest-of-ai'),
+  c('fractal', 'Fractal Analytics', 'consulting', 'https://fractal.ai/careers/'),
+  c('phdata', 'phData', 'consulting', 'https://www.phdata.io/careers-india/'),
+  c('nielseniq', 'NielsenIQ', 'product', 'https://careers.smartrecruiters.com/NielsenIQ'),
+  c('experian', 'Experian', 'fintech', 'https://careers.smartrecruiters.com/Experian'),
+  c('quantiphi', 'Quantiphi', 'consulting', 'https://quantiphi.com/careers/'),
+  c('exl', 'EXL', 'consulting', 'https://www.exlservice.com/careers'),
+  c('zs', 'ZS', 'consulting', 'https://www.zs.com/careers'),
+  c('celebal', 'Celebal Technologies', 'consulting', 'https://www.celebaltech.com/careers'),
+  c('blue-altair', 'Blue Altair', 'consulting', 'https://www.bluealtair.com/careers'),
   c('amazon', 'Amazon', 'product', 'https://www.amazon.jobs/'),
   c('microsoft', 'Microsoft', 'product', 'https://careers.microsoft.com/'),
   c('google', 'Google', 'product', 'https://www.google.com/about/careers/applications/'),
@@ -36,7 +47,7 @@ export const companies = [
   c('expedia', 'Expedia Group', 'product', 'https://careers.expediagroup.com/'),
   c('indeed', 'Indeed', 'product', 'https://www.indeed.jobs/'),
   c('freshworks', 'Freshworks', 'product', 'https://careers.freshworks.com/'),
-  c('zoho', 'Zoho', 'product', 'https://www.zoho.com/careers.html'),
+  c('zoho', 'Zoho', 'product', 'https://www.zoho.com/careers/'),
   c('postman', 'Postman', 'product', 'https://www.postman.com/company/careers/'),
   c('groww', 'Groww', 'fintech', 'https://groww.in/careers'),
   c('cred', 'CRED', 'fintech', 'https://careers.cred.club/'),
@@ -68,7 +79,7 @@ export const companies = [
   c('mbrdi', 'Mercedes-Benz R&D India', 'gcc', 'https://www.mbrdi.co.in/'),
   c('bosch', 'Bosch', 'gcc', 'https://www.bosch.in/careers/'),
   c('siemens', 'Siemens', 'gcc', 'https://jobs.siemens.com/'),
-  c('schneider', 'Schneider Electric', 'gcc', 'https://careers.se.com/'),
+  c('schneider', 'Schneider Electric', 'gcc', 'https://www.se.com/in/en/about-us/careers/overview/'),
   c('shell', 'Shell', 'gcc', 'https://www.shell.com/careers.html'),
   c('philips', 'Philips', 'gcc', 'https://www.careers.philips.com/'),
   c('astrazeneca', 'AstraZeneca', 'gcc', 'https://careers.astrazeneca.com/'),
@@ -84,8 +95,8 @@ export const companies = [
   c('persistent', 'Persistent Systems', 'consulting', 'https://www.persistent.com/careers/'),
   c('publicis-sapient', 'Publicis Sapient', 'consulting', 'https://careers.publicissapient.com/'),
   c('nagarro', 'Nagarro', 'consulting', 'https://www.nagarro.com/en/careers'),
-  c('globant', 'Globant', 'consulting', 'https://career.globant.com/'),
-  c('ltimindtree', 'LTIMindtree', 'consulting', 'https://www.ltimindtree.com/careers/'),
+  c('globant', 'Globant', 'consulting', 'https://www.globant.com/careers'),
+  c('ltimindtree', 'LTM (LTIMindtree)', 'consulting', 'https://www.ltm.com/careers'),
   c('capgemini', 'Capgemini', 'consulting', 'https://www.capgemini.com/in-en/careers/'),
   c('coforge', 'Coforge', 'consulting', 'https://www.coforge.com/careers'),
 ]

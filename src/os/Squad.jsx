@@ -15,7 +15,7 @@ export default function Squad({ squad: sq, date }) {
           <h1>
             Squad<span className="mint">.</span>
           </h1>
-          <p className="page-subtitle">Friends get notified when you finish a topic, a problem, a project task, a full day or a streak milestone.</p>
+          <p className="page-subtitle">Share study wins with a small group or choose Watch only. Your notes, code and project proof are never sent to the group.</p>
         </div>
       </div>
       {sq.error && (
@@ -77,7 +77,7 @@ function ShareChoice({ value, onChange }) {
       </div>
       <p className="micro">
         {value
-          ? 'Friends see your updates and daily numbers. Notes and proofs never leave this device.'
+          ? 'Friends see completion titles and daily numbers, not notes, code or proofs. Private account sync is separate.'
           : 'You see your friends and get their notifications. Your progress stays private. Friends only see that you are watching.'}
       </p>
     </fieldset>
@@ -86,7 +86,7 @@ function ShareChoice({ value, onChange }) {
 
 function Enter({ sq }) {
   const [name, setName] = useState('')
-  const [share, setShare] = useState(true)
+  const [share, setShare] = useState(false)
   const [squadName, setSquadName] = useState('')
   const [code, setCode] = useState('')
   const who = name.trim()

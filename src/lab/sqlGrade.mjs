@@ -16,8 +16,11 @@ const SHOW_ROWS = 200
 export function normalize(value, oid) {
   if (value === null || value === undefined) return null
   if (NUMERIC.has(oid)) {
-    const number = Number(String(value).replace(/[$,]/g, ''))
-    return Number.isFinite(number) ? number : String(value)
+    const text = String(value).replace(/[$,]/g, '')
+    const number = Number(text)
+    // At this magnitude a JS double can lose more than the grading tolerance.
+    if (Math.abs(number) >= 2 ** 45) return text.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+    return Number.isFinite(number) ? number : text
   }
   if (oid === 16) return value === true || value === 't' || value === 'true'
   if (oid === 1114 || oid === 1184) {
@@ -34,7 +37,7 @@ export const normalizeStored = (value) => (typeof value === 'string' && / 00:00:
 
 export function valuesEqual(a, b) {
   if (a === null || b === null) return a === b
-  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= Math.max(TOLERANCE, Math.abs(b) * 1e-9)
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= TOLERANCE
   return a === b
 }
 const rowsEqual = (a, b) => a.length === b.length && a.every((value, index) => valuesEqual(value, b[index]))
@@ -45,13 +48,28 @@ export function compareResults(expected, got, { ordered = false } = {}) {
   const renamed = names.filter((pair) => pair.got !== undefined && pair.expected.toLowerCase() !== String(pair.got).toLowerCase())
   if (expected.columns.length !== got.columns.length)
     return { passed: false, reason: 'columns', missing: [], extra: [], renamed }
-  const used = new Set()
-  const missing = []
-  for (const row of expected.rows) {
-    const index = got.rows.findIndex((candidate, i) => !used.has(i) && rowsEqual(row, candidate))
-    if (index < 0) missing.push(row)
-    else used.add(index)
+  if (expected.rows.length === got.rows.length && expected.rows.every((row, i) => rowsEqual(row, got.rows[i])))
+    return { passed: true, reason: null, missing: [], extra: [], renamed }
+  const used = new Map()
+  // Two rounded values can both fit one row. Reassign an earlier match before declaring a row missing.
+  const match = (row, seen) => {
+    const free = got.rows.findIndex((candidate, i) => !used.has(i) && rowsEqual(row, candidate))
+    if (free >= 0) {
+      used.set(free, row)
+      return true
+    }
+    for (const [i, previous] of used) {
+      if (seen.has(i) || !rowsEqual(row, got.rows[i])) continue
+      seen.add(i)
+      if (match(previous, seen)) {
+        used.set(i, row)
+        return true
+      }
+    }
+    return false
   }
+  const missing = []
+  for (const row of expected.rows) if (!match(row, new Set())) missing.push(row)
   const extra = got.rows.filter((_, i) => !used.has(i))
   if (missing.length || extra.length) return { passed: false, reason: 'rows', missing, extra, renamed }
   if (ordered) {
@@ -114,7 +132,11 @@ async function outputFor(db, problem, dataset, sql, { twice = false } = {}) {
   await prepare(db, problem, dataset)
   if (problem.kind === 'dml') {
     await db.exec(sql)
-    if (twice) await db.exec(sql)
+    if (twice) {
+      const first = await capture(db, problem.check)
+      await db.exec(sql)
+      return { ...await capture(db, problem.check), first }
+    }
     return capture(db, problem.check)
   }
   return capture(db, sql)
@@ -148,19 +170,32 @@ export function efficiencyNotes(user, reference) {
     if (count > target)
       notes.push({
         id: `scans:${table}`,
-        text: `Your query reads ${table} ${count} times; the reference reads it ${target === 0 ? 'zero times' : target === 1 ? 'once' : `${target} times`}. On a large table every extra read is another full scan.`,
+        text: `The plan has ${count} scan nodes for ${table}; the reference has ${target}. Compare actual rows and buffers before assuming each scan reads the whole table.`,
       })
   }
   if (user.subplans > reference.subplans)
     notes.push({
       id: 'subplan',
-      text: 'Your plan contains a correlated subquery (SubPlan) that runs once per outer row. A join, a window function or a pre-aggregated CTE usually scales better.',
+      text: 'Your plan has additional SubPlan nodes. Check whether work repeats per outer row and compare a join, window or pre-aggregated CTE.',
     })
   return notes
 }
 
-// Runs the learner's SQL on one dataset (the visible one by default) and returns what an editor would show.
-export async function runSql(db, problem, sql, { datasetIndex = 0 } = {}) {
+// One PGlite connection has one lab schema. A navigation can start another request mid-grade.
+const queues = new WeakMap()
+function exclusive(db, operation) {
+  const prior = queues.get(db) || Promise.resolve()
+  const result = prior.then(operation, operation)
+  queues.set(db, result)
+  return result.finally(() => {
+    if (queues.get(db) === result) queues.delete(db)
+  })
+}
+
+export const runSql = (db, problem, sql, options) => exclusive(db, () => runSample(db, problem, sql, options))
+export const gradeSql = (db, problem, sql, options) => exclusive(db, () => grade(db, problem, sql, options))
+
+async function runSample(db, problem, sql, { datasetIndex = 0 } = {}) {
   const started = Date.now()
   try {
     const out = await outputFor(db, problem, problem.datasets[datasetIndex] || problem.datasets[0], sql)
@@ -171,7 +206,7 @@ export async function runSql(db, problem, sql, { datasetIndex = 0 } = {}) {
 }
 
 // Full grading on every dataset, known-mistake matching and an efficiency comparison.
-export async function gradeSql(db, problem, sql, { cache = new Map() } = {}) {
+async function grade(db, problem, sql, { cache = new Map() } = {}) {
   const started = Date.now()
   const twice = problem.kind === 'dml' && Boolean(problem.idempotent)
   const reference = async (key, dataset, text, options) => {
@@ -193,14 +228,17 @@ export async function gradeSql(db, problem, sql, { cache = new Map() } = {}) {
       outputs.push(null)
       continue
     }
-    const result = compareResults(expected, got, { ordered: Boolean(problem.ordered) })
+    const order = { ordered: Boolean(problem.ordered) }
+    const first = twice && compareResults(expected, got.first, order)
+    const firstFailed = twice && !first.passed
+    const result = firstFailed ? first : compareResults(expected, got, order)
     outputs.push(got)
     tests.push({
       ...base,
       passed: result.passed,
       reason: result.reason,
       expectedRows: expected.rows.length,
-      gotRows: got.rows.length,
+      gotRows: (firstFailed ? got.first : got).rows.length,
       expectedColumns: expected.columns.map((column) => column.name),
       gotColumns: got.columns.map((column) => column.name),
       missing: result.missing.slice(0, 10),
@@ -208,6 +246,7 @@ export async function gradeSql(db, problem, sql, { cache = new Map() } = {}) {
       firstWrong: result.firstWrong ?? null,
       renamed: result.renamed,
       ranTwice: twice,
+      firstFailed,
     })
   }
   const failed = tests.map((test, index) => (test.passed ? -1 : index)).filter((index) => index >= 0)
@@ -217,7 +256,9 @@ export async function gradeSql(db, problem, sql, { cache = new Map() } = {}) {
       let same = true
       for (const index of failed) {
         const wrong = await reference(`mistake:${mistake.id}`, problem.datasets[index], mistake.sql, { twice })
-        if (wrong.error || !compareResults(wrong, outputs[index], { ordered: Boolean(problem.ordered) }).passed) {
+        const order = { ordered: Boolean(problem.ordered) }
+        if (wrong.error || !compareResults(wrong, outputs[index], order).passed ||
+          (twice && !compareResults(wrong.first, outputs[index].first, order).passed)) {
           same = false
           break
         }
@@ -229,9 +270,11 @@ export async function gradeSql(db, problem, sql, { cache = new Map() } = {}) {
   let efficiency = []
   if (allPassed && problem.kind !== 'dml') {
     try {
-      efficiency = efficiencyNotes(await planStats(db, problem, sql), await planStats(db, problem, problem.solution))
-    } catch {
-      efficiency = []
+      const plan = await planStats(db, problem, sql)
+      if (plan) efficiency = efficiencyNotes(plan, await planStats(db, problem, problem.solution))
+      else efficiency = [{ id: 'unmeasured', text: 'Use one query so PostgreSQL can compare the execution plan.' }]
+    } catch (error) {
+      efficiency = [{ id: 'unmeasured', text: `Could not compare the query plan: ${error.message}` }]
     }
   }
   const efficient = !problem.requireEfficiency || efficiency.length === 0

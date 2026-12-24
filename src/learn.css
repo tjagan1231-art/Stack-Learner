@@ -23,7 +23,7 @@
   }
   .plan-card {
     background: var(--card);
-    border: 1px solid #3a4a3f;
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 20px;
     display: grid;
@@ -60,7 +60,7 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: conic-gradient(var(--mint) calc(var(--p) * 1%), #2a332d 0);
+    background: conic-gradient(var(--mint) calc(var(--p) * 1%), var(--track) 0);
   }
   .ring span {
     width: 54px;
@@ -86,7 +86,7 @@
     padding: 9px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: #161b18;
+    background: var(--inset);
     font-size: 14px;
   }
   .plan-steps .step-no {
@@ -96,7 +96,7 @@
     display: grid;
     place-items: center;
     font: 12px var(--mono);
-    border: 1px solid #435649;
+    border: 1px solid var(--edge);
     color: var(--mint);
   }
   .plan-steps li.is-done {
@@ -122,14 +122,14 @@
     margin: 4px 0 6px;
   }
   .next-up .why {
-    color: #c9d6cd;
+    color: var(--body-text);
     font-size: 14px;
     line-height: 1.55;
     margin: 0 0 14px;
   }
   .time-picker.compact {
     padding: 12px 14px;
-    border: 1px dashed #3c4a40;
+    border: 1px dashed var(--border);
     border-radius: 8px;
     margin: 0;
   }
@@ -157,7 +157,7 @@
     width: 100%;
     min-height: 44px;
     margin-top: 6px;
-    background: #121613;
+    background: var(--inset);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -180,7 +180,7 @@
     min-width: 0;
   }
   button.stat:hover {
-    border-color: #4b5f51;
+    border-color: var(--edge);
   }
   .stat-label {
     font: 10px var(--mono);
@@ -215,12 +215,12 @@
     text-transform: uppercase;
     padding: 1px 6px;
     border-radius: 4px;
-    background: #3b2a24;
+    background: var(--coral-bg);
     color: var(--peach);
   }
   .tag-good,
   .tag-easy {
-    background: #20372a;
+    background: var(--selected);
     color: var(--green);
   }
   .advice {
@@ -272,7 +272,7 @@
     align-items: center;
     gap: 8px;
     border: 1px solid var(--border);
-    background: #151a17;
+    background: var(--inset);
     color: var(--muted);
     padding: 0 12px;
     font-size: 13px;
@@ -299,7 +299,7 @@
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     background: var(--surface);
-    border: 1px solid #3a4a3f;
+    border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
   }
@@ -334,7 +334,7 @@
     border-radius: 999px;
   }
   .search-filters button.selected {
-    background: #22342a;
+    background: var(--selected);
     border-color: var(--mint);
     color: var(--mint);
   }
@@ -352,7 +352,7 @@
     cursor: pointer;
   }
   .search-results li.active {
-    background: #22342a;
+    background: var(--selected);
   }
   .search-results small {
     color: var(--muted);
@@ -433,10 +433,10 @@
     display: grid;
     place-items: center;
     font: 11px var(--mono);
-    border: 1px solid #435649;
+    border: 1px solid var(--edge);
   }
   .stepper button.seen .dot {
-    background: #22342a;
+    background: var(--selected);
     color: var(--mint);
   }
   .stepper button.active {
@@ -445,12 +445,12 @@
   }
   .stepper button.active .dot {
     background: var(--mint);
-    color: #193624;
+    color: var(--on-accent);
     border-color: var(--mint);
   }
   .stepper-bar {
     height: 3px;
-    background: #2a332d;
+    background: var(--track);
     border-radius: 3px;
     margin-top: 10px;
   }
@@ -490,7 +490,7 @@
   .lesson-step li {
     font-size: 15px;
     line-height: 1.65;
-    color: #dbe5de;
+    color: var(--text);
   }
   .lesson-step .lead {
     font-size: 16px;
@@ -499,8 +499,8 @@
     color: var(--text);
   }
   .callout {
-    border: 1px solid #3a4a3f;
-    background: #18211c;
+    border: 1px solid var(--border);
+    background: var(--inset);
     border-radius: 8px;
     padding: 12px 14px;
     margin: 14px 0;
@@ -508,8 +508,8 @@
     line-height: 1.6;
   }
   .callout.warn {
-    border-color: #5a4638;
-    background: #231c18;
+    border-color: var(--edge);
+    background: var(--coral-bg);
   }
   .callout.takeaway {
     border-color: var(--mint);
@@ -518,7 +518,7 @@
     margin-top: 10px;
   }
   .code-block {
-    background: #0e110f;
+    background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 14px;
@@ -581,7 +581,7 @@
   .note-list textarea {
     width: 100%;
     margin-top: 8px;
-    background: #121613;
+    background: var(--inset);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -613,7 +613,7 @@
   /* ---------- Revision ---------- */
   .revise-card {
     background: var(--card);
-    border: 1px solid #3a4a3f;
+    border: 1px solid var(--border);
     border-left: 4px solid var(--blue);
     border-radius: 12px;
     padding: 20px;
@@ -653,10 +653,10 @@
     font-weight: 400;
   }
   .rate-again {
-    border-color: #6b4a40;
+    border-color: var(--edge);
   }
   .rate-easy {
-    border-color: #3f6a4e;
+    border-color: var(--border);
   }
 
   /* ---------- Progress ---------- */

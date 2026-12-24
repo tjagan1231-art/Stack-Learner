@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { initialState } from '../src/engine.mjs'
 import { sqlProblemById } from '../src/data/lab/sqlProblems.mjs'
-import { problemStats, conceptMastery, labMetrics, recordAttempt, dueReviews, addDays, startLabDay, validateLab } from '../src/lab/mastery.mjs'
+import { problemStats, conceptMastery, labMetrics, recordAttempt, dueReviews, addDays, startLabDay, validateLab, mistakeNotebook, practiceCode, ATTEMPT_CAP } from '../src/lab/mastery.mjs'
 
 const DAY = '2026-12-07'
 const F01 = sqlProblemById['sql-f01']
@@ -16,6 +16,38 @@ const submit = (state, problem, date, status, { hour = 10, ms = 60_000, mistakes
 }
 const pass = (state, problem, date) => recordAttempt(state, problem, { status: 'pass', passed: 3, total: 3, mistakes: [], efficiency: [] }, { ms: 60_000 }, date, at(date, 11))
 const localNoon = (date) => new Date(`${date}T12:00:00`).getTime()
+
+test('a later re-solve starts blank without deleting the saved pass or hiding newer work', () => {
+  const state = pass(initialState(), F01, DAY)
+  state.lab.drafts[F01.id] = F01.solution
+  state.lab.draftTimes[F01.id] = Date.parse(at(DAY, 9))
+  assert.equal(practiceCode(state.lab, F01.id, DAY, '-- start'), F01.solution)
+  assert.equal(practiceCode(state.lab, F01.id, addDays(DAY, 3), '-- start'), '-- start')
+  assert.equal(state.lab.drafts[F01.id], F01.solution)
+  state.lab.draftTimes[F01.id] = Date.parse(at(DAY, 12))
+  state.lab.drafts[F01.id] = 'select another_approach'
+  assert.equal(practiceCode(state.lab, F01.id, addDays(DAY, 3), '-- start'), 'select another_approach')
+})
+
+test('a notebook issue needs an independent correction, disappears from coaching, and reopens on regression', () => {
+  const error = { mistakes: ['strict-boundary'] }
+  let state = submit(initialState(), F01, DAY, 'fail', error)
+  state = submit(state, F01, DAY, 'fail', { ...error, hour: 11 })
+  state = submit(state, F01, DAY, 'pass', { hour: 12, hints: 1 })
+  const tomorrow = addDays(DAY, 1)
+  const open = mistakeNotebook(state.lab, DAY)[0]
+  assert.equal(open.count, 2)
+  assert.equal(open.due, tomorrow)
+  assert.equal(open.resolved, null)
+  state = pass(state, F01, tomorrow)
+  assert.equal(mistakeNotebook(state.lab, tomorrow)[0].resolved, tomorrow)
+  assert.equal(labMetrics(state.lab, tomorrow).repeated.length, 0)
+  assert.equal(labMetrics(state.lab, DAY).repeated.length, 1)
+  state = submit(state, F01, addDays(DAY, 2), 'fail', error)
+  const reopened = mistakeNotebook(state.lab, addDays(DAY, 2))[0]
+  assert.deepEqual(reopened.history, [tomorrow])
+  assert.equal(reopened.resolved, null)
+})
 
 test('help used on an earlier day stops counting, so the next day can be an unassisted pass that ticks the plan', () => {
   const base = initialState()
@@ -35,9 +67,12 @@ test('opening a problem on a new day clears old help and the old clock; assisted
   const lab = { ...initialState().lab, drafts: { [F01.id]: 'SELECT 1', [F02.id]: 'SELECT 2' }, hints: { [F01.id]: 1 }, helped: { [F01.id]: yesterday }, opened: { [F01.id]: localNoon(yesterday), [F02.id]: localNoon(yesterday) } }
   const next = startLabDay(lab, F01.id, DAY, '-- start')
   assert.equal(next.drafts[F01.id], '-- start')
+  assert.equal(validateLab(next).drafts[`${F01.id}:assisted:${yesterday}`], 'SELECT 1')
   assert.equal(next.hints[F01.id], undefined)
   assert.equal(next.helped[F01.id], undefined)
   assert.equal(next.opened[F01.id], undefined)
+  const updated = { ...lab, draftTimes: { [F01.id]: localNoon(DAY) } }
+  assert.equal(startLabDay(updated, F01.id, DAY, '-- start').drafts[F01.id], 'SELECT 1', 'a newer edit is not yesterday’s assisted draft')
   const clockOnly = startLabDay(next, F02.id, DAY, '-- start')
   assert.equal(clockOnly.drafts[F02.id], 'SELECT 2', 'unassisted work keeps its draft')
   assert.equal(clockOnly.opened[F02.id], undefined)
@@ -111,4 +146,38 @@ test('metrics report first-attempt accuracy, repeated mistakes and overdue re-so
   assert.equal(metrics.repeated[0].count, 2)
   assert.equal(metrics.overdue, 1)
   assert.ok(metrics.weak.some((item) => item.id === 'select-filter'))
+})
+
+test('one day cannot earn a spaced re-solve; conditional aggregation needs depth and delayed recall', () => {
+  const easy = sqlProblemById['sql-f04']
+  const medium = sqlProblemById['sql-i08']
+  const hard = sqlProblemById['sql-a04']
+  let state = pass(pass(initialState(), easy, DAY), easy, DAY)
+  assert.ok(!state.os.events.some(({ k }) => k.startsWith('lr:')))
+  assert.equal(problemStats(state.lab, easy.id).due, addDays(DAY, 3))
+  state = pass(state, medium, DAY)
+  const score = (days) => conceptMastery(state.lab, 'conditional-agg', addDays(DAY, days)).score
+  assert.equal(score(0), 75)
+  state = pass(state, hard, DAY)
+  assert.equal(score(0), 90)
+  state = pass(state, easy, addDays(DAY, 7))
+  assert.equal(score(7), 100)
+  state = submit(state, hard, addDays(DAY, 8), 'fail')
+  assert.equal(score(8), 90)
+  assert.equal(score(66), 100)
+  assert.equal(score(67), 50)
+})
+
+test('history limits reject a new snapshot instead of displacing the oldest evidence', () => {
+  const code = ' '.repeat(6200) + F01.solution
+  const state = recordAttempt(initialState(), F01, { status: 'pass', passed: 3, total: 3 }, { code }, DAY, at(DAY))
+  assert.equal(validateLab(state.lab).attempts[0].code, code)
+  const item = state.lab.attempts[0]
+  for (const invalid of [{ d: '2026-13-32' }, { ms: -1 }, { passed: 1 }, { at: 'not a timestamp' }])
+    assert.throws(() => validateLab({ attempts: [{ ...item, ...invalid }] }), /lab attempt/)
+  state.lab.attempts = [item, ...Array(ATTEMPT_CAP - 1).fill({ ...item, code: '', id: F02.id })]
+  const candidate = pass(state, F02, addDays(DAY, 1))
+  assert.throws(() => validateLab(candidate.lab), /Too many lab attempts/)
+  assert.equal(state.lab.attempts[0].code, code)
+  assert.equal(candidate.lab.attempts[0].code, code)
 })

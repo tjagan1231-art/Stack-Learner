@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { CalendarDays, ChevronDown } from 'lucide-react'
 import { mondayOf } from '../engine.mjs'
-import { planFor, indexEvents, blockDone, minutesOn, HORIZON, TRACK_SHARE } from './engine.mjs'
+import { planFor, indexEvents, blockDone, minutesOn, HORIZON, TRACK_SHARE, SESSION_SHARE } from './engine.mjs'
+import { phaseOf } from './learn.mjs'
 import { describe, skillName } from './describe.mjs'
 import { unitById } from '../data/os/units.mjs'
 import { actionsFor } from './actions.mjs'
@@ -23,9 +24,13 @@ export default function Path({ state, setState, date, navigate }) {
     weeks.at(-1).days.push(day)
   }
   const totals = {}
+  const sessions = {}
   for (const day of plan.days)
     for (const block of day.blocks) {
-      const key = skillOf(block) || (block.kind === 'project' ? 'project' : block.kind === 'mock' ? 'mock' : 'review')
+      if (block.extra) continue
+      const phase = phaseOf(block)
+      sessions[phase] = (sessions[phase] || 0) + block.minutes
+      const key = skillOf(block) || (block.kind === 'project' ? 'project' : phase === 'interview' ? 'mock' : 'review')
       totals[key] = (totals[key] || 0) + block.minutes
     }
   const all = Object.values(totals).reduce((sum, value) => sum + value, 0)
@@ -42,6 +47,17 @@ export default function Path({ state, setState, date, navigate }) {
         </div>
       </div>
       <section className="panel" aria-labelledby="split-title">
+        <h2>Practice mix</h2>
+        <p className="hint">Planned minutes, not time tracked. The advanced tracks start from a suggested mix, then adjust for available time, prerequisites and review needs. Each block counts once.</p>
+        <ul className="split-list">
+          {Object.entries(SESSION_SHARE).map(([key, share]) => (
+            <li key={key}>
+              <span>{{ practice: 'Coding', build: 'Projects', learn: 'Concepts', interview: 'Interview', revise: 'Revision' }[key]}</span>
+              <Meter value={all ? ((sessions[key] || 0) / all) * 100 : 0} label={`${key} session share`} />
+              <small>{sessions[key] || 0} min · guide {Math.round(share * 100)}%</small>
+            </li>
+          ))}
+        </ul>
         <p className="eyebrow">WHERE THE NEXT {HORIZON} DAYS GO</p>
         <h2 id="split-title">Time by skill</h2>
         <ul className="split-list">
@@ -96,7 +112,7 @@ export default function Path({ state, setState, date, navigate }) {
                   <span className="day-chips">
                     {day.blocks.map((block, index) => {
                       const info = describe(block, ix.has)
-                      const done = day.date === date && blockDone(block, ix, date)
+                      const done = day.date === date && blockDone(block, ix, date, state)
                       return (
                         <span key={index} className={`day-chip kind-${block.kind} ${done ? 'done' : ''}`}>
                           {info.label}: {info.title.replace(/^(DSA|SQL): /, '')}
@@ -111,7 +127,7 @@ export default function Path({ state, setState, date, navigate }) {
                 {isOpen && (
                   <div className="day-body">
                     {day.blocks.map((block, index) => (
-                      <BlockCard key={index} block={block} ix={ix} date={date} actions={actions} navigate={navigate} done={blockDone(block, ix, date)} proofs={os.proofs} />
+                      <BlockCard key={index} block={block} ix={ix} date={date} actions={actions} navigate={navigate} done={day.date === date && blockDone(block, ix, date, state)} proofs={os.proofs} lab={state.lab} />
                     ))}
                   </div>
                 )}

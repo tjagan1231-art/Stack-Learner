@@ -5,7 +5,7 @@ import { dsaDays } from '../data/os/dsa.mjs'
 import { sqlDays } from '../data/os/sql.mjs'
 import { taskById, projectMeta } from '../data/os/projectTasks.mjs'
 import { resources, watchFor, kits, SKILLS } from '../data/os/resources.mjs'
-import { MOCKS, problemIndex, coreProblems } from './engine.mjs'
+import { MOCKS, problemIndex, coreProblems, recallTarget } from './engine.mjs'
 import { labProblemById } from '../lab/mastery.mjs'
 import { conceptById } from '../data/lab/concepts.mjs'
 
@@ -26,7 +26,7 @@ export function describe(block, has = () => false) {
         tier: 'must',
         why: block.review
           ? 'Spaced re-solve from a blank editor. Solving again after a gap is what makes the pattern available in an interview.'
-          : `${problem.difficulty} · ${problem.concepts.map((id) => conceptById[id]?.name || id).join(', ')}. Graded against hidden tests, so it counts as evidence.`,
+          : `Practise ${problem.concepts.map((id) => conceptById[id]?.name || id).join(', ')}. Pass hidden tests without help to complete this step.`,
         minutes: block.minutes,
         resource: null,
         problem: { title: problem.prompt },
@@ -113,7 +113,7 @@ export function describe(block, has = () => false) {
         why: 'Spaced revision: each lesson comes back after 1, 3, 7, 14, 30 and 60 days while you recall it well, and sooner when you do not.',
         minutes: block.minutes,
         resource: unit ? resources[unit.read[0]] : null,
-        problem: { title: unit ? `From memory: ${unit.check}` : 'Rate 10 recall cards in Interview > Recall.' },
+        problem: { title: unit ? `From memory: ${unit.check}` : `Rate ${recallTarget(block)} cards in Interview > Recall.` },
         mastered: 'You answered from memory and rated it honestly.',
       }
     }
@@ -138,7 +138,7 @@ export function describe(block, has = () => false) {
         title: `${meta.code}: ${task.title}`,
         tier: 'must',
         why: `${meta.name} (${meta.stack}). A shipped project is proof, not a claim.`,
-        minutes: chunk.minutes,
+        minutes: block.minutes,
         resource: null,
         problem: { title: step ? `Next step: ${step}` : task.deliverable },
         mastered: `Proof: ${task.proof}`,
@@ -147,21 +147,21 @@ export function describe(block, has = () => false) {
     case 'drill':
       return {
         label: 'Interview drill',
-        title: 'Say 10 answers out loud',
+        title: `Say ${recallTarget(block)} answers out loud`,
         tier: 'must',
         why: 'Explaining out loud is a separate skill from knowing; it is what interviews test.',
         minutes: block.minutes,
         resource: null,
-        problem: { title: 'Interview > Recall: rate 10 cards honestly.' },
+        problem: { title: `Interview > Recall: rate ${recallTarget(block)} cards honestly.` },
         mastered: 'Most cards rated Good or Easy.',
       }
     case 'mock': {
       const mock = MOCKS.find((item) => item.id === block.mockId)
       return {
         label: 'Mock interview',
-        title: mock.title,
+        title: `Timed self-mock: ${mock.title}`,
         tier: 'must',
-        why: 'Mocks expose gaps that studying hides, and lower anxiety for the real interview.',
+        why: 'Write your answers, compare them with the examples and save your rubric. Coding in the mock panel is graded separately.',
         minutes: block.minutes,
         resource: null,
         problem: { title: mock.focus },

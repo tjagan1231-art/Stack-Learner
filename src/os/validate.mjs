@@ -1,11 +1,21 @@
 // Validation for state.os (kept separate so src/engine.mjs can import it without a circular dependency).
 import { taskById } from '../data/os/projectTasks.mjs'
+import { validDate as date } from '../validation.mjs'
 
-export const emptyOs = () => ({ events: [], proofs: {}, short: {}, daily: {}, skip: {}, focus: {}, interviewMode: false })
+export const SESSION_MODES = {
+  balanced: 'Balanced',
+  practice: 'Quick practice',
+  deep: 'Deep work',
+  review: 'Revision only',
+  interview: 'Interview rehearsal',
+  light: 'Low energy',
+  restart: 'Fresh start',
+}
+
+export const emptyOs = () => ({ events: [], proofs: {}, short: {}, daily: {}, skip: {}, focus: {}, modes: {}, interviewMode: false })
 
 export function validateOs(value) {
   const record = (item) => item && typeof item === 'object' && !Array.isArray(item)
-  const date = (item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)
   if (!record(value) || !Array.isArray(value.events) || !record(value.proofs) || !record(value.short) || typeof value.interviewMode !== 'boolean')
     throw new Error('Invalid learning OS data.')
   if (value.events.length > 20_000) throw new Error('Too many learning OS events.')
@@ -24,5 +34,7 @@ export function validateOs(value) {
     throw new Error('Invalid skipped plan items.')
   if (value.focus !== undefined && (!record(value.focus) || !Object.entries(value.focus).every(([key, skill]) => date(key) && (skill === null || (typeof skill === 'string' && skill.length <= 30)))))
     throw new Error('Invalid focus skill.')
-  return { ...value, daily: value.daily || {}, skip: value.skip || {}, focus: value.focus || {} }
+  if (value.modes !== undefined && (!record(value.modes) || !Object.entries(value.modes).every(([key, mode]) => date(key) && typeof mode === 'string' && Object.hasOwn(SESSION_MODES, mode))))
+    throw new Error('Invalid daily session mode.')
+  return { ...value, daily: value.daily || {}, skip: value.skip || {}, focus: value.focus || {}, modes: value.modes || {} }
 }

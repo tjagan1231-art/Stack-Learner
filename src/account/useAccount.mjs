@@ -2,6 +2,7 @@
 // study state in step with the cloud copy. All decisions live in auth.mjs and sync.mjs.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { initialState } from '../engine.mjs'
+import { withBadgeHistory } from '../os/achievements.mjs'
 import { downloadBackup } from '../store.mjs'
 import { CONFIG_EVENT, configProblem, connect, hasStoredSession, isNetwork, readConfig, readJson, storeConfig, writeJson } from '../supabaseClient.mjs'
 import * as auth from './auth.mjs'
@@ -45,7 +46,7 @@ const linkNotice = (link, signedIn) => {
   }
 }
 
-export function useAccount(state, setState, onLink) {
+export function useAccount(state, setState, onLink, storageError) {
   const [config, setConfig] = useState(readConfig)
   const [link] = useState(readLink)
   const [wanted, setWanted] = useState(() => hasStoredSession() || Boolean(link.kind || link.code || link.error))
@@ -69,10 +70,13 @@ export function useAccount(state, setState, onLink) {
   const pendingSince = useRef(null)
   const running = useRef(null)
   const again = useRef(false)
+  const paused = useRef(false)
   const syncRef = useRef(null)
   const onLinkRef = useRef(onLink)
+  const blocked = useRef(false)
   useEffect(() => {
     onLinkRef.current = onLink
+    blocked.current = Boolean(storageError)
   })
 
   useEffect(() => {
@@ -95,6 +99,15 @@ export function useAccount(state, setState, onLink) {
         clientRef.current = next
         subscription = next.auth.onAuthStateChange((event, session) => {
           const account = auth.accountOf(session?.user)
+          if (userRef.current?.id !== account?.id) {
+            clearTimeout(timer.current)
+            pendingSince.current = null
+            paused.current = false
+            setPhase('off')
+            setConflict(null)
+            setSyncedAt(null)
+            setSyncError('')
+          }
           userRef.current = account
           setUser((current) => (current?.id === account?.id && current?.anonymous === account?.anonymous && current?.needsPassword === account?.needsPassword && current?.pendingEmail === account?.pendingEmail ? current : account))
           if (event === 'PASSWORD_RECOVERY') {
@@ -149,6 +162,7 @@ export function useAccount(state, setState, onLink) {
       const supabase = clientRef.current
       const current = userRef.current
       if (!supabase || !current || current.anonymous || !stateRef.current) return
+      if (paused.current || blocked.current) return false
       if (navigator.onLine === false) {
         setPhase('offline')
         return
@@ -157,36 +171,52 @@ export function useAccount(state, setState, onLink) {
         again.current = mode === 'pull' ? 'pull' : again.current || 'push'
         return running.current
       }
-      const work = (async () => {
+      const work = Promise.resolve().then(async () => {
         setPhase('syncing')
         try {
           let pull = mode !== 'push'
+          let confirmed = false
           for (let tries = 0; tries < 4; tries += 1) {
+            if (userRef.current?.id !== current.id || blocked.current) return false
             const meta = readJson(META_KEY)
             const mine = meta?.user === current.id ? meta : null
             const dirty = Boolean(mine?.dirty)
-            if (!pull && mine && !dirty) break
+            if (!pull && mine && !dirty) {
+              confirmed = true
+              break
+            }
             const startSeq = seq.current
             let remote = null
             let plan = 'upload'
             if (pull || !mine) {
               remote = await fetchRemote(supabase, current.id)
+              if (userRef.current?.id !== current.id || blocked.current) return false
               if (seq.current !== startSeq) continue
+              if (meta?.user && !mine) {
+                paused.current = true
+                setConflict({ user: current.id, remote, differentOwner: true })
+                setPhase('choice')
+                return false
+              }
               plan = planPull({ userId: current.id, meta: mine, local: stateRef.current, remote, dirty })
             } else remote = { version: mine.version }
-            if (plan === 'none') break
-            if (plan === 'adopt') {
-              remember(current.id, remote, false)
+            if (plan === 'none' || plan === 'adopt') {
+              if (plan === 'adopt') remember(current.id, remote, false)
+              confirmed = true
               break
             }
             if (plan === 'ask') {
+              paused.current = true
               setConflict({ user: current.id, remote, local: summary(stateRef.current), cloud: summary(remote.state) })
               setPhase('choice')
               return
             }
             if (plan === 'take') {
-              apply({ ...remote.state, active: stateRef.current.active || null })
+              const local = stateRef.current
+              const incoming = mine ? withBadgeHistory(remote.state, local, remote.state) : remote.state
+              apply({ ...incoming, active: local.active || null })
               remember(current.id, remote, false)
+              confirmed = true
               break
             }
             let next = stateRef.current
@@ -195,22 +225,32 @@ export function useAccount(state, setState, onLink) {
               apply(next)
             }
             const saved = await saveRemote(supabase, current.id, next, remote?.version ?? null)
+            if (userRef.current?.id !== current.id) return false
             if (saved.conflict) {
               pull = true
               continue
             }
             remember(current.id, saved, seq.current !== startSeq)
+            if (seq.current !== startSeq) {
+              setPhase('pending')
+              return false
+            }
+            confirmed = true
             break
           }
+          if (!confirmed) throw new Error('Progress changed during sync. Your edits are still on this device. Try Sync now again.')
           setPhase('synced')
           setSyncedAt(Date.now())
           setSyncError('')
+          return true
         } catch (problem) {
+          if (userRef.current?.id !== current.id) return false
           if (isNetwork(problem) || navigator.onLine === false) setPhase('offline')
           else {
             setPhase('error')
             setSyncError(syncMessage(problem))
           }
+          return false
         } finally {
           running.current = null
           const queued = again.current
@@ -219,7 +259,7 @@ export function useAccount(state, setState, onLink) {
             setTimeout(() => syncRef.current?.(queued), 0)
           }
         }
-      })()
+      })
       running.current = work
       return work
     },
@@ -231,7 +271,8 @@ export function useAccount(state, setState, onLink) {
 
   const schedule = useCallback(() => {
     const current = userRef.current
-    if (!current || current.anonymous) return
+    if (!current || current.anonymous || paused.current) return
+    setPhase((phase) => phase.startsWith('choice') ? phase : navigator.onLine === false ? 'offline' : 'pending')
     const now = Date.now()
     pendingSince.current ??= now
     clearTimeout(timer.current)
@@ -266,7 +307,9 @@ export function useAccount(state, setState, onLink) {
     const first = setTimeout(() => sync('pull'), 0)
     const visible = () => document.visibilityState === 'visible' && sync('pull')
     const online = () => sync('pull')
-    const offline = () => setPhase('offline')
+    const offline = () => {
+      if (!paused.current) setPhase('offline')
+    }
     document.addEventListener('visibilitychange', visible)
     window.addEventListener('online', online)
     window.addEventListener('offline', offline)
@@ -314,6 +357,7 @@ export function useAccount(state, setState, onLink) {
     error,
     message,
     ready,
+    checkingHistory: Boolean(config && wanted && !ready && !error) || (signedIn && (phase === 'off' || phase === 'syncing')),
     dismissNotice: () => setNotice(null),
     clearFeedback() {
       setError('')
@@ -350,15 +394,41 @@ export function useAccount(state, setState, onLink) {
       if (done) setRecovery(false)
       return done
     },
-    syncNow: () => sync('pull'),
+    syncNow: () => {
+      paused.current = false
+      return sync('pull')
+    },
     async choose(choice) {
       const pending = conflict
       const current = userRef.current
-      if (!pending || !current) return
+      if (!pending || !current || pending.user !== current.id) return
       const local = stateRef.current
+      if (pending.differentOwner) {
+        downloadBackup(local)
+        const incoming = pending.remote?.state || initialState()
+        apply(incoming)
+        paused.current = false
+        setConflict(null)
+        if (pending.remote) {
+          remember(current.id, pending.remote, false)
+          setSyncedAt(Date.now())
+          setPhase('synced')
+        } else {
+          localStorage.removeItem(META_KEY)
+          await sync('pull')
+        }
+        return
+      }
       // Replacing this device's copy is safe to undo: the old copy is downloaded first.
       if (choice === 'account') downloadBackup(local)
-      const result = resolveChoice(choice, local, pending.remote, times(pending.remote))
+      let result
+      try {
+        result = resolveChoice(choice, local, pending.remote, times(pending.remote))
+      } catch (problem) {
+        setSyncError(syncMessage(problem))
+        return false
+      }
+      paused.current = false
       setConflict(null)
       if (result.state !== local) apply(result.state)
       remember(current.id, pending.remote, result.upload)
@@ -374,8 +444,11 @@ export function useAccount(state, setState, onLink) {
     },
     async signOut({ wipe }) {
       const meta = readJson(META_KEY)
-      // Send unsynced work first, so nothing is lost if this device is then cleared.
-      if (meta?.dirty && navigator.onLine !== false) await sync('push')
+      if (wipe && (navigator.onLine === false || meta?.user !== user.id || !(await sync('pull')) || readJson(META_KEY)?.dirty)) {
+        setError('Could not confirm the cloud copy. Sync first or sign out and keep your study data here.')
+        return false
+      }
+      if (!wipe && meta?.user === user.id && meta.dirty && navigator.onLine !== false) await sync('push')
       const done = await run((supabase) => auth.signOut(supabase))
       if (!done) return false
       clearTimeout(timer.current)

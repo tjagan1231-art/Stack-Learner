@@ -1,13 +1,13 @@
 // Evidence-based mastery for SQL and Python Lab work. Pure functions over state.lab (no React, no storage).
 // state.lab = { attempts: [...], drafts: {id: code}, hints: {id: count}, revealed: {id: true}, helped: {id: date}, opened: {id: epochMs} }
 // An attempt is { id, skill, d, at, status, passed, total, hints, revealed, ms, mistakes, efficient, complexity, review, code? }.
-import { sqlProblems, sqlProblemById } from '../data/lab/sqlProblems.mjs'
-import { pyProblems, pyProblemById } from '../data/lab/pyProblems.mjs'
+import { catalog } from './catalog.mjs'
 import { concepts, conceptById } from '../data/lab/concepts.mjs'
+import { validDate as date } from '../validation.mjs'
 
-export const labProblems = [...sqlProblems, ...pyProblems]
-export const labProblemById = { ...sqlProblemById, ...pyProblemById }
-export const emptyLab = () => ({ attempts: [], drafts: {}, hints: {}, revealed: {}, helped: {}, opened: {} })
+export const labProblems = catalog
+export const labProblemById = Object.fromEntries(catalog.map((problem) => [problem.id, problem]))
+export const emptyLab = () => ({ attempts: [], drafts: {}, draftTimes: {}, hints: {}, revealed: {}, helped: {}, opened: {} })
 
 export const MASTERY = [
   { id: 'not-started', label: 'Not started', score: 0 },
@@ -22,14 +22,14 @@ export const MASTERY_RULES = [
   'Learning: you attempted a problem in this concept.',
   'Practising: you passed one, possibly with hints or after seeing the solution.',
   'Developing: you passed one independently (no hints, no solution).',
-  'Interview capable: two independent passes on different problems (one if the concept has only one), one of them inside the time limit, and at least half of your first attempts correct.',
-  'Production capable: also an independent pass on an advanced problem in the concept (or, if there is none, a first-attempt pass on a Medium or Hard one).',
+  'Interview capable: two independent passes on different problems (one for a single-problem core concept), one of them inside the time limit, and at least half of your first attempts correct.',
+  'Production capable: also an independent pass on an advanced problem in the concept (or, if the core track has none, a first-attempt pass on a Medium or Hard one). These are practice levels, not work or interview predictions.',
   'Strong mastery: also an independent re-solve at least 7 days after you first solved it, and no regression (a failed attempt on a problem you had solved) in the last 30 days.',
   'Stale: no independent pass for 60 days caps the concept at Developing until you re-solve.',
 ]
 const REVIEW_STEPS = [3, 7, 21, 60]
 const STALE_DAYS = 60
-const ATTEMPT_CAP = 3000
+export const ATTEMPT_CAP = 3000
 
 const dayMs = 86_400_000
 const toTime = (date) => Date.parse(`${date}T12:00:00Z`)
@@ -50,7 +50,22 @@ export function activeHelp(lab, problemId, date) {
   const opened = lab?.opened?.[problemId]
   const day = lab?.helped?.[problemId] || (Number.isFinite(opened) ? localDay(opened) : null)
   const current = Boolean(day && day >= date)
-  return { hints: current ? hints : 0, revealed: current && revealed, stale: !current && (hints > 0 || revealed) }
+  return { day, hints: current ? hints : 0, revealed: current && revealed, stale: !current && (hints > 0 || revealed) }
+}
+
+const newerDraft = (lab, id, help) => help.day && lab.draftTimes?.[id] && localDay(lab.draftTimes[id]) > help.day
+export const assistedPrefix = (problemId) => `${problemId}:assisted:`
+
+// A completed solution is not an unfinished draft. Keep the saved copy, but don't prefill a later test.
+export function practiceCode(lab, problemId, date, starter) {
+  const draft = lab.drafts[problemId]
+  const help = activeHelp(lab, problemId, date)
+  if (draft === undefined || (help.stale && !newerDraft(lab, problemId, help))) return starter
+  const last = lab.attempts.findLast((item) => item.id === problemId)
+  if (last?.status !== 'pass' || last.d >= date) return draft
+  const edited = lab.draftTimes?.[problemId]
+  if (edited ? edited > Date.parse(last.at) : last.code !== draft) return draft
+  return starter
 }
 
 // Run when a problem is opened. Help from an earlier day is cleared and the editor starts blank, so a fresh attempt can
@@ -61,14 +76,34 @@ export function startLabDay(lab, problemId, date, starter) {
   const oldClock = Number.isFinite(opened) && localDay(opened) < date
   if (!help.stale && !oldClock) return lab
   const without = (record) => Object.fromEntries(Object.entries(record || {}).filter(([key]) => key !== problemId))
-  const next = { ...lab, opened: without(lab.opened) }
+  const next = { ...lab, opened: oldClock ? without(lab.opened) : lab.opened }
   if (!help.stale) return next
-  return { ...next, hints: without(lab.hints), revealed: without(lab.revealed), helped: without(lab.helped), drafts: { ...lab.drafts, [problemId]: starter } }
+  const reset = { ...next, hints: without(lab.hints), revealed: without(lab.revealed), helped: without(lab.helped) }
+  if (newerDraft(lab, problemId, help)) return reset
+  const draft = lab.drafts[problemId]
+  const drafts = { ...lab.drafts, [problemId]: starter }
+  if (draft?.trim() && draft !== starter) drafts[assistedPrefix(problemId) + (help.day || 'previous session')] = draft
+  return { ...reset, draftTimes: without(lab.draftTimes), drafts }
+}
+
+// The planner asks about every problem on multiple dates. Index each immutable attempt log just once.
+const attemptsByProblem = new WeakMap()
+function groupedAttempts(attempts) {
+  if (!attemptsByProblem.has(attempts)) {
+    const groups = new Map()
+    for (const attempt of attempts) {
+      if (!groups.has(attempt.id)) groups.set(attempt.id, [])
+      groups.get(attempt.id).push(attempt)
+    }
+    for (const items of groups.values()) items.sort(byTime)
+    attemptsByProblem.set(attempts, groups)
+  }
+  return attemptsByProblem.get(attempts)
 }
 
 export function problemStats(lab, problemId, asOf = '9999-12-31') {
   const problem = labProblemById[problemId]
-  const attempts = (lab?.attempts || []).filter((attempt) => attempt.id === problemId && attempt.d <= asOf).sort(byTime)
+  const attempts = (groupedAttempts(lab?.attempts || []).get(problemId) || []).filter((attempt) => attempt.d <= asOf)
   const passes = attempts.filter((attempt) => attempt.status === 'pass')
   const independent = attempts.filter(independentPass)
   const limit = (problem?.minutes || 30) * 60_000
@@ -113,6 +148,7 @@ export function problemStats(lab, problemId, asOf = '9999-12-31') {
 export function conceptMastery(lab, conceptId, asOf = '9999-12-31') {
   const concept = conceptById[conceptId]
   const problems = labProblems.filter((problem) => problem.concepts.includes(conceptId))
+  const core = problems.filter((problem) => !problem.extension)
   const stats = problems.map((problem) => ({ problem, ...problemStats(lab, problem.id, asOf) }))
   const attempted = stats.filter((item) => item.attempts > 0)
   const independent = stats.filter((item) => item.independent > 0)
@@ -121,8 +157,8 @@ export function conceptMastery(lab, conceptId, asOf = '9999-12-31') {
   if (attempted.length) level = 1
   if (stats.some((item) => item.passes > 0)) level = 2
   if (independent.length) level = 3
-  if (level === 3 && independent.length >= Math.min(2, problems.length) && stats.some((item) => item.timed > 0) && firstAccuracy >= 0.5) level = 4
-  const hasAdvanced = problems.some((problem) => problem.level === 'advanced')
+  if (level === 3 && independent.length >= Math.min(2, core.length || problems.length) && stats.some((item) => item.timed > 0) && firstAccuracy >= 0.5) level = 4
+  const hasAdvanced = core.some((problem) => problem.level === 'advanced')
   const deepProof = hasAdvanced
     ? independent.some((item) => item.problem.level === 'advanced')
     : independent.some((item) => item.firstPassed && item.problem.difficulty !== 'Easy')
@@ -130,7 +166,7 @@ export function conceptMastery(lab, conceptId, asOf = '9999-12-31') {
   const regressed = stats.some((item) => item.regression && daysBetween(item.regression, asOf) <= 30)
   if (level === 5 && stats.some((item) => item.resolved) && !regressed) level = 6
   const lastIndependent = independent.map((item) => item.lastIndependent).sort().at(-1) || null
-  const stale = Boolean(lastIndependent && asOf !== '9999-12-31' && daysBetween(lastIndependent, asOf) > STALE_DAYS)
+  const stale = Boolean(lastIndependent && asOf !== '9999-12-31' && daysBetween(lastIndependent, asOf) >= STALE_DAYS)
   if (stale && level > 3) level = 3
   return {
     id: conceptId,
@@ -167,30 +203,76 @@ export function dueReviews(lab, asOf, skill = null) {
 }
 
 // Problems to learn next for a skill: ones you started but have not solved independently, then untouched ones in order.
-export function nextProblems(lab, skill, asOf = '9999-12-31') {
+export function nextProblems(lab, skill, asOf = '9999-12-31', level = 'intermediate') {
   const list = labProblems.filter((problem) => problem.skill === skill).map((problem) => ({ problem, ...problemStats(lab, problem.id, asOf) }))
   const open = list.filter((item) => !item.solved)
+  const accelerated = level === 'advanced' || level === 'expert'
+  if (accelerated) {
+    const first = level === 'expert' ? 'advanced' : 'intermediate'
+    const known = new Set(list.filter((item) => item.solved).flatMap((item) => item.problem.concepts))
+    const priority = ({ problem, attempts }) => {
+      if (attempts) return 0
+      if (problem.concepts.every((id) => known.has(id)) && problem.level === 'foundation') return 4
+      return problem.level === first ? 1 : problem.level === 'foundation' ? 3 : 2
+    }
+    open.sort((a, b) => priority(a) - priority(b))
+    return open.map((item) => item.problem)
+  }
   return [...open.filter((item) => item.attempts > 0), ...open.filter((item) => item.attempts === 0)].map((item) => item.problem)
+}
+
+export function mistakeNotebook(lab, asOf) {
+  const entries = []
+  for (const [id, attempts] of groupedAttempts(lab.attempts)) {
+    const problem = labProblemById[id]
+    if (!problem) continue
+    const issues = new Map()
+    for (const attempt of attempts) {
+      if (attempt.d > asOf) continue
+      if (independentPass(attempt)) {
+        for (const entry of issues.values()) if (!entry.resolved) {
+          entry.resolved = attempt.d
+          if (entry.count >= 2 && problem.mistakes.some((mistake) => mistake.id === entry.kind)) entry.repeatedFix = true
+          entry.history.push(attempt.d)
+        }
+      } else if (attempt.status !== 'pass') {
+        const kinds = attempt.mistakes.length ? attempt.mistakes : [attempt.status === 'error' ? 'execution' : 'output']
+        for (const kind of kinds) {
+          const failure = problem.mistakes.find((item) => item.id === kind)
+          const issue = issues.get(kind) || {
+            problem, kind, count: 0, history: [],
+            label: failure?.label || (kind === 'execution' ? 'Execution error' : 'Test did not pass'),
+            reason: failure?.explain || (kind === 'execution' ? 'The code did not run to completion. Check the first reported error and reproduce it on the smallest input.' : 'A test or execution-plan check failed. Compare your output with the contract before changing the implementation.'),
+          }
+          issue.count++
+          issue.last = attempt.d
+          issue.resolved = null
+          issues.set(kind, issue)
+        }
+      }
+    }
+    const stats = problemStats(lab, id, asOf)
+    for (const entry of issues.values()) {
+      entry.due = entry.resolved ? stats.due : addDays(entry.last, 1)
+      entries.push(entry)
+    }
+  }
+  return entries.sort((a, b) => Number(Boolean(a.resolved)) - Number(Boolean(b.resolved)) || b.count - a.count || b.last.localeCompare(a.last))
+}
+
+export function transferProblem(lab, problem, date, easier = false) {
+  const matches = labProblems.filter((item) => item.skill === problem.skill && item.id !== problem.id && item.concepts.some((id) => problem.concepts.includes(id)))
+  const unseen = matches.filter((item) => !problemStats(lab, item.id, date).attempts)
+  const rank = (item) => item.concepts.filter((id) => problem.concepts.includes(id)).length
+  return unseen.sort((a, b) => (easier ? a.minutes - b.minutes : 0) || rank(b) - rank(a) || a.minutes - b.minutes)[0]
 }
 
 export function labMetrics(lab, asOf = '9999-12-31') {
   const stats = labProblems.map((problem) => ({ problem, ...problemStats(lab, problem.id, asOf) }))
   const attempted = stats.filter((item) => item.attempts > 0)
-  const mistakeCounts = new Map()
-  for (const attempt of lab?.attempts || [])
-    for (const id of attempt.mistakes || []) {
-      const key = `${attempt.id}:${id}`
-      mistakeCounts.set(key, (mistakeCounts.get(key) || 0) + 1)
-    }
-  const repeated = [...mistakeCounts.entries()]
-    .filter(([, count]) => count >= 2)
-    .map(([key, count]) => {
-      const [problemId, mistakeId] = key.split(':')
-      const problem = labProblemById[problemId]
-      const mistake = problem?.mistakes.find((item) => item.id === mistakeId)
-      return { problemId, mistakeId, count, label: mistake?.label || mistakeId, title: problem?.title || problemId }
-    })
-    .sort((a, b) => b.count - a.count)
+  const repeated = mistakeNotebook(lab || emptyLab(), asOf)
+    .filter((entry) => !entry.resolved && entry.count >= 2)
+    .map(({ problem, kind, count, label }) => ({ problemId: problem.id, mistakeId: kind, count, label, title: problem.title }))
   const bySkill = (skill) => {
     const list = attempted.filter((item) => item.problem.skill === skill)
     return {
@@ -205,7 +287,7 @@ export function labMetrics(lab, asOf = '9999-12-31') {
   return {
     sql: bySkill('sql'),
     python: bySkill('python'),
-    attempts: (lab?.attempts || []).length,
+    attempts: (lab?.attempts || []).filter((item) => item.d <= asOf).length,
     repeated,
     overdue: dueReviews(lab, asOf).length,
     weak: conceptStates.filter((item) => item.attempted > 0 && item.level <= 2).sort((a, b) => a.level - b.level || b.weight - a.weight),
@@ -234,12 +316,13 @@ export function recordAttempt(state, problem, report, meta, date, at = new Date(
     revealed,
     ms: Number.isFinite(meta?.ms) ? Math.max(0, Math.round(meta.ms)) : null,
     mistakes: (report.mistakes || []).map((item) => item.id).slice(0, 10),
+    ...(meta?.confidence ? { confidence: meta.confidence } : {}),
     efficient: problem.skill === 'sql' ? (report.efficiency || []).length === 0 : null,
     complexity: report.complexity || null,
     review: before.solved,
   }
-  if (report.status === 'pass' && typeof meta?.code === 'string') attempt.code = meta.code.slice(0, 6000)
-  const attempts = [...lab.attempts, attempt].slice(-ATTEMPT_CAP)
+  if (report.status === 'pass' && typeof meta?.code === 'string') attempt.code = meta.code
+  const attempts = [...lab.attempts, attempt]
   const os = state.os
   const events = [...os.events]
   const add = (key, repeatable) => {
@@ -248,35 +331,37 @@ export function recordAttempt(state, problem, report, meta, date, at = new Date(
   add(`la:${problem.id}`, true)
   if (independentPass(attempt)) {
     if (!os.events.some((event) => event.k === `lp:${problem.id}`)) add(`lp:${problem.id}`, false)
-    else add(`lr:${problem.id}`, true)
+    else if (before.firstSolved && before.firstSolved < date) add(`lr:${problem.id}`, true)
   }
   return { ...state, lab: { ...lab, attempts }, os: { ...os, events } }
 }
 
 export function validateLab(value) {
   const record = (item) => item && typeof item === 'object' && !Array.isArray(item)
-  const date = (item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)
   if (!record(value) || !Array.isArray(value.attempts)) throw new Error('Invalid lab data.')
-  if (value.attempts.length > ATTEMPT_CAP) throw new Error('Too many lab attempts.')
+  if (value.attempts.length > ATTEMPT_CAP) throw new Error('Too many lab attempts. Export your history before starting a new workspace.')
   for (const attempt of value.attempts)
     if (
       !record(attempt) ||
       typeof attempt.id !== 'string' ||
       !['sql', 'python'].includes(attempt.skill) ||
       !date(attempt.d) ||
-      typeof attempt.at !== 'string' ||
+      typeof attempt.at !== 'string' || !Number.isFinite(Date.parse(attempt.at)) ||
       !['pass', 'fail', 'error'].includes(attempt.status) ||
       !Number.isInteger(attempt.passed) ||
-      !Number.isInteger(attempt.total) ||
-      !Number.isInteger(attempt.hints) ||
+      !Number.isInteger(attempt.total) || attempt.total < 1 || attempt.passed < 0 || attempt.passed > attempt.total ||
+      (attempt.status === 'pass' && attempt.passed !== attempt.total) ||
+      !Number.isInteger(attempt.hints) || attempt.hints < 0 ||
       typeof attempt.revealed !== 'boolean' ||
-      !(attempt.ms === null || Number.isFinite(attempt.ms)) ||
+      !(attempt.ms === null || (Number.isFinite(attempt.ms) && attempt.ms >= 0)) ||
       !Array.isArray(attempt.mistakes) ||
       !attempt.mistakes.every((item) => typeof item === 'string') ||
-      (attempt.code !== undefined && (typeof attempt.code !== 'string' || attempt.code.length > 6000))
+      (attempt.confidence !== undefined && !['unsure', 'likely', 'certain'].includes(attempt.confidence)) ||
+      (attempt.code !== undefined && (typeof attempt.code !== 'string' || attempt.code.length > 20_000))
     )
       throw new Error('Invalid lab attempt.')
-  for (const key of ['drafts', 'hints', 'revealed', 'helped', 'opened']) if (value[key] !== undefined && !record(value[key])) throw new Error(`Invalid lab ${key}.`)
+  for (const key of ['drafts', 'draftTimes', 'hints', 'revealed', 'helped', 'opened']) if (value[key] !== undefined && !record(value[key])) throw new Error(`Invalid lab ${key}.`)
+  for (const time of Object.values(value.draftTimes || {})) if (!Number.isFinite(time) || time < 0) throw new Error('Invalid draft edit time.')
   for (const day of Object.values(value.helped || {})) if (!date(day)) throw new Error('Invalid help date.')
   for (const text of Object.values(value.drafts || {})) if (typeof text !== 'string' || text.length > 20_000) throw new Error('Invalid lab draft.')
   for (const count of Object.values(value.hints || {})) if (!Number.isInteger(count) || count < 0 || count > 10) throw new Error('Invalid hint count.')
