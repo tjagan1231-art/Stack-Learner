@@ -196,7 +196,11 @@ export async function saveRemote(client, userId, state, expected) {
 
 export function syncMessage(problem) {
   const text = problem?.message || String(problem)
-  if (/user_state|does not exist|could not find the (function|table)/i.test(text) && /relation|table|function|schema/i.test(text)) return 'Cloud sync tables are missing. Run supabase/accounts.sql in the Supabase SQL editor.'
+  const code = problem?.code || ''
+  if (['42P01', 'PGRST202', 'PGRST205'].includes(code) || /relation .* does not exist|could not find the (function|table)|schema cache/i.test(text))
+    return 'Cloud sync tables are missing. Run supabase/accounts.sql in the Supabase SQL editor.'
+  if (code === '42501' || /row-level security|permission denied/i.test(text))
+    return 'Supabase blocked cloud sync with its security policy. Confirm your email and sign in again; anonymous Squad sessions cannot sync account data.'
   if (/JWT|not authenticated|permission denied|row-level security/i.test(text)) return 'Your session expired. Sign in again to keep syncing.'
   return text
 }

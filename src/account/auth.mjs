@@ -49,7 +49,7 @@ export function authMessage(problem, online = true) {
   if (!problem) return ''
   const code = problem.code || ''
   const text = problem.message || String(problem)
-  if (!online || problem.name === 'AuthRetryableFetchError' || /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(text)) return OFFLINE
+  if (!problem.status && (!online || problem.name === 'AuthRetryableFetchError' || /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(text))) return OFFLINE
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(text)) return 'Email or password is wrong. Check both, or reset your password.'
   if (code === 'email_not_confirmed' || /email not confirmed/i.test(text)) return 'Confirm your email first: open the link we sent you, then sign in. You can send it again below.'
   if (problem.status === 429 || /rate.?limit|too many/i.test(code + text)) return 'Too many attempts. Wait a minute before trying again (email links are limited to a few per hour).'

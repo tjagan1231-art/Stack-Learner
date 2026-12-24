@@ -4,7 +4,7 @@ import { initialState } from '../src/engine.mjs'
 import { sqlProblemById } from '../src/data/lab/sqlProblems.mjs'
 import { recordAttempt } from '../src/lab/mastery.mjs'
 import { accountOf, authMessage, emailProblem, passwordProblems, redirectTo, register } from '../src/account/auth.mjs'
-import { canonical, fetchRemote, mergeStates, parseRemote, planPull, resolveChoice, saveRemote, uploadable } from '../src/account/sync.mjs'
+import { canonical, fetchRemote, mergeStates, parseRemote, planPull, resolveChoice, saveRemote, syncMessage, uploadable } from '../src/account/sync.mjs'
 
 const F01 = sqlProblemById['sql-f01']
 const F02 = sqlProblemById['sql-f02']
@@ -198,6 +198,11 @@ test('saves only over the version this device last saw, so another device is nev
   assert.equal(pulled.state.settings.name, 'Phone')
 })
 
+test('sync errors distinguish missing schema from row-level security rejection', () => {
+  assert.match(syncMessage({ code: 'PGRST205', message: "Could not find the table 'public.user_state' in the schema cache" }), /tables are missing/)
+  assert.match(syncMessage({ code: '42501', message: 'new row violates row-level security policy for table "user_state"' }), /Confirm your email and sign in again/)
+})
+
 test('email and password rules, and friendly auth errors', () => {
   assert.equal(emailProblem(''), 'Enter your email address.')
   assert.match(emailProblem('nope'), /valid email/)
@@ -209,6 +214,7 @@ test('email and password rules, and friendly auth errors', () => {
   assert.match(authMessage({ status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' }), /Too many attempts/)
   assert.match(authMessage({ name: 'AuthRetryableFetchError', message: 'Failed to fetch' }), /offline/)
   assert.match(authMessage({ message: 'anything' }, false), /offline/)
+  assert.equal(authMessage({ status: 500, message: 'Database error updating user' }, false), 'Database error updating user')
 })
 
 test('email links return to the page the app is served from, whatever the base path', () => {
