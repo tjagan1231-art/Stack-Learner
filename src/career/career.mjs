@@ -1,6 +1,8 @@
 // Career intelligence: target companies, saved jobs and (only after you switch it on) an application tracker.
 // Pure functions over state.career. Company facts live in src/data/career/*.mjs with sources; nothing here invents data.
 import { validDate, reportDate, sourceUrl } from '../validation.mjs'
+import { SKILLS } from '../data/os/resources.mjs'
+import { validateStories } from './stories.mjs'
 export const MODES = { explore: 'Explore and prepare', apply: 'Application ready' }
 export const COMPANY_STATUSES = [
   ['interested', 'Interested'],
@@ -19,9 +21,9 @@ export const APPLICATION_STAGES = [
 ]
 export const LOCATIONS = ['Bengaluru', 'Hyderabad', 'Chennai', 'Pune', 'Mumbai', 'Gurugram', 'Noida', 'Delhi NCR', 'Kolkata', 'Kochi', 'Remote India']
 // Skills a company's job descriptions can ask for, using Stack's readiness skill ids.
-export const FOCUS_SKILLS = ['sql', 'python', 'modeling', 'dsa', 'spark', 'databricks', 'snowflake', 'aws', 'airflow']
+export const FOCUS_SKILLS = SKILLS.map((skill) => skill.id)
 
-export const emptyCareer = () => ({ mode: 'explore', companies: {}, jobs: {}, applications: [], resumes: [], reports: [], prefs: { locations: [], targetMin: 12 } })
+export const emptyCareer = () => ({ mode: 'explore', companies: {}, jobs: {}, applications: [], resumes: [], reports: [], stories: {}, prefs: { locations: [], targetMin: 12 } })
 
 export function twoYearFit(job) {
   if (!Number.isFinite(job.minYears)) return 'unknown'
@@ -137,6 +139,7 @@ export function validateCareer(value) {
     )
       throw new Error('Invalid application record.')
   if (value.resumes.length > 20 || !value.resumes.every((item) => record(item) && typeof item.id === 'string' && text(item.name, 120) && text(item.text, 20_000))) throw new Error('Invalid resume version.')
+  if (value.stories !== undefined) validateStories(value.stories)
   const prefs = value.prefs
   if ((prefs.locations && (!Array.isArray(prefs.locations) || !prefs.locations.every((item) => typeof item === 'string'))) || ![prefs.targetMin, prefs.targetMax].every((item) => item === undefined || (Number.isFinite(item) && item >= 0 && item <= 500)))
     throw new Error('Invalid career preferences.')

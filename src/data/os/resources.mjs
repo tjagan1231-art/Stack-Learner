@@ -1,4 +1,4 @@
-// Every URL below except the YouTube entries returned HTTP 200 (robots.txt permitting) from
+// The original resources except the YouTube entries returned HTTP 200 (robots.txt permitting) from
 // scripts/verify-resources.mjs or the equivalent probe on 2026-11-04. Redirect targets are stored, not the old paths.
 // YouTube robots.txt could not be read from this network, so YouTube links are never fetched: DSA video ids come
 // from the neetcode-gh/leetcode repository data, channel handles from the DataExpert-io/data-engineer-handbook
@@ -12,15 +12,25 @@ export const SKILLS = [
   { id: 'sql', name: 'SQL', weight: 0.2 },
   { id: 'python', name: 'Python', note: 'includes Linux and Git', weight: 0.12 },
   { id: 'modeling', name: 'Modeling & DE core', note: 'data modeling, architecture, quality, distributed fundamentals', weight: 0.12 },
-  { id: 'dsa', name: 'DSA', weight: 0.1 },
-  { id: 'spark', name: 'Spark', weight: 0.14 },
+  { id: 'dsa', name: 'DSA', weight: 0.08 },
+  { id: 'spark', name: 'Spark', weight: 0.13 },
   { id: 'databricks', name: 'Databricks', weight: 0.08 },
-  { id: 'snowflake', name: 'Snowflake', note: 'includes dbt', weight: 0.1 },
-  { id: 'aws', name: 'AWS', weight: 0.07 },
-  { id: 'airflow', name: 'Airflow', weight: 0.07 },
+  { id: 'snowflake', name: 'Snowflake', note: 'includes dbt', weight: 0.08 },
+  { id: 'aws', name: 'AWS', weight: 0.06 },
+  { id: 'airflow', name: 'Airflow', weight: 0.05 },
+  { id: 'platform', name: 'Data platforms', note: 'Lakeflow Connect, streaming, governance, delivery and cost', weight: 0.05 },
+  { id: 'ai', name: 'AI data engineering', note: 'embeddings, vector search, RAG, MLOps and LLMOps', weight: 0.03 },
 ]
 
 const list = [
+  r('connect', 'platform', 'Docs', 'Lakeflow Connect connector concepts', 'https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/'),
+  r('connect-cdc', 'platform', 'Docs', 'Managed database connectors', 'https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/cdc-overview'),
+  r('kafka-local', 'platform', 'Official tutorial', 'Apache Kafka quickstart', 'https://kafka.apache.org/quickstart/'),
+  r('tf-tests', 'platform', 'Docs', 'Terraform tests', 'https://developer.hashicorp.com/terraform/language/tests'),
+  r('embeddings', 'ai', 'Official tutorial', 'Sentence Transformers: semantic search', 'https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html'),
+  r('pgvector', 'ai', 'GitHub', 'pgvector: exact and approximate vector search', 'https://github.com/pgvector/pgvector'),
+  r('ml-registry', 'ai', 'Docs', 'MLflow Model Registry', 'https://mlflow.org/docs/latest/ml/model-registry/'),
+  r('ml-genai', 'ai', 'Docs', 'MLflow: tracing, evaluation and monitoring', 'https://mlflow.org/docs/latest/genai/'),
   // Python
   r('py-tutorial', 'python', 'Official tutorial', 'The Python Tutorial', 'https://docs.python.org/3/tutorial/index.html'),
   r('py-control', 'python', 'Docs', 'More Control Flow Tools (functions, match, args)', 'https://docs.python.org/3/tutorial/controlflow.html'),
@@ -240,6 +250,8 @@ export const resources = Object.fromEntries(list.map((item) => [item.id, item]))
 
 // Channel handles taken from the DataExpert-io/data-engineer-handbook README (YouTube section).
 const channels = {
+  platform: ['DataExpert-io', 'DataExpert.io'],
+  ai: ['DataTalksClub', 'DataTalksClub'],
   sql: ['techTFQ', 'TECHTFQ by Thoufiq'],
   spark: ['ScholarNest', 'ScholarNest (Prashanth Kumar Pandey)'],
   databricks: ['DatabricksPro', 'Databricks For Professionals'],
@@ -265,6 +277,8 @@ export function watchFor(skill, query) {
 
 // The five required resource types for every skill.
 export const kits = {
+  platform: { docs: 'connect', tutorial: 'kafka-local', github: 'de-zoomcamp', interview: 'system-design-primer', youtube: watchFor('platform', 'streaming data infrastructure') },
+  ai: { docs: 'ml-genai', tutorial: 'embeddings', github: 'pgvector', interview: 'ml-registry', youtube: watchFor('ai', 'LLM Zoomcamp retrieval evaluation') },
   python: { docs: 'py-ds', tutorial: 'py-tutorial', github: 'exercism-py', interview: 'stratascratch', youtube: watchFor('python', 'python for data engineering') },
   sql: { docs: 'pg-window', tutorial: 'pg-window-tut', github: 'lc-sql50', interview: 'datalemur', youtube: watchFor('sql', 'sql interview questions') },
   modeling: { docs: 'kimball', tutorial: 'aws-lake-dw', github: 'de-handbook', interview: 'system-design-primer', youtube: watchFor('modeling', 'data modeling') },

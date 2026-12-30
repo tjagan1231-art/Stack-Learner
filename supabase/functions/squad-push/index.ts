@@ -84,7 +84,7 @@ async function encrypt(payload: Uint8Array, p256dh: string, authSecret: string) 
 
 type Subscription = { endpoint: string; p256dh: string; auth_key: string }
 
-async function send(subscription: Subscription, payload: Uint8Array, topic: string) {
+async function send(subscription: Subscription, payload: Uint8Array) {
   const response = await fetch(subscription.endpoint, {
     method: 'POST',
     headers: {
@@ -92,9 +92,9 @@ async function send(subscription: Subscription, payload: Uint8Array, topic: stri
       'Content-Encoding': 'aes128gcm',
       'Content-Type': 'application/octet-stream',
       // High urgency wakes a sleeping Android phone; the alert waits up to 12 hours if the phone is off.
+      // No Topic header: every activity is kept and delivered, even if several queue up while a phone is offline.
       Urgency: 'high',
       TTL: '43200',
-      Topic: topic,
     },
     body: await encrypt(payload, subscription.p256dh, subscription.auth_key),
   })
@@ -122,16 +122,16 @@ Deno.serve(async (request) => {
   const { data: subscriptions, error: subError } = await db.from('squad_push').select('endpoint, p256dh, auth_key').in('user_id', friends)
   if (subError) return new Response(subError.message, { status: 500 })
 
+  // A tag per activity, so each one is its own notification. The open app uses the same tag, so one activity
+  // never shows twice on a device.
   const payload = encoder.encode(
-    JSON.stringify({ title: 'Squad update', body: `${author.display_name} ${record.title}`, tag: `squad-${record.user_id}`, kind: record.kind }),
+    JSON.stringify({ title: 'Squad update', body: `${author.display_name} ${record.title}`, tag: `squad-event-${record.id}`, kind: record.kind }),
   )
-  // Topic lets the push service keep only the newest pending alert per friend while a phone is offline.
-  const topic = String(record.user_id).replace(/-/g, '').slice(0, 32)
   const gone: string[] = []
   await Promise.all(
     (subscriptions as Subscription[]).filter((item) => PUSH_HOST.test(item.endpoint)).map(async (item) => {
       try {
-        const status = await send(item, payload, topic)
+        const status = await send(item, payload)
         if (status === 404 || status === 410) gone.push(item.endpoint)
         else if (status >= 400) console.error('push failed', status, new URL(item.endpoint).host)
       } catch (problem) {

@@ -1,0 +1,220 @@
+// Company behavioural packs. Every value name was read on the company's own official page (source URL and access
+// date below); summaries are Stack's own paraphrase, never copied text. Value-to-competency mapping is Stack's
+// judgement for choosing practice questions, not a claim about how a company scores interviews. American Express
+// is absent because no official page listing its values could be verified; it uses the universal framework.
+import { companyById } from './career/companies.mjs'
+
+const READ = '2026-12-29'
+const v = (name, summary, ...competencies) => ({ name, summary, competencies })
+const pack = (id, framework, url, title, values, extra = {}) => ({ id, name: companyById[id]?.name || id, framework, source: { url, title, accessedOn: READ }, values, ...extra })
+const guide = (url, title, summary) => ({ url, title, summary })
+
+export const packs = [
+  pack('amazon', 'Leadership Principles', 'https://atoz.amazon/en-us/discover/leadership-principles', 'Leadership Principles', [
+    v('Customer Obsession', 'Start from customer needs and earn their trust.', 'customer'),
+    v('Ownership', 'Take long-term responsibility, beyond your own team.', 'ownership'),
+    v('Invent and Simplify', 'Look for new ideas and make solutions simpler.', 'innovation'),
+    v('Are Right, A Lot', 'Use sound judgement, seek other views and test your assumptions.', 'ambiguity', 'conflict'),
+    v('Learn and Be Curious', 'Keep learning and exploring new possibilities.', 'growth'),
+    v('Hire and Develop the Best', 'Raise the hiring bar and help others grow.', 'leadership'),
+    v('Insist on the Highest Standards', 'Keep raising quality and fix problems so they stay fixed.', 'quality'),
+    v('Think Big', 'Set bold directions that improve the customer experience.', 'innovation', 'leadership'),
+    v('Bias for Action', 'Move quickly and take calculated risks.', 'ambiguity', 'delivery'),
+    v('Frugality', 'Use constraints to become more resourceful.', 'prioritisation'),
+    v('Earn Trust', 'Listen, speak candidly and treat people with respect.', 'integrity', 'failure'),
+    v('Dive Deep', 'Know the details and investigate when numbers disagree.', 'dive-deep'),
+    v('Have Backbone; Disagree and Commit', 'Challenge decisions respectfully, then fully support the outcome.', 'conflict'),
+    v('Deliver Results', 'Focus on the key inputs and deliver quality despite setbacks.', 'delivery'),
+    v('Strive to be Earth’s Best Employer', 'Make work safer and fairer, and help people grow.', 'leadership', 'collaboration'),
+    v('Success and Scale Bring Broad Responsibility', 'Weigh the wider impact of decisions on communities and the planet.', 'integrity'),
+  ], {
+    guidance: guide('https://atoz.amazon/en-us/jobs/hiring-process/interview-prep/software-development-engineer-ii', 'Interview prep (SDE II)', 'Interviewers look for past examples of the Leadership Principles; Amazon suggests structuring answers with STAR.'),
+    note: 'The official interview guidance found is Amazon’s SDE II prep page; the Leadership Principles apply company-wide.',
+  }),
+  pack('visa', 'Leadership Principles', 'https://corporate.visa.com/en/about-visa/leadership-principles.html', 'Visa Leadership Principles', [
+    v('Lead courageously', 'Own problems, challenge assumptions and accept accountability.', 'ownership', 'conflict'),
+    v('Obsess about customers', 'Understand customer needs and build trusted, forward-looking solutions.', 'customer'),
+    v('Collaborate as one Visa', 'Include different views, debate constructively and help colleagues succeed.', 'collaboration', 'conflict'),
+    v('Execute with excellence', 'Decide promptly, deliver reliably and learn from mistakes.', 'delivery', 'failure'),
+  ], {
+    guidance: guide('https://corporate.visa.com/en/careers/teams/advisory-services/successful-candidate-attributes.html', 'Successful candidate attributes', 'Visa’s advisory and analytics careers page names these Leadership Principles as attributes of successful candidates.'),
+  }),
+  pack('google', 'Ten things we know to be true', 'https://about.google/company-info/philosophy/', 'Ten things we know to be true', [
+    v('Focus on the user and all else will follow', 'Put the user experience first in product decisions.', 'customer'),
+    v('It’s best to do one thing really, really well', 'Build deep expertise and keep improving it.', 'quality', 'growth'),
+    v('Fast is better than slow', 'Make services responsive and respect people’s time.', 'delivery', 'innovation'),
+    v('Democracy on the web works', 'Use collective contributions to improve discovery and innovation.', 'collaboration'),
+    v('You don’t need to be at your desk to need an answer', 'Make information useful wherever people are.', 'customer', 'innovation'),
+    v('You can make money without doing evil', 'Earn revenue while protecting user trust.', 'integrity'),
+    v('There’s always more information out there', 'Keep widening access to new kinds of information.', 'innovation'),
+    v('The need for information crosses all borders', 'Make information accessible across countries and languages.', 'customer'),
+    v('You can be serious without a suit', 'Support creative teamwork in an informal setting.', 'collaboration'),
+    v('Great just isn’t good enough', 'Set ambitious goals and keep improving.', 'quality', 'innovation'),
+  ], { note: 'This is Google’s published company philosophy. Google does not state on this page that interviews are scored against it.' }),
+  pack('microsoft', 'Corporate values', 'https://www.microsoft.com/en-us/about', 'About Microsoft', [
+    v('Respect', 'Value other people’s perspectives, feelings and backgrounds.', 'collaboration', 'conflict'),
+    v('Integrity', 'Act honestly and ethically.', 'integrity'),
+    v('Accountability', 'Take responsibility for your decisions and their outcomes.', 'ownership', 'failure'),
+  ], {
+    guidance: guide('https://careers.microsoft.com/v2/global/en/hiring-tips.html', 'How we hire', 'Structured interviews consider role skills, company values, growth mindset, learning and collaboration.'),
+    note: 'Growth mindset appears in Microsoft’s hiring guidance; prepare a learning story as well.',
+  }),
+  pack('walmart', 'Values', 'https://corporate.walmart.com/about/working-at-walmart', 'Life at Walmart', [
+    v('Respect the individual', 'Recognise and value every person.', 'collaboration', 'leadership'),
+    v('Act with integrity', 'Behave honestly and ethically.', 'integrity'),
+    v('Serve our customers and members', 'Put customer and member needs at the centre.', 'customer'),
+    v('Strive for excellence', 'Hold high standards and keep improving.', 'quality', 'innovation'),
+  ], { note: 'These are Walmart-wide values; the page does not say how Walmart Global Tech interviews use them.' }),
+  pack('goldman-sachs', 'Values', 'https://www.goldmansachs.com/our-firm/purpose-and-values', 'Our Purpose', [
+    v('Client Service', 'Understand client goals, earn trust and exceed expectations.', 'customer'),
+    v('Partnership', 'Collaborate, build belonging and grow together.', 'collaboration'),
+    v('Integrity', 'Apply ethics, transparency and accountability to decisions.', 'integrity'),
+    v('Excellence', 'Pursue exceptional performance and results.', 'quality', 'delivery'),
+  ], { guidance: guide('https://www.goldmansachs.com/careers/students/prepare', 'Your Path to Goldman Sachs', 'Prepare examples of teamwork, problem-solving and critical thinking; expect questions on your experience and goals.') }),
+  pack('jpmorgan', 'Business principles', 'https://www.jpmorganchase.com/about/business-principles', 'How we do business', [
+    v('Exceptional client service', 'Understand customers, meet their needs and aim to exceed them.', 'customer'),
+    v('Operational excellence', 'Execute carefully, fix problems promptly and keep commitments.', 'delivery', 'quality'),
+    v('A commitment to integrity, fairness and responsibility', 'Decide ethically, face the facts and act responsibly.', 'integrity', 'failure'),
+    v('A great team and winning culture', 'Build strong teams and sustain a healthy culture together.', 'collaboration', 'leadership'),
+  ]),
+  pack('mastercard', 'The Mastercard Way', 'https://careers.mastercard.com/us/en/culture/values', 'Our Values | The Mastercard Way', [
+    v('Create value', 'Pursue ambitious ideas and practical innovations that scale.', 'innovation', 'customer'),
+    v('Grow together', 'Communicate candidly, welcome views and help others succeed.', 'collaboration', 'influence'),
+    v('Move fast', 'Focus on priorities, adapt by learning and own results.', 'delivery', 'prioritisation', 'ownership'),
+  ], { guidance: guide('https://careers.mastercard.com/us/en/mastercards-hiring-process', 'An overview of Mastercard’s hiring process', 'All interviews include behavioural and problem-solving parts; stages and assessments vary by role.') }),
+  pack('paypal', 'Values and Leadership Principles', 'https://about.pypl.com/who-we-are/mission-vision-values/default.aspx', 'Mission & values', [
+    v('Inclusion', 'Respect differences and welcome varied perspectives.', 'collaboration'),
+    v('Innovation', 'Use customer empathy and fresh thinking to improve experiences.', 'innovation', 'customer'),
+    v('Collaboration', 'Build trust, share accountability and work across teams.', 'collaboration', 'ownership'),
+    v('Wellness', 'Support colleagues’ mental, physical and emotional well-being.', 'collaboration', 'leadership'),
+    v('Put People First', 'Develop people through feedback, belonging and recognition.', 'leadership'),
+    v('Work Customer Back', 'Start from customer needs and solve them with technology.', 'customer'),
+    v('Win Together', 'Work across the company with urgency on shared outcomes.', 'collaboration', 'delivery'),
+  ], { note: 'The first four are PayPal’s core values; the last three are its Leadership Principles.' }),
+  pack('morgan-stanley', 'Core values', 'https://www.morganstanley.com/about-us/morgan-stanley-core-values', 'Our Core Values', [
+    v('Do the Right Thing', 'Act honestly with long-term interests in mind.', 'integrity'),
+    v('Put Clients First', 'Listen to clients and work together to serve them.', 'customer'),
+    v('Lead with Exceptional Ideas', 'Combine perspectives, innovate and keep improving.', 'innovation'),
+    v('Commit to Diversity & Inclusion', 'Value differences and help people belong.', 'collaboration'),
+    v('Give Back', 'Share expertise, resources and mentorship.', 'leadership'),
+  ]),
+  pack('stripe', 'Operating principles', 'https://stripe.com/in/careers/compatibility', 'Compatibility', [
+    v('Users first', 'Start from user needs and learn directly from users.', 'customer'),
+    v('Create with craft and beauty', 'Bring care and high standards to every kind of work.', 'quality'),
+    v('Move with urgency and focus', 'Act quickly on priorities while investing in future speed.', 'delivery', 'prioritisation'),
+    v('Collaborate egolessly', 'Share information, debate openly and learn together.', 'collaboration', 'conflict'),
+    v('Stay curious', 'Keep learning about unfamiliar areas and possibilities.', 'growth'),
+    v('Obsess over talent', 'Hire excellent people and support their growth.', 'leadership'),
+  ]),
+  pack('intuit', 'Operating values', 'https://www.intuit.com/company/operating-values/', 'Intuit operating values', [
+    v('Integrity Without Compromise', 'Be truthful, earn trust and act ethically.', 'integrity'),
+    v('Courage', 'Think boldly, keep high standards and learn by doing.', 'conflict', 'innovation'),
+    v('Customer Obsession', 'Understand customer problems and improve their outcomes.', 'customer'),
+    v('Stronger Together', 'Include diverse voices and deliver dependable results together.', 'collaboration', 'delivery'),
+    v('We Care And Give Back', 'Support communities and widen opportunity.', 'leadership', 'collaboration'),
+  ]),
+  pack('flipkart', 'Values', 'https://www.flipkartcareers.com/aboutus', 'About Flipkart', [
+    v('Audacity', 'Pursue bold ideas and meaningful change.', 'innovation', 'ambiguity'),
+    v('Bias for Action', 'Tackle problems promptly and thoughtfully.', 'delivery', 'ambiguity'),
+    v('Customer First', 'Make decisions from the customer’s point of view.', 'customer'),
+    v('Integrity', 'Act ethically and keep commitments.', 'integrity'),
+    v('Inclusion', 'Respect differences and build belonging.', 'collaboration'),
+  ]),
+  pack('uber', 'Values', 'https://jobs.uber.com/en/what-moves-us/', 'What moves us', [
+    v('Go get it', 'Pursue the mission persistently, through setbacks.', 'delivery', 'ownership'),
+    v('Trip obsessed', 'Balance marketplace needs and simplify complex experiences.', 'customer', 'innovation'),
+    v('Build with heart', 'Use empathy and care to improve products and their impact.', 'customer', 'collaboration'),
+    v('Stand for safety', 'Keep improving safety across the platform.', 'integrity', 'quality'),
+    v('See the forest and the trees', 'Connect the big picture with the details that matter.', 'dive-deep', 'ambiguity'),
+    v('One Uber', 'Work across teams for company-wide outcomes.', 'collaboration'),
+    v("Great minds don't think alike", 'Seek different perspectives to make better decisions.', 'conflict', 'collaboration'),
+    v('Do the right thing', 'Act ethically and with integrity.', 'integrity'),
+  ], { guidance: guide('https://jobs.uber.com/en/what-moves-us/how-we-hire/', 'Our hiring process', 'Team interviews explore collaboration, decisions and contributions; Uber encourages candidates to learn its values.') }),
+  pack('atlassian', 'Core values', 'https://www.atlassian.com/company/values', "Atlassian's core values", [
+    v('Open company, no bullshit', 'Share information openly and speak thoughtfully.', 'influence', 'integrity'),
+    v('Build with heart and balance', 'Combine urgency and passion with careful thinking.', 'delivery', 'quality'),
+    v('Don’t #@!% the customer', 'Keep the wider customer perspective first.', 'customer'),
+    v('Play, as a team', 'Put the team first and make collaboration enjoyable.', 'collaboration'),
+    v('Be the change you seek', 'Take the initiative to improve products, people and the workplace.', 'ownership', 'innovation'),
+  ], { guidance: guide('https://www.atlassian.com/company/careers/resources/interviewing/engineering', 'Engineering interview handbook', 'A values interview explores how the five values match your mindset and guide your actions.') }),
+  pack('adobe', 'Company values', 'https://www.adobe.com/adobe-for-all.html', 'Adobe for All', [
+    v('Create the future', 'Turn bold, customer-informed ideas into reality.', 'innovation', 'customer'),
+    v('Own the outcome', 'Take initiative and responsibility for results, and learn from mistakes.', 'ownership', 'failure'),
+    v('Raise the bar', 'Execute excellently and improve customer outcomes.', 'quality'),
+    v('Be genuine', 'Embrace differences and act honestly.', 'integrity', 'collaboration'),
+  ]),
+  pack('salesforce', 'Core values', 'https://www.salesforce.com/company/our-values/', 'Our values guide every decision', [
+    v('Trust', 'Build confidence through ethics, transparency, security and reliability.', 'integrity'),
+    v('Customer Success', 'Help customers reach their goals.', 'customer'),
+    v('Innovation', 'Create useful solutions to real challenges.', 'innovation'),
+    v('Equality', 'Promote inclusion and fairer opportunities.', 'collaboration'),
+    v('Sustainability', 'Reduce environmental impact and plan for the long term.', 'integrity', 'prioritisation'),
+  ], { guidance: guide('https://www.salesforce.com/company/careers/culture/how-we-hire/', 'How Salesforce hires', 'Interviewers may ask behavioural, competency-based or situational questions about real experiences.') }),
+  pack('linkedin', 'Shared values', 'https://careers.linkedin.com/culture-and-values', 'Culture & Values', [
+    v('We put members first', 'Put members first when making decisions.', 'customer'),
+    v('We trust and care about each other', 'Treat colleagues with trust, compassion and respect.', 'collaboration', 'integrity'),
+    v('We are open, honest and constructive', 'Seek the truth and welcome constructive feedback.', 'conflict', 'growth'),
+    v('We act as One LinkedIn', 'Work together toward the company-wide mission.', 'collaboration'),
+    v('We embody diversity, inclusion and belonging', 'Welcome different perspectives and fair opportunity.', 'collaboration'),
+  ]),
+  pack('phonepe', 'What matters to us', 'https://www.phonepe.com/careers/', 'Careers', [
+    v('Autonomy', 'Take ownership and make decisions that move results.', 'ownership', 'ambiguity'),
+    v('Learning', 'Keep building knowledge that matters.', 'growth'),
+    v('Impact', 'Make a meaningful difference through your work.', 'delivery', 'customer'),
+  ], { note: 'These are the culture priorities on PhonePe’s careers page.' }),
+  pack('razorpay', 'Synergy round focus', 'https://razorpay.com/careers/', 'How We Hire', [
+    v('Communication', 'Explain your thinking clearly to different audiences.', 'influence'),
+    v('Collaboration', 'Work well with others toward shared goals.', 'collaboration'),
+    v('Ownership', 'Take responsibility for outcomes end to end.', 'ownership'),
+    v('Ways of working', 'Show how you plan, prioritise and get work done.', 'delivery', 'prioritisation'),
+  ], {
+    guidance: guide('https://razorpay.com/careers/', 'How We Hire', 'Synergy rounds focus on communication, collaboration, ownership and ways of working; AI Edge rounds look at using AI in everyday work.'),
+    note: 'Razorpay does not publish a named values list. These are the focus areas its official hiring page gives for Synergy rounds.',
+  }),
+  pack('swiggy', 'Philosophy and values', 'https://careers.swiggy.in/values', 'Our Philosophy & Values', [
+    v('Be Humble', 'Accept feedback, respect others and judge ideas on merit.', 'growth', 'collaboration'),
+    v('Always Be Curious. Always Be Learning', 'Ask questions and learn from people across the ecosystem.', 'growth'),
+    v('Be Honest. Display the Highest Integrity', 'Communicate truthfully and make principled choices.', 'integrity'),
+    v('Consumer Comes First', 'Listen to consumers and improve their experience.', 'customer'),
+    v('Display a Founder Mentality', 'Take ownership and think beyond the immediate result.', 'ownership'),
+    v('Think Win-Win', 'Seek outcomes that also benefit partners.', 'collaboration', 'influence'),
+    v('Think Big', 'Pursue ambitious goals and challenge assumptions.', 'innovation'),
+    v('Stand Up and Disagree. Then Commit Fully', 'Disagree constructively, then back the decision.', 'conflict'),
+    v('Do More With Less', 'Use resources efficiently and simplify problems.', 'prioritisation', 'innovation'),
+    v('Move Fast. Break Barriers. Deliver Results', 'Act with urgency, remove obstacles and stay accountable.', 'delivery'),
+  ], { guidance: guide('https://careers.swiggy.in/how-we-hire', 'How We Hire', 'Interviewers assess values-linked competencies through past situations, hypothetical scenarios and functional challenges.') }),
+  pack('oracle', 'Core values', 'https://www.oracle.com/webfolder/assets/ebook/employee-code-of-conduct-and-ethics/pdf/EN.pdf', 'Code of Ethics and Business Conduct', [
+    v('Integrity', 'Be honest in business dealings.', 'integrity'),
+    v('Ethics', 'Act ethically in every business situation.', 'integrity'),
+    v('Compliance', 'Follow laws, regulations and company policies.', 'integrity'),
+    v('Mutual Respect', 'Treat every person with dignity.', 'collaboration'),
+    v('Teamwork', 'Work together for the company’s benefit.', 'collaboration'),
+    v('Communication', 'Share information well while protecting confidentiality.', 'influence'),
+    v('Innovation', 'Find creative approaches to problems.', 'innovation'),
+    v('Customer Satisfaction', 'Put customer satisfaction first.', 'customer'),
+    v('Quality', 'Pursue excellence and continuous improvement.', 'quality'),
+    v('Fairness', 'Treat customers, partners and colleagues fairly.', 'integrity', 'collaboration'),
+  ], { note: 'From Oracle’s Code of Ethics and Business Conduct; it does not say how interviews use these values.' }),
+  pack('accenture', 'Core values', 'https://www.accenture.com/content/dam/accenture/final/a-com-migration/pdf/pdf-63/accenture-cobe-brochure-english.pdf', 'Code of Business Ethics', [
+    v('Client Value Creation', 'Deliver lasting value and build client relationships.', 'customer'),
+    v('One Global Network', 'Combine global knowledge and collaboration to serve clients.', 'collaboration'),
+    v('Respect for the Individual', 'Value diverse contributions and build trust and inclusion.', 'collaboration'),
+    v('Best People', 'Develop talent and support collaborative teams.', 'leadership', 'growth'),
+    v('Integrity', 'Act honestly, keep commitments and take responsibility.', 'integrity', 'ownership'),
+    v('Stewardship', 'Leave the company, people and communities stronger.', 'ownership', 'leadership'),
+  ], { note: 'From Accenture’s Code of Business Ethics; it does not say how interviews use these values.' }),
+  pack('deloitte', 'Shared values', 'https://www.deloitte.com/ui/en/about/shared-values.html', 'Our Shared Values', [
+    v('Lead the way', 'Create opportunities and help shape a sustainable future.', 'leadership', 'innovation'),
+    v('Serve with integrity', 'Act ethically to keep public and client trust.', 'integrity'),
+    v('Take care of each other', 'Support colleagues’ fairness, growth and well-being.', 'collaboration', 'leadership'),
+    v('Foster inclusion', 'Welcome diverse perspectives and build an inclusive culture.', 'collaboration'),
+    v('Collaborate for measurable impact', 'Work across teams and places to produce tangible results.', 'collaboration', 'delivery'),
+  ]),
+  pack('comcast', 'The values we share', 'https://jobs.comcast.com/life-at-comcast', 'Life at Comcast', [
+    v('An entrepreneurial spirit', 'Develop ideas quickly and look for new approaches.', 'innovation', 'ambiguity'),
+    v('Doing the right thing and acting with integrity', 'Act ethically and treat people well.', 'integrity'),
+    v('Respect for each other', 'Promote fairness, respect and inclusion.', 'collaboration'),
+    v('Giving back', 'Invest in communities and work with others for positive change.', 'leadership'),
+  ]),
+]
+export const packById = Object.fromEntries(packs.map((item) => [item.id, item]))

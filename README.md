@@ -1,6 +1,6 @@
 # Stack: Data Engineering learning OS
 
-Stack is a mobile-first, offline study app for one goal: become a Data Engineer who can pass strong product-company and GCC interviews **and do the job**. There is no end date and no fixed calendar. Each day it asks how much time you have, then tells you:
+Stack is a mobile-first, offline study app for one goal: become a Data Engineer who can pass strong product-company and GCC interviews **and do the job**. By default there is no end date and no fixed calendar (an optional [60-day sprint](#60-day-sprint) adds one). Each day it asks how much time you have, then tells you:
 
 - what to study or solve now and why it matters
 - how long it takes
@@ -8,7 +8,7 @@ Stack is a mobile-first, offline study app for one goal: become a Data Engineer 
 - how you'll know you've mastered it, judged from evidence such as graded solves, not ticks alone
 - how interview-ready you are right now, and why
 
-SQL and Python are graded in the browser on real engines: PostgreSQL (PGlite) and Python 3 (Pyodide). Work stays on the device unless you choose account sync or Squad sharing.
+SQL and Python are graded in the browser on real engines: PostgreSQL (PGlite) and Python 3 (Pyodide). Work stays on the device unless you sign in to sync or choose Squad sharing. Deployments with accounts ask guests to sign in after three completed tasks ([details](#sign-in-prompt-for-guests)).
 
 **Already working with data?** Choose **Personalise plan → Advanced** for interview problems or **Expert** for production scenarios, then **Check my skills**. Each track starts with two real tasks and recognises independent passes already in your record. The next recommendation is a gap, a new problem or a transfer exercise, not a hiring judgement. **Foundation** has an optional guided introduction. The default remains Intermediate and existing levels are retained.
 
@@ -43,33 +43,35 @@ Six destinations cover daily learning: **Today, Learn, Practice, Projects, Inter
 | **Today** | Greets you and answers what to study, why, how long and how to start. Today's focus, the plan as a short list of steps (revision, learn, practice, interview, build) with minutes, a completion ring, the next step with its reason, and one primary button: **Start learning**, or **Resume** when you left a lesson mid-way. Choose today's time (20, 30, 45, 60, 90, 120 or 180 minutes, or custom). Under *Adjust today's plan*: focus on one skill today, skip a block (it comes back later) and undo. Also: today's completion, consistency (active days this week), a streak that never punishes a missed day, overall mastery, the next topic, **Revision for today**, and **Why this plan** (explained recommendations from your mistakes, weak concepts, due reviews and prerequisites). Focus mode shows one block with a timer |
 | **Lesson** (opened from Today, Learn or search) | One step at a time: what you will learn and why it matters, the concept with resources, an example with common production mistakes (when the lesson has them), hands-on practice (with graded problems where they exist), interview questions, and a knowledge check with the key takeaway. Remembers your step for Resume. Notes panel (autosaved, mark important). Focus mode hides navigation and offers an optional 25/5 timer that never interrupts. Opening or reading a lesson is never counted as mastery |
 | **Revision** (from Today) | Lessons you studied come back 1 day later, then 3, 7, 14, 30 and 60 days while you recall them well. Recall from memory, reveal the key points, rate Again / Hard / Good / Easy: a miss brings it back tomorrow, hard repeats the gap, easy skips a step. Also links due graded re-solves and recall cards |
-| **Learn** | SQL, Python, Modeling & DE core, DSA, Spark, Databricks, Snowflake + dbt, AWS, Airflow: a resource kit, and every topic or problem day with its tier, score and planned date (or "Queued") |
-| **Practice** | 100 SQL and 75 Python problems. Filter by concept, difficulty, level or status. Jump between Question, Data, Code and Results. Ctrl/Cmd+Enter runs a sample; add Shift to grade against hidden inputs. Hints, hidden-data peeks and explicit reveals mark that day's work assisted. Only an independent pass checks off a graded block. Return on a later day to try from blank. Earlier assisted drafts are kept separately; viewing one uses a hint. The Mistake notebook tracks attempts, suspected causes, retries and independent corrections. |
-| **Projects** | Retail lakehouse, orders warehouse and replay-safe parcel stream. Each has a local route, a synthetic CSV, expected results, a failure scenario and an architecture defence. Checklists and attached evidence are separate. These are externally executed projects, not browser-verified deployments. |
-| **Interview** | Seven panel personas, 30 production incidents, Case studio (20 modeling and 10 system design cases), 10 further system design briefs in Drills, recall cards and timed self-mocks. Written answers are self-assessed; only the coding problems are graded by an execution engine. |
+| **Learn** | SQL, Python, Modeling & DE core, DSA, Spark, Databricks, Snowflake + dbt, AWS, Airflow, Data platforms and AI data engineering: a resource kit, and every topic or problem day with its tier, score and planned date (or "Queued") |
+| **Practice** | 100 SQL and 77 Python problems, including replay-safe CDC and authorised vector ranking. Filter by concept, difficulty, level or status. Jump between Question, Data, Code and Results. Ctrl/Cmd+Enter runs a sample; add Shift to grade against hidden inputs. Hints, hidden-data peeks and explicit reveals mark that day's work assisted. Only an independent pass checks off a graded block. Return on a later day to try from blank. Earlier assisted drafts are kept separately; viewing one uses a hint. The Mistake notebook tracks attempts, suspected causes, retries and independent corrections. |
+| **Projects** | Retail lakehouse, orders warehouse, replay-safe parcel stream, governed RAG service and reliable orders platform. Each has a local route, a synthetic CSV, expected results, a failure scenario and an architecture defence. Checklists and attached evidence are separate. These are externally executed projects, not browser-verified deployments. |
+| **Interview** | Seven panel personas, 30 production incidents, Case studio (20 modeling and 10 system design cases), 10 further system design briefs in Drills, recall cards and timed self-mocks. **Behavioural** prepares values-based rounds (see [Behavioural rounds](#behavioural-rounds)). Written answers are self-assessed; only the coding problems are graded by an execution engine. |
 | **Progress** | Per skill: lessons or topics mastered, graded problems solved, revision results, project proof, strengths, what needs work and the next step. A percentage appears only after 3 pieces of real evidence; until then it says *Not enough evidence yet* and how to get there. Also consistency, weekly wins, milestones, badges and XP |
-| **Plan forecast** | A rolling 14-day forecast, re-planned every day from your evidence, plus time by skill. There is no end date |
+| **Plan forecast** | A rolling 14-day forecast, re-planned every day from your evidence, plus time by skill. There is no end date unless you start an optional [sprint](#60-day-sprint) |
 | **Notes** | Search, mark important, edit and export lesson notes to Markdown. Reopen case drafts here; these are included in full JSON backups, not lesson Markdown. |
 | **Career** | India roles for two years of experience, employer links, sourced pay comparisons against a 12+ LPA target, saved jobs, resume preparation and an opt-in application tracker |
 | **Squad** | Optional study group: live alerts with a chime when friends finish work, today's board for each member, an activity feed, and Share or Watch-only privacy |
 
-On phones, Today, Learn, Practice, Interview and Progress are in the bottom bar. Projects, Plan forecast, Notes, Career and Squad are under **More**. Settings offers System, Light and Dark appearance and a reduced-motion override. **Learn → Interactive walkthroughs** has eleven step-by-step simulations, including recovery under continuing traffic. Each of the 92 lessons offers a prediction, worked decision and changed constraint. Scratch predictions are not scored or stored.
+On phones, Today, Learn, Practice, Interview and Progress are in the bottom bar. Projects, Plan forecast, Notes, Career and Squad are under **More**. Settings offers System, Light and Dark appearance and a reduced-motion override. **Learn → Interactive walkthroughs** has 13 step-by-step simulations, including missing CDC deletes and access-aware retrieval. Each of the 109 lessons offers a prediction, worked decision and changed constraint. Scratch predictions are not scored or stored.
 
 The Skills track also includes focused Must-know lessons for Linux/CLI and shell scripting, Git and GitHub (branches, rebase, pull requests, code review), AWS monitoring and alerting (CloudWatch, EventBridge, SNS, data-level alarms), Docker, Kafka and event-driven architectures, Terraform/IaC, CI/CD (GitHub Actions with Azure Pipelines and Jenkins concepts), data-platform system design, and operations, monitoring, troubleshooting and performance tuning.
 
-**Modeling & DE core** is its own track (11 lessons, 10% of starting study time) covering the concepts DE interviews probe directly: OLTP vs OLAP and normalization; dimensional modeling (grain, star vs snowflake schema, fact and dimension patterns, surrogate keys); SCD Types 0/1/2/3/6 with an idempotent SCD2 load; ETL vs ELT, lake vs warehouse vs lakehouse and medallion layers; batch vs streaming, CDC, incremental loads, idempotency and failure recovery; data quality and source-to-target reconciliation; ACID, CAP, partitioning, skew and file formats; governance, lineage, schema evolution and PII; a timed data-modeling case-study round (UPI payments, food delivery, e-commerce returns); and a project deep-dive / STAR / India job-search lesson. The Snowflake track adds a Teradata-to-cloud migration lesson (primary index vs clustering and distribution keys, SET vs MULTISET, BTEQ/FastLoad to COPY or Auto Loader, parallel-run reconciliation) to turn Teradata experience into a migration story.
+**Modeling & DE core** is its own track (11 lessons, 9% of starting study time) covering the concepts DE interviews probe directly: OLTP vs OLAP and normalization; dimensional modeling (grain, star vs snowflake schema, fact and dimension patterns, surrogate keys); SCD Types 0/1/2/3/6 with an idempotent SCD2 load; ETL vs ELT, lake vs warehouse vs lakehouse and medallion layers; batch vs streaming, CDC, incremental loads, idempotency and failure recovery; data quality and source-to-target reconciliation; ACID, CAP, partitioning, skew and file formats; governance, lineage, schema evolution and PII; a timed data-modeling case-study round (UPI payments, food delivery, e-commerce returns); and a project deep-dive / STAR / India job-search lesson. The Snowflake track adds a Teradata-to-cloud migration lesson (primary index vs clustering and distribution keys, SET vs MULTISET, BTEQ/FastLoad to COPY or Auto Loader, parallel-run reconciliation) to turn Teradata experience into a migration story.
+
+**Data platforms** covers Lakeflow Connect, CDC recovery, distributed writes, Kafka, governance, Docker, Terraform, CI/CD and measured cloud cost. **AI data engineering** covers document changes, embeddings, pgvector, access-aware RAG, evaluation, MLflow and LLMOps. Use **Personalise plan** to prioritise either goal, or **Adjust today's plan** for one day. Their 30-minute lessons cover small exercises; installation and deployment belong to the projects. The Python exercises grade algorithms, not a hosted connector, broker or model. Existing evidence stays saved; overall percentages can change because the curriculum now spans 11 skills and 40 project tasks.
 
 How the plan adapts:
 
 - **No deadline.** Nothing is compressed, dropped or moved to a backlog to meet a date.
 - **Your time, today.** The minutes you pick drive today's plan (as little as 20 minutes still includes SQL). Future days use your typical weekday and weekend time from Settings (default 120 and 360 minutes).
-- **SQL and Python first.** Starting shares are SQL 28%, Python 18%, Spark 12%, Modeling & DE core 10%, DSA 8% and smaller shares for Databricks, AWS, Snowflake and Airflow. Weak skills, and skills you skipped in the last 7 days, get more time. Even a 30-minute day includes SQL.
+- **SQL and Python first.** Starting shares are SQL 26%, Python 16%, Spark 10%, Modeling & DE core 9%, DSA 7%, Databricks, AWS and Data platforms 6% each, Snowflake and AI data engineering 5% each and Airflow 4%. Weak or neglected skills get more time. A focused day can reserve a whole lesson before smaller blocks; a specialist goal yields once it has received its recent share.
 - **Your goal and level.** Goals shift time toward selected skills. Foundation learners get more concept time and no optional lessons. Advanced and Expert prioritise harder problems, preserving the order of prerequisite lessons and scheduling practical checks before recaps. Path shows the forecast versus a guide, not a quota.
 - **Session style.** Choose Balanced, Quick practice, Deep work, Revision only, Interview rehearsal, Low energy or Fresh start for today. Short modes cap the workload rather than filling all available time. Returning after a gap? Fresh start favours a familiar solve when one fits.
 - **Spaced review.** A solved lab problem comes back for a re-solve after 3, 7, 21 and 60 days; a failed or assisted re-solve brings it back the next day. Same-day repeats do not earn re-solve XP. Due work that does not fit stays eligible in the forecast. Lessons follow the revision ladder above, weak ones first.
 - **A stable day.** Today's plan is built from the evidence you had at the start of the day, so ticking blocks never reorders it. Work you do outside the plan appears at the end, marked "Unplanned".
 - **Missed days:** the plan re-flows from today. After 3 or more missed days, the app shows a comeback state.
-- **Long days:** project work depends on time and completed prerequisites. Advanced tracks can make room from 90 minutes and allocate interview time across the forecast. Pick Interview rehearsal for a mock or short recall drill now.
+- **Project days:** the AI and platform goals prioritise P4 and P5 respectively in sessions of at least 60 minutes once prerequisites are met. Advanced and Expert can schedule builds from 90 minutes, as can Intermediate on the job-ready goal after five studied lessons or independent solves in total. Pick Interview rehearsal for a mock or short recall drill now.
 
 **Evidence rules.** Finish prerequisite lessons and tasks before adding new project ticks. All three shipped-project medals require proof on every task. In a timed self-mock, answer each question before the timer expires, compare against the examples and confirm your scores. A panel coding turn needs an actual graded submission. A sample, an unfinished attempt or a manual checkbox cannot complete a new mock.
 
@@ -93,13 +95,47 @@ The [seven portraits](public/mentors/) are historical artists' interpretations, 
 | Confucius | [Teaching Confucius, attributed to Wu Daozi, Tang dynasty](https://commons.wikimedia.org/wiki/File:Confucius_Tang_Dynasty.jpg) | Public domain |
 | Laozi | [Laozi on a water buffalo, 18th-century hanging scroll, British Museum](https://commons.wikimedia.org/wiki/File:Lao_Zi_by_Ikarashi_Shunmei.jpg) | Public domain |
 
+## 60-day sprint
+
+Optional. By default the plan rolls forward with no end date. A sprint gives it a deadline, phases and weekly milestones. Start one from **Plan forecast → Plan a sprint** or **Settings → Learning plan**.
+
+- **Setup:** start date (today by default), length (30, 45, 60 or 90 days), focus (**Job-ready core**, **Interview-focused** or **Company target**, such as Amazon) and weekday and weekend minutes.
+- **Feasibility check:** before you start, Stack compares the remaining work (in planner minutes, plus 20% for revision) with the time you have until the end date. If it does not fit, it says so and offers three fixes: **Study more each day**, **Extend the sprint** or **Reduce the scope** (50 SQL and 30 Python labs, one project, six mocks). **What this sprint leaves for later** lists everything deferred with its hours. You can still start anyway.
+- **Scope, Job-ready core:** must-know Python, modelling, Spark, Airflow and AWS lessons; 70 SQL and 45 Python Lab passes; the must-know SQL and DSA days; the Retail lakehouse and Customer & orders warehouse projects; in-scope mocks; and 8 STAR stories (or full coverage of a target company's values). The lessons each chosen project depends on are always included, so parts of Databricks and Snowflake/dbt stay in. Deferred: platform, AI, good-to-know lessons, the other three projects and the harder DSA days.
+- **Interview-focused:** more DSA, earlier mocks, one project (Retail lakehouse).
+- **Company target, Amazon:** all AWS lessons (including Redshift and Kinesis) and the Retail lakehouse. The Snowflake-based warehouse project and the Snowflake and Databricks mocks are deferred. All 16 Leadership Principles need a story by the end of the projects phase.
+- **Phases** (as shares of the sprint, so other lengths keep the same shape): SQL and Python foundations (weeks 1–2), Python depth and modelling (week 3), Spark (weeks 4–5), Airflow and AWS (weeks 5–6), projects (weeks 6–7) and mocks plus behavioural practice (week 8 onwards, starting with the behavioural round). Projects start lightly from the Spark phase so both fit.
+- **Planner:** the same daily planner runs with the sprint's scope and phase weights. It respects your minutes and keeps lesson prerequisites in order. Missed days re-plan the remaining days automatically. If some project tasks still do not fit, Plan forecast says so.
+- **Status:** the header shows **Day 12 of 60** (**12/60** on phones). Plan forecast shows the whole sprint in weeks (the current week open), each phase's **Done when** criteria with live counts, and a pace badge (**On track**, **Ahead by ~N h** or **Behind by ~N h**). Pace uses evidence: graded Lab passes, mastery checks, project tasks with proof and scored mocks count in full; self-reported ticks count half.
+- **Controls:** **Pause sprint** (the plan returns to rolling and the end date moves by the paused days), **Extend 7 days** and **End sprint**. When a sprint ends you get a summary and can **Continue with the rolling plan** or **Extend 14 days**.
+
+Nothing here changes study evidence. The sprint is stored as an optional `settings.sprint` (start, days, focus, company, lean, shift, pausedOn, endedOn). It is validated on import, older backups load without it, and sync treats it like other settings (the newer copy wins). Logic lives in [src/os/sprint.mjs](src/os/sprint.mjs) and is tested in `tests/sprint.test.mjs`.
+
+## Behavioural rounds
+
+**Interview → Behavioural** prepares values-based and behavioural rounds:
+
+- **Company prep:** search for a target company (initials avatars; companies you marked in Career are listed first, each with its coverage) to see its published values or leadership principles, the official source (with the date it was read), any official interview guidance, and a coverage ring. Each value is a card with a status chip (**No story**, **N stories** or **Practised**); **Show gaps only** hides covered values. Without a company, 15 universal competencies are used. Career company pages link here with **Prepare behavioural round**.
+- **Story bank:** write STAR stories in a five-step editor (Situation → Task → Action → Result → Learned) that saves as you type, and tag each with up to six competencies. A story covers every company value mapped to those competencies. Gentle hints, never blocking, flag answers that say mostly "we" instead of "I", results without a number and situations over about 60 words, and show an estimated speaking time (150 words a minute). An empty bank shows a short guide and a labelled example.
+- **Practice:** get a question (gaps first, or **Practise my weakest values**), answer aloud against a large timer with 2- and 3-minute markers (Space starts or pauses, N gives the next question), check the answer against a 7-point STAR list and mark the story as practised. Each story shows when it was last practised.
+
+Company packs (25): Amazon, Visa, Google, Microsoft, Walmart, Goldman Sachs, JPMorgan Chase, Mastercard, PayPal, Morgan Stanley, Stripe, Intuit, Flipkart, Uber, Atlassian, Adobe, Salesforce, LinkedIn, PhonePe, Razorpay, Swiggy, Oracle, Accenture, Deloitte and Comcast. American Express has no pack because no official page listing its values could be verified; it uses the universal framework, as do all other companies.
+
+Rules, enforced by tests in `tests/behavioural.test.mjs`:
+
+- Value names come only from each company's own official pages, with the URL and access date. Summaries are Stack's paraphrase.
+- Mapping a value to competencies (and so to practice questions) is Stack's judgement. The 32 practice questions are industry-standard and are never presented as questions a company asked.
+- Caveats are shown where they apply, for example that Google's "Ten things we know to be true" is a company philosophy, not a stated interview rubric, and that Razorpay's entries are the focus areas of its Synergy rounds.
+
+Companies update their values: re-read the linked source before an interview. Content lives in [src/data/behavioural.mjs](src/data/behavioural.mjs) and [src/data/behaviouralPacks.mjs](src/data/behaviouralPacks.mjs).
+
 ## Data
 
 Use one editing tab per workspace. If another tab saves first, Stack refuses the stale write: export that tab's unsaved work before reloading. Imports use version 1 JSON (maximum 10,000,000 bytes). A new file selection cancels the previous confirmation. A restore first requests a download of the current data; verify that your browser saved it. Sign out before restoring if you do not want the replacement to sync. If saved records cannot be opened, download the originals for recovery before making any changes.
 
 History is **not** a rolling deletion queue. The existing limits are 3,000 attempts, 50 completed panels and 20,000 study events. Export regularly, especially when approaching a limit. Stack rejects an over-limit replacement rather than silently evicting evidence. A backup is a full snapshot, not an incremental archive.
 
-Everything stays on the device in IndexedDB (`stack-study` / `state` / `current`) unless you join a squad or sign in to sync. There is no analytics. Progress is stored as an event list in `state.os.events`, with lab attempts in `state.lab`, mock panels in `state.sim`, incident notes in `state.incidents` and career notes in `state.career`. Lesson revision is recorded as events too (`rv:<lesson>` plus `rq:<lesson>:<rating>`); older `rv:` ticks without a rating count as "Good", so earlier progress keeps its schedule. Today-only choices live in `state.os.skip` and `state.os.focus`, lesson notes in `state.notes` (`lesson:<id>`) with flags in `state.noteFlags`, the step you stopped at in `state.lessons`, and your name, goal and level in `state.settings`. XP, minutes, streak, readiness, mastery, revision due dates and the plan are all derived. Backups from earlier versions still import: missing sections start empty and existing settings are kept as saved. Export a JSON backup weekly. Imports are validated before anything is replaced.
+Everything stays on the device in IndexedDB (`stack-study` / `state` / `current`) unless you join a squad or sign in to sync. There is no analytics. Progress is stored as an event list in `state.os.events`, with lab attempts in `state.lab`, mock panels in `state.sim`, incident notes in `state.incidents` and career notes in `state.career` (STAR stories in `state.career.stories`; a deleted story keeps a dated marker so a sync merge cannot restore it). Lesson revision is recorded as events too (`rv:<lesson>` plus `rq:<lesson>:<rating>`); older `rv:` ticks without a rating count as "Good", so earlier progress keeps its schedule. Today-only choices live in `state.os.skip` and `state.os.focus`, lesson notes in `state.notes` (`lesson:<id>`) with flags in `state.noteFlags`, the step you stopped at in `state.lessons`, your name, goal and level in `state.settings`, and an optional sprint in `state.settings.sprint`. XP, minutes, streak, readiness, mastery, revision due dates and the plan are all derived. Backups from earlier versions still import: missing sections start empty and existing settings are kept as saved. Export a JSON backup weekly. Imports are validated before anything is replaced.
 
 ## Squad (optional)
 
@@ -109,6 +145,8 @@ Friends who join the same squad get a live alert when someone finishes a topic p
 - **Watch only** is the default for new memberships. It receives updates without sharing progress. The database hides that member's stats and any earlier updates, and others only see a "Watching only" badge.
 
 Alerts arrive while the app is open, on screen or in the background. Everyday wins play a soft two-note chime and big wins (full day, streak) play a four-note rising chime. With Step 1b done, alerts also reach phones and laptops where the app is closed, through the phone's normal notification system.
+
+Each activity is its own notification, so several updates from a friend stack in the notification bar instead of replacing each other. An activity shown by the open app and by the closed-app push shares one tag, so it never appears twice. Alerts queued while a phone is offline are all delivered when it reconnects (kept for up to 12 hours). The system notification appears even while Stack is open on screen, with the in-app toast as well; when notifications are allowed, the phone's notification sound replaces the in-app chime. Only these activities alert: a lesson part, a solved problem or graded Lab, a project task, the full day plan and streak milestones, each once.
 
 ## Accounts and sync (optional)
 
@@ -179,13 +217,34 @@ If you're testing with your own team email, **skip the next section** and [test 
 
 ### How sync works
 
-- **What is uploaded:** your study state (progress and evidence, check-ins, notes, Lab code drafts and solutions, proofs, interview and career records, settings, acknowledged badges and recent reflection references), but not the running timer or deferred celebrations. It goes to one row in your Supabase project's `user_state` table. Database rules (RLS) let only your account read or change that row; Squad sharing stays separate.
+- **What is uploaded:** your study state (progress and evidence, check-ins, notes, Lab code drafts and solutions, proofs, interview and career records including STAR stories, settings, acknowledged badges and recent reflection references), but not the running timer or deferred celebrations. It goes to one row in your Supabase project's `user_state` table. Database rules (RLS) let only your account read or change that row; Squad sharing stays separate.
 - **When:** about 2 seconds after each change while online and signed in, and the app checks for newer data when you sign in and whenever you come back to it. Offline changes are sent when the connection returns.
 - **Conflicts:** each save only succeeds over the version this device last saw. If another device saved in between, the app pulls first and merges. The first time an account meets a device with different, unowned progress it asks: **Merge** (all study events and Lab attempts, newer edits for matching drafts and lesson positions, newer copy for matching notes and settings), **Keep this device**, or **Use account data** (downloads a backup of this device first). Data retained from a different signed-in learner is not merged into a new account. Wait for **Synced** before changing systems; separate offline edits to the same text are not collaboratively merged.
 - **Squad members:** registering from a device that is already in a squad adds your email to that same identity, so membership and history stay. You then choose a password after confirming the email.
 - **Sign out** asks whether to keep or remove the study data on this device. **Delete my account and cloud data** removes the login, the cloud copy and any squad memberships; data on the device stays until you reset it.
 
 Google sign-in is not enabled. The provider list lives in [src/account/auth.mjs](src/account/auth.mjs).
+
+### Sign-in prompt for guests
+
+When the deployment has a Supabase project (built in or pasted), guests try the app first and are then asked to sign in:
+
+| When | What the guest sees |
+| --- | --- |
+| First completed task, or 10 minutes of active use | **Great job! Your progress matters.** with your real progress (for example "You’ve earned 120 XP, solved 3 labs and kept a 2-day streak."), **Create free account**, **Already have an account? Sign in** and **Maybe later** (puts it off for 24 hours). |
+| Returning guest, 24 hours after **Maybe later** | The same invitation again. |
+| Third completed task, while online | **Create a free account to keep going**, with no way to dismiss it. **Download a backup of my progress** is always available. |
+| Offline, or no Supabase project configured | Nothing. Offline learners are never blocked. |
+| Account service unreachable | A notice says the service can’t be reached and that progress is safe, with **Continue without an account for 1 hour**. |
+| Signed in | Nothing. |
+
+- On phones (600 px wide or less) the prompt is a bottom sheet; elsewhere it is a centred dialog. It respects reduced motion, puts focus on **Create free account**, and returns focus to where you were when it closes. Badge celebrations wait while it is open, and it waits for them.
+- A completed task is a learner action that earns XP (a lesson step, a passing Lab, a review, a mock, a project checklist item). Lab attempts, ratings, imports, restores and account downloads do not count. Ticking the same item off and on again on one day counts once.
+- Active time counts only while the page is visible and touched within the last minute.
+- The prompt waits for a natural break: never during a Lab problem, a running focus timer, a mock or simulator draft, an open dialog (celebrations go first), Settings, Search, or while a text field has focus.
+- Signing in from the prompt uses the normal sync rules above: guest progress is uploaded to an empty account, or you choose **Merge**, **Keep this device** or **Use account data**. Nothing is overwritten silently.
+- Counting starts when this version is deployed, so learners with earlier guest progress get the invitation after their next completed task and the requirement after three more.
+- The prompt's own record is `stack-signin-prompt` in localStorage on each device. It is not part of the study state, backups or sync. The rules live in [src/account/prompt.mjs](src/account/prompt.mjs).
 
 ## Deploy and use with friends
 
@@ -245,6 +304,7 @@ Without this step, friends only get alerts while the app is open. With it, a fri
    - HTTP Headers: add `x-push-secret` with the `PUSH_SECRET` value
    - Click **Create webhook**.
 6. If you ran `squad.sql` before this step existed, run it again (it adds the device table). Then rebuild and redeploy (Part D); friends tap **Update** when the app offers it.
+7. Already deployed `squad-push` before alerts were stacked per activity? Open **Edge Functions → squad-push → Code**, replace it with the current [index.ts](supabase/functions/squad-push/index.ts) and click **Deploy**. Until you do, a friend's new alert keeps replacing their previous one.
 
 #### Step 2: Put the keys into the app
 
@@ -341,6 +401,8 @@ Privacy and safety:
 2. Run `npm run build`.
 3. On Netlify, open your site → **Deploys** → drag the new `dist` folder in.
 4. Friends see **"An app update is ready"** → tap **Update**. Their progress is kept.
+
+Redeploying never resets learners' data: progress lives in each browser's IndexedDB and, for signed-in learners, in Supabase, and neither is touched by a new build. Keep the **same site address**: progress is stored per origin, so a new Netlify URL or custom domain starts empty there (learners can sign in to bring their synced copy, or import a backup). Installed apps pick up the update after **Update** or the next restart.
 
 ### Common problems
 

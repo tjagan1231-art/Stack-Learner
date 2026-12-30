@@ -54,6 +54,8 @@ export default function Dashboard({ state, date, ready, navigate }) {
     ['Data modeling round', modellingValue, 'Graded SQL Lab modeling concepts plus Modeling & DE core checks'],
     ['Big data (Spark, Databricks)', pct(avg(score('spark'), score('databricks'))), 'Self-reported topic checks, measured tracks only'],
     ['Cloud and warehouse (AWS, Snowflake, dbt, Airflow)', pct(avg(score('aws'), score('snowflake'), score('airflow'))), 'Self-reported topic checks, measured tracks only'],
+    ['Data platforms', pct(score('platform')), 'Self-reported ingestion, recovery, governance and deployment exercises'],
+    ['AI data engineering', pct(score('ai')), 'Self-reported retrieval, evaluation and release exercises'],
     ['System design', pct(dim('design')), recent.length ? 'From your last mock panels' : 'Run a Mock panel with the Staff or Principal persona'],
     ['Production troubleshooting', incidents ? incidents.value : null, incidents ? `${incidents.completed}/${incidents.total} incident labs closed` : 'Close an incident lab'],
     ['Behavioural and communication', pct(dim('communication')), recent.length ? 'From your last mock panels' : 'Run a Mock panel with the Engineering Manager persona'],

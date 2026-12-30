@@ -4,6 +4,11 @@ import { readFile } from 'node:fs/promises'
 export const saved = (page) => expect(page.locator('.storage-status')).toContainText('Saved on device')
 export const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' })
 
+// The production build has Supabase configured, so guests are asked to sign in. Specs about other features start
+// with that prompt put off (as if "Maybe later" was chosen and the service were unreachable) so it never interrupts.
+export const SIGN_IN_PUT_OFF = { completed: [], activeMs: 0, snoozedUntil: 4102444800000, graceUntil: 4102444800000 }
+export const putOffSignIn = (target) => target.addInitScript((gate) => localStorage.setItem('stack-signin-prompt', JSON.stringify(gate)), SIGN_IN_PUT_OFF)
+
 export async function navigate(page, name) {
   const nav = page.locator('nav:visible')
   const direct = button(nav, name)

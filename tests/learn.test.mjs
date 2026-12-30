@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { addDays, initialState, validateBackup, GOAL_IDS, LEVEL_IDS } from '../src/engine.mjs'
 import { unitById } from '../src/data/os/units.mjs'
+import { taskById } from '../src/data/os/projectTasks.mjs'
 import { fieldNotes } from '../src/data/os/fieldNotes.mjs'
 import { practiceLinks } from '../src/data/os/practiceLinks.mjs'
 import { sqlDays } from '../src/data/os/sql.mjs'
@@ -202,6 +203,55 @@ test('the revision goal leaves room for more revision', () => {
   const revise = today(stateWith({ events: studied }, { settings: { ...initialState().settings, goal: 'revise' } }), DAY).blocks.find((block) => block.kind === 'revise')
   assert.equal(normal.unitIds.length, 3)
   assert.equal(revise.unitIds.length, 6)
+})
+
+test('daily plans include both specialisms and connect each goal to its own prerequisite-gated build', () => {
+  const baseline = forecast(buildPlan(emptyOs(), DAY))
+  for (const [goal, first, project] of [['ai', 'ai-01', 'retrieval'], ['platform', 'plat-01', 'platform']]) {
+    const settings = { ...initialState().settings, goal }
+    const plan = buildPlan(emptyOs(), DAY, { settings })
+    assert.ok(minutesBy(baseline, goal) > 0)
+    assert.ok(minutesBy(forecast(plan), goal) > minutesBy(baseline, goal))
+    assert.equal(blocks(plan)[0].unitId, first)
+    const seen = new Set()
+    const built = new Set()
+    for (const day of plan.days) {
+      assert.ok(completion(day.blocks).minutes <= day.budget)
+      for (const block of day.blocks) {
+        if (block.unitId) seen.add(block.unitId)
+        for (const chunk of block.chunks || []) {
+          const task = taskById[chunk.taskId]
+          if (!built.size) assert.equal(task.project, project)
+          assert.ok(task.after.every((id) => seen.has(id)), task.id)
+          assert.ok(task.depends.every((id) => built.has(id)), task.id)
+          if (!chunk.partial) built.add(task.id)
+        }
+      }
+    }
+    assert.ok(built.size > 0)
+    assert.equal(validateBackup(stateWith({}, { settings })).settings.goal, goal)
+  }
+})
+
+test('short focus protects a whole lesson, respects skips and yields to revision-only mode', () => {
+  const os = { ...emptyOs(), daily: { [DAY]: 30 }, focus: { [DAY]: 'ai' }, events: learn(['dm-01'], addDays(DAY, -1)) }
+  const plan = buildPlan(os, DAY)
+  assert.deepEqual(blocks(plan).map((b) => b.unitId), ['ai-01'])
+  assert.ok(forecast(plan).some((b) => b.unitIds?.includes('dm-01')), 'review deferred, not lost')
+  const done = { ...os, events: [...os.events, ...learn(['ai-01'], DAY, ['learn', 'practice'])] }
+  assert.deepEqual(blocks(buildPlan(done, DAY)), blocks(plan))
+  const skip = buildPlan({ ...os, skip: { [DAY]: ['ai-01'] } }, DAY)
+  assert.equal(minutesBy(blocks(skip), 'ai'), 0)
+  assert.equal(blocks(buildPlan({ ...os, modes: { [DAY]: 'review' } }, DAY))[0].kind, 'revise')
+  assert.equal(minutesBy(blocks(buildPlan({ ...os, daily: { [DAY]: 20 } }, DAY)), 'ai'), 0)
+})
+
+test('worked CDC and retrieval decisions expose the consequences of missing deletes and permissions', () => {
+  const last = (id, mode) => traces.find((trace) => trace.id === id).run(mode).at(-1).output
+  assert.ok(last('capture', false).includes('Live total: 9'))
+  assert.ok(last('capture', true).includes('Live total: 29'))
+  assert.deepEqual(last('retrieval', false), ['Insufficient evidence'])
+  assert.deepEqual(last('retrieval', true), ['20 percent [rates:v1]'])
 })
 
 test('beginners do not get optional topics', () => {

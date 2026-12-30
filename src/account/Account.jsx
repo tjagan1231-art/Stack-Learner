@@ -371,8 +371,8 @@ const TABS = [
   ['reset', 'Reset password'],
 ]
 
-function SignedOut({ account }) {
-  const [tab, setTab] = useState('signin')
+export function SignedOut({ account, initialTab = 'signin', intro = 'Sign in to back up your progress and continue on another device. Guests can try three tasks first; offline, everything keeps working without an account.' }) {
+  const [tab, setTab] = useState(initialTab)
   const [email, setEmail] = useState('')
   const pending = account.user?.pendingEmail
   const pick = (next) => {
@@ -381,7 +381,7 @@ function SignedOut({ account }) {
   }
   return (
     <>
-      <p>Optional. Sign in to back up your progress and continue on another device. Everything keeps working without an account, including offline.</p>
+      {intro && <p>{intro}</p>}
       {pending && <p className="hint">Waiting for you to confirm {pending}. Open the link in that email on this device.</p>}
       {account.user?.anonymous && tab === 'signin' && <p className="hint">Signing in to an existing account replaces this device's anonymous Squad identity; you may need to rejoin your squad with its invite code. To keep it, use Register instead.</p>}
       <div className="segments" role="group" aria-label="Account action">

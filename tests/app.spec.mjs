@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { saved, navigate, exportState, importBackup } from './workspace.mjs'
+import { saved, navigate, exportState, importBackup, putOffSignIn } from './workspace.mjs'
 import { addDays, initialState } from '../src/engine.mjs'
 import { today, MOCKS } from '../src/os/engine.mjs'
 import { describe } from '../src/os/describe.mjs'
@@ -25,6 +25,7 @@ async function expand(block) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await putOffSignIn(page)
   await page.clock.setFixedTime(new Date(`${DAY}T12:00:00+05:30`))
   await page.goto('/')
   await expect(page.locator('#mission-title')).toContainText(firstTitle)
@@ -92,9 +93,12 @@ test('focus mode shows one block with a timer', async ({ page }) => {
   await expect(focus).toHaveCount(0)
 })
 
-test('path shows a rolling 14-day forecast with no end date', async ({ page }) => {
+test('by default path shows a rolling 14-day forecast with no end date, and a sprint is opt-in', async ({ page }) => {
   await navigate(page, 'Plan forecast')
   await expect(page.locator('.day-row')).toHaveCount(14)
+  await expect(page.getByText(/NO END DATE/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Plan a sprint' })).toBeVisible()
+  await expect(page.locator('.sprint-chip')).toHaveCount(0)
   await expect(page.getByRole('tab', { name: /Baseline/ })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Time by skill' })).toBeVisible()
   await page.locator('.day-row.is-today .day-head').click()
@@ -661,4 +665,90 @@ test('returning learners can choose a short restart, reflect and replay without 
   const after = await exportState(page)
   expect(after.os.events).toEqual(state.os.events)
   expect(after.acknowledgedBadges).toEqual(['first'])
+})
+
+test('behavioural prep: search a company, filter gaps, autosave a STAR story and practise with shortcuts', async ({ page }) => {
+  await page.goto('/#interview/behavioural')
+  const studio = page.getByRole('region', { name: 'Behavioural rounds' })
+  await studio.getByRole('button', { name: /Target company/ }).click()
+  await studio.getByRole('searchbox', { name: 'Search companies' }).fill('ama')
+  await expect(studio.getByRole('list', { name: 'All packs' }).getByRole('button')).toHaveCount(1)
+  await studio.getByRole('button', { name: /Amazon/ }).click()
+  await expect(studio.getByRole('button', { name: /Target company/ })).toContainText('0 of 16 covered')
+  await expect(studio.getByRole('status').filter({ hasText: 'covered by your stories' })).toContainText('0 of 16')
+  await expect(studio.locator('.value-card')).toHaveCount(16)
+  await studio.locator('summary').filter({ hasText: 'Dive Deep' }).click()
+  await studio.getByRole('button', { name: 'Write a story for this' }).first().click()
+
+  const form = studio.getByRole('form', { name: 'STAR story' })
+  await expect(form.locator('summary')).toContainText('Competencies (1 of 6): Diving deep')
+  await form.getByRole('textbox', { name: 'Title' }).fill('Revenue dashboard off by 4%')
+  await form.getByRole('textbox', { name: 'Situation' }).fill('The finance dashboard showed more revenue than the ledger.')
+  await expect(form.getByRole('status')).toHaveText('Saved')
+  await form.getByRole('button', { name: /Result/ }).click()
+  await form.getByRole('textbox', { name: 'Result', exact: true }).fill('It was much better afterwards.')
+  await expect(form).toContainText('Add a number to the result')
+  await form.getByRole('textbox', { name: 'Result', exact: true }).fill('Variance fell from 4% to 0.')
+  await expect(form).not.toContainText('Add a number to the result')
+  await expect(form.getByRole('status')).toHaveText('Saved')
+  await saved(page)
+
+  await page.reload()
+  await saved(page)
+  const again = page.getByRole('region', { name: 'Behavioural rounds' })
+  await again.getByRole('button', { name: /Target company/ }).click()
+  await again.getByRole('button', { name: /Amazon/ }).click()
+  await again.getByRole('checkbox', { name: 'Show gaps only' }).check()
+  await expect(again.locator('.value-card')).toHaveCount(15)
+  await expect(again.locator('.value-card').filter({ hasText: 'Dive Deep' })).toHaveCount(0)
+  await again.getByRole('button', { name: 'Story bank (1)' }).click()
+  await expect(again.getByRole('button', { name: /Revenue dashboard off by 4%/ })).toContainText('Not practised')
+
+  await again.getByRole('button', { name: 'Practice' }).click()
+  await again.getByRole('button', { name: 'Get a question' }).click()
+  const prompt = await again.locator('.lab-prompt').textContent()
+  await expect(again.getByRole('timer', { name: 'Answer time' })).toHaveText('0:00')
+  await page.evaluate(() => document.activeElement?.blur())
+  await page.keyboard.press('Space')
+  await expect(again.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(again.getByRole('button', { name: /Resume|Start answering/ })).toBeVisible()
+  await page.keyboard.press('n')
+  await expect(again.locator('.lab-prompt')).not.toHaveText(prompt)
+  await again.getByRole('checkbox', { name: /measurable result/ }).check()
+  await expect(again).toContainText('1 of 7 covered')
+  expect(await noOverflow(page)).toBe(true)
+})
+
+test('an opt-in 60-day sprint shows its day, re-plans after missed days and keeps the rolling plan when ended', async ({ page }) => {
+  await navigate(page, 'Plan forecast')
+  await page.getByRole('button', { name: 'Plan a sprint' }).click()
+  const setup = page.getByRole('region', { name: 'Plan a learning sprint' })
+  await expect(setup.getByRole('button', { name: '60 days' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(setup.getByRole('status')).toContainText('It does not fit yet')
+  await setup.getByRole('button', { name: /Study more each day/ }).click()
+  await expect(setup.getByRole('status')).toContainText('It fits')
+  await setup.getByRole('button', { name: 'Start 60-day sprint' }).click()
+  await saved(page)
+  await expect(page.getByRole('button', { name: /^Day 1 of 60/ })).toBeVisible()
+  await expect(page.getByText(/60-DAY SPRINT · DAY 1 OF 60/)).toBeVisible()
+  const firstWeek = page.locator('details.week[open]').first()
+  await expect(firstWeek).toContainText('Week 1 · SQL and Python foundations')
+  await expect(page.locator('.day-row')).toHaveCount(60)
+  expect(await noOverflow(page)).toBe(true)
+
+  await page.clock.setFixedTime(new Date(`${addDays(DAY, 10)}T12:00:00+05:30`))
+  await page.reload()
+  await saved(page)
+  await expect(page.getByRole('button', { name: /^Day 11 of 60/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: /Day 11 of 60/ }).getByText(/Behind by ~\d+ h/)).toBeVisible()
+  await expect(page.locator('.day-row')).toHaveCount(50)
+  await expect(page.locator('details.week[open]').first()).toContainText('Week 2')
+
+  await page.getByRole('button', { name: 'End sprint' }).click()
+  await page.getByRole('group', { name: 'End sprint' }).getByRole('button', { name: 'End sprint' }).click()
+  await expect(page.getByRole('heading', { name: /You covered \d+% of the sprint’s work/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue with the rolling plan' }).click()
+  await expect(page.locator('.day-row')).toHaveCount(14)
+  await expect(page.locator('.sprint-chip')).toHaveCount(0)
 })

@@ -5,6 +5,7 @@ import { emptyLab, validateLab } from './lab/mastery.mjs'
 import { emptySim, validateSim } from './data/simulator.mjs'
 import { validateIncidents } from './data/incidents.mjs'
 import { emptyCareer, validateCareer } from './career/career.mjs'
+import { validateSprint } from './os/sprintSettings.mjs'
 import { validDate } from './validation.mjs'
 
 // Task states of the original v1 screens. Old backups may still contain them, so validation keeps accepting them.
@@ -62,7 +63,7 @@ export function initialState() {
 }
 
 // Preference ids, kept here so backup validation does not depend on the planner module (src/os/engine.mjs).
-export const GOAL_IDS = ['job-ready', 'interview', 'sql', 'python-spark', 'aws', 'projects', 'revise']
+export const GOAL_IDS = ['job-ready', 'interview', 'sql', 'python-spark', 'aws', 'platform', 'ai', 'projects', 'revise']
 export const LEVEL_IDS = ['beginner', 'intermediate', 'advanced', 'expert']
 
 export function rateReview(previous = {}, rating, date, confident) {
@@ -150,6 +151,7 @@ export function validateBackup(value, { stored = false } = {}) {
       throw new Error(`Invalid badge history: ${key}`)
   }
   if ((value.settings.goal !== undefined && !GOAL_IDS.includes(value.settings.goal)) || (value.settings.level !== undefined && !LEVEL_IDS.includes(value.settings.level))) throw new Error('Invalid learning goal or level in backup.')
+  if (!validateSprint(value.settings.sprint)) throw new Error('Invalid learning sprint in backup.')
   if (value.lessons !== undefined && (!record(value.lessons) || !Object.values(value.lessons).every((item) => record(item) && Number.isInteger(item.step) && item.step >= 0 && item.step < 20 && validDate(item.at) && (item.edited === undefined || Number.isFinite(item.edited)))))
     throw new Error('Invalid lesson progress in backup.')
   if (value.noteFlags !== undefined && (!record(value.noteFlags) || !Object.values(value.noteFlags).every((flag) => typeof flag === 'boolean'))) throw new Error('Invalid note flags in backup.')

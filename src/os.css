@@ -1658,8 +1658,145 @@
     font-size: 12px;
     opacity: 0.85;
   }
+  .signin-prompt {
+    width: min(480px, calc(100vw - 24px));
+  }
+  .signin-benefits {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .signin-benefits li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .signin-benefits svg {
+    color: var(--mint);
+    flex: none;
+  }
+  .signin-back,
+  .signin-footer .text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .signin-footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .signin-progress {
+    margin: 14px 0 4px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--mint);
+    background: color-mix(in srgb, var(--mint) 8%, transparent);
+    border-radius: 6px;
+  }
+  .signin-outage {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 14px;
+  }
+  .signin-outage p {
+    margin: 4px 0 8px;
+  }
+  @media (max-width: 600px) {
+    dialog.signin-prompt[open] {
+      width: 100%;
+      max-width: 100%;
+      max-height: 88dvh;
+      margin: auto 0 0;
+      border-radius: 16px 16px 0 0;
+      border-bottom: 0;
+      animation: sheet-up 0.22s ease-out;
+    }
+    dialog.signin-prompt .dialog-body {
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+  }
+  @media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+    dialog.signin-prompt[open] {
+      animation: none;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
   .spin {
     animation: spin 0.9s linear infinite;
+  }
+  .sprint-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--mint);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--body-text);
+    white-space: nowrap;
+  }
+  .sprint-chip svg {
+    color: var(--mint);
+  }
+  .sprint-chip.muted {
+    border-color: var(--border);
+  }
+  .sprint-chip .short {
+    display: none;
+  }
+  .sprint-card h2 small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .sprint-card .segments button {
+    flex: 1 0 auto;
+    white-space: nowrap;
+  }
+  .sprint-pace {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .state-badge.pace-on-track,
+  .state-badge.pace-ahead {
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+  .state-badge.pace-behind {
+    border-color: var(--peach);
+    color: var(--peach);
+  }
+  .sprint-results li,
+  .milestone li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sprint-results .met,
+  .milestone li.met svg {
+    color: var(--mint);
+  }
+  .milestone {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+  .week-range {
+    color: var(--muted);
+    font-weight: 400;
   }
   @keyframes spin {
     to {
@@ -1674,6 +1811,16 @@
     }
     .account-button span {
       display: none;
+    }
+    .sprint-chip {
+      padding: 0 8px;
+      min-height: 44px;
+    }
+    .sprint-chip .long {
+      display: none;
+    }
+    .sprint-chip .short {
+      display: inline;
     }
   }
 }

@@ -518,7 +518,9 @@ test('unfinished lessons, real recall ratings and unplanned work affect future d
   assert.equal(squadStats(state, DAY).total, initial.days[0].blocks.length)
   const short = initialState()
   short.settings.weekdayMinutes = short.settings.weekendMinutes = 30
-  assert.equal(today(short, DAY).pullNext, 'py-01')
+  const next = today(short, DAY).pullNext
+  assert.ok(unitById[next].minutes <= 30, 'pull forward a lesson that fits the short forecast')
+  assert.equal(itemsForSkill(unitById[next].skill)[0].id, next)
   for (const { id } of SKILLS.filter((skill) => !['sql', 'dsa'].includes(skill.id)))
     assert.deepEqual(itemsForSkill(id).map((unit) => unit.id), UNIT_ORDER.filter((key) => unitById[key].skill === id))
 })
@@ -535,7 +537,7 @@ test('weighted readiness, visible bands, priorities and failed recall agree with
   os.proofs['p1-00'] = 'Tested locally'
   const result = readiness(os, [4, 1, 2, 3].map((average) => ({ date: DAY, average })), DAY)
   assert.deepEqual(result.parts, { technical: 12, proof: 3, mock: 50 })
-  assert.equal(result.overall, 15, '0.75 * 12 + 15 / 30 + 0.10 * 50 = 14.5')
+  assert.equal(result.overall, Math.round(0.75 * 12 + 15 / projectTasks.length + 0.1 * 50))
   const score = (date) => tierLists(os, date).flatMap((tier) => tier.items).find((item) => item.id === 'dm-01').score
   assert.equal(score(DAY), 1)
   const later = addDays(DAY, 22)
@@ -555,7 +557,7 @@ test('completion, proof readiness and shipped medals remain distinct for each pr
     assert.equal(readiness(state.os, [], DAY).parts.proof, 0)
     for (const task of tasks) state.os.proofs[task.id] = 'Local acceptance evidence'
     assert.equal(earned(), true)
-    assert.equal(readiness(state.os, [], DAY).parts.proof, Math.round(100 * tasks.length / 30))
+    assert.equal(readiness(state.os, [], DAY).parts.proof, Math.round(100 * tasks.length / projectTasks.length))
   }
 })
 

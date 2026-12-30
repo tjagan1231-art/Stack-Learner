@@ -5,13 +5,16 @@ import { localDate } from '../engine.mjs'
 import { useStudyStore, downloadBackup } from '../store.mjs'
 import { useSquad } from '../squadSync.mjs'
 import { useAccount } from '../account/useAccount.mjs'
+import { useSignInPrompt } from '../account/usePrompt.mjs'
 import { AccountButton, ConflictDialog } from '../account/Account.jsx'
+import SignInPrompt from '../account/SignInPrompt.jsx'
 import { IconButton } from '../UI.jsx'
 import Settings from '../Settings.jsx'
 import { readiness } from './engine.mjs'
 import { labProblemById } from '../lab/mastery.mjs'
 import { trackAchievements } from './achievements.mjs'
 import Celebrations from './Celebrations.jsx'
+import { SprintChip } from './Sprint.jsx'
 import { dueCardCount } from './learn.mjs'
 import { BandBadge, Meter } from './ui.jsx'
 import Home from './Home.jsx'
@@ -83,7 +86,10 @@ export default function App() {
   const [route, setRoute] = useState(parseHash)
   const [date, setDate] = useState(localDate)
   const [focus, setFocus] = useState(false)
+  // Stamped just before a learner edit so the sign-in prompt counts completed tasks, never imports or account pulls.
+  const learnerEdit = useRef(0)
   const editStudy = useCallback((edit) => {
+    learnerEdit.current = Date.now()
     setState((before) => trackAchievements(before, edit(before), date))
   }, [date, setState])
   const [settings, setSettings] = useState(false)
@@ -92,6 +98,7 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
   const [searching, setSearching] = useState(false)
+  const [promptOpen, setPromptOpen] = useState(false)
   const [registration, setRegistration] = useState(null)
   const moreTrigger = useRef(null)
   const moreSheet = useRef(null)
@@ -112,6 +119,7 @@ export default function App() {
   const squad = useSquad(committed, date)
   // Returning from an email link (confirm, magic link, password reset) opens the account section.
   const account = useAccount(state, setState, () => setSettings('sync'), error)
+  const signInPrompt = useSignInPrompt({ state, learnerEdit, signedIn: account.signedIn, configured: Boolean(account.config), online })
   const {
     offlineReady: [offlineReady],
     needRefresh: [needRefresh],
@@ -209,7 +217,7 @@ export default function App() {
   const props = { state, setState: editStudy, date, navigate, sub: route.sub, manifest, openSettings: () => setSettings(true) }
   const working = focus || state.active || state.mockDraft || state.sim.draft ||
     (route.tab === 'practice' && labProblemById[route.sub]) ||
-    (route.tab === 'interview' && ['recall', 'incidents', 'cases'].includes(route.sub?.split(':')[0]))
+    (route.tab === 'interview' && ['recall', 'incidents', 'cases', 'behavioural'].includes(route.sub?.split(':')[0]))
   // Screens opened from inside others highlight the destination they belong to.
   const current = route.tab === 'learn' ? 'skills' : route.tab === 'revise' ? 'home' : route.tab
   const navButton = ([id, label, Icon]) => (
@@ -241,6 +249,7 @@ export default function App() {
             {account.signedIn && <span>· {({ syncing: 'Syncing', pending: 'Changes pending', synced: 'Synced', offline: 'Offline', error: 'Sync failed' })[account.phase] || 'Action required'}</span>}
           </span>
           <AccountButton account={account} onOpen={() => setSettings('sync')} />
+          <SprintChip state={state} date={date} navigate={navigate} />
           <IconButton icon={Settings2} label="Settings and backup" onClick={() => setSettings(true)} />
         </div>
       </header>
@@ -375,11 +384,20 @@ export default function App() {
         />
       )}
       {account.conflict && <ConflictDialog account={account} />}
+      <SignInPrompt
+        prompt={signInPrompt}
+        account={account}
+        paused={Boolean(working || settings || searching || more || account.conflict || account.checkingHistory || error)}
+        backup={() => downloadBackup(state)}
+        os={state.os}
+        date={date}
+        onShownChange={setPromptOpen}
+      />
       <Celebrations
         state={state}
         setState={setState}
         date={date}
-        paused={Boolean(working || settings || searching || more || account.conflict || (online && account.checkingHistory))}
+        paused={Boolean(working || settings || searching || more || account.conflict || promptOpen || (online && account.checkingHistory))}
         viewBadges={() => navigate('progress', 'badges')}
       />
       {searching && (

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Bookmark, BriefcaseBusiness, Copy, Search, ShieldAlert } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Bookmark, BriefcaseBusiness, Copy, MessagesSquare, Search, ShieldAlert } from 'lucide-react'
 import { companies, companyById, CATEGORIES, DEFAULT_FOCUS } from '../data/career/companies.mjs'
+import { packById } from '../data/behaviouralPacks.mjs'
 import { marketRoles } from '../data/career/roles.mjs'
 import { MODES, COMPANY_STATUSES, APPLICATION_STAGES, LOCATIONS, FOCUS_SKILLS, emptyCareer, interviewReadiness, profileCompatibility, compensationFit, priorityClass, twoYearFit } from '../career/career.mjs'
 import { keywordGap } from '../career/keywords.mjs'
@@ -315,6 +316,12 @@ function CompanyDetail({ company, career, update, skills, date, navigate, target
           <ArrowUpRight size={15} aria-hidden="true" /> Official careers page
         </a>{' '}
         <Verified status={status} company={company} />
+      </p>
+      <p>
+        <button className="secondary" onClick={() => navigate('interview', `behavioural:${company.id}`)}>
+          <MessagesSquare size={16} aria-hidden="true" /> Prepare behavioural round
+        </button>{' '}
+        <small className="hint">{packById[company.id] ? `${packById[company.id].framework} from ${company.name}’s official pages` : 'Universal framework (no verified values pack yet)'}</small>
       </p>
       {company.roles.length > 0 && (
         <RoleList roles={company.roles} {...{ career, update, date, navigate, market, target }} />
