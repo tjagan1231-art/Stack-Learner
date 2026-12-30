@@ -183,9 +183,14 @@ function Board({ sq, date }) {
             {squad.sharing ? <Eye size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
             {squad.sharing ? 'Switch to watch only' : 'Start sharing my progress'}
           </button>
-          {(sq.permission === 'default' || (sq.permission === 'granted' && sq.push === 'off')) && (
+          {(sq.permission === 'default' || (sq.permission === 'granted' && ['off', 'unavailable'].includes(sq.push))) && (
             <button className="secondary" onClick={sq.enableNotifications}>
-              <Bell size={16} aria-hidden="true" /> Turn on alerts (even when the app is closed)
+              <Bell size={16} aria-hidden="true" /> {sq.permission === 'default' ? 'Turn on alerts (even when the app is closed)' : 'Retry closed-app alerts'}
+            </button>
+          )}
+          {sq.permission === 'granted' && (
+            <button className="secondary" disabled={sq.busy} onClick={sq.testNotification}>
+              <Bell size={16} aria-hidden="true" /> Test notification
             </button>
           )}
           <button className="secondary" aria-pressed={sq.sound} onClick={() => sq.setSound(!sq.sound)}>
@@ -204,16 +209,17 @@ function Board({ sq, date }) {
         </div>
         <p className="micro">
           {sq.permission === 'granted' && sq.push === 'on'
-            ? 'Alerts reach this device even when the app is closed.'
+            ? 'This device is registered for closed-app alerts.'
             : sq.permission === 'granted' && sq.push === 'unavailable'
               ? 'Alerts show while the app is open. Closed-app alerts are not set up on the server yet (README, Step 1b).'
               : sq.permission === 'granted' && sq.push === 'unsupported'
                 ? 'This browser only shows alerts while the app is open. On iPhone, open the app from the Home Screen icon.'
                 : sq.permission === 'granted'
-                  ? 'Device notifications are on while the app is open in the background. In-app alerts show while you use it.'
+                  ? 'Device notifications are allowed while the app is open.'
                   : sq.permission === 'denied'
-                    ? 'Device notifications are blocked in browser settings. In-app alerts still show while the app is open.'
+                    ? 'Device notifications are blocked. Allow notifications for this site in your browser and in device settings.'
                     : 'In-app alerts show while the app is open.'}
+          {sq.permission === 'granted' && ' Test notification shows the latest friend update in your notification bar without using server push.'}
           {!squad.sharing && ' Updates you shared earlier are hidden from the squad too.'}
         </p>
       </section>
