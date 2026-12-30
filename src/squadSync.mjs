@@ -25,12 +25,26 @@ const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in win
 const keyBytes = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
 const sameBytes = (a, b) => a.length === b.length && a.every((value, index) => value === b[index])
 
+async function notificationWorker() {
+  let timer
+  try {
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Notification service did not start. Reopen the installed app online and try again.')), 10000)
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 // Registers this device with its push service so friends' wins arrive even when the app is closed.
 async function savePush(client) {
   const { data, error } = await client.functions.invoke('squad-push', { method: 'GET' })
   if (error || !data?.publicKey) return 'unavailable'
   const key = keyBytes(data.publicKey)
-  const registration = await navigator.serviceWorker.ready
+  const registration = await notificationWorker()
   let subscription = await registration.pushManager.getSubscription()
   const current = subscription?.options.applicationServerKey
   if (subscription && (!current || !sameBytes(new Uint8Array(current), key))) {
@@ -60,14 +74,20 @@ function friendly(problem) {
   return text
 }
 
-function notifyDevice(text, tag) {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return false
+function activityText(row, members) {
+  const name = members.find((member) => member.user_id === row.user_id)?.display_name || 'A friend'
+  return `${name} ${row.title}`
+}
+
+async function notifyDevice(text, tag) {
   const options = { body: text, tag, icon: `${import.meta.env.BASE_URL}icon-192.png`, badge: `${import.meta.env.BASE_URL}badge-96.png` }
-  // Android Chrome only allows notifications through the service worker.
-  Promise.resolve(navigator.serviceWorker?.getRegistration())
-    .then((registration) => (registration ? registration.showNotification('Squad update', options) : new Notification('Squad update', options)))
-    .catch(() => {})
-  return true
+  // Android needs an active worker, even when the app is in the foreground.
+  if ('serviceWorker' in navigator) {
+    const registration = await notificationWorker()
+    await registration.showNotification('Squad update', options)
+  } else {
+    new Notification('Squad update', options)
+  }
 }
 
 let lastChime = 0
@@ -93,6 +113,7 @@ export function useSquad(state, date) {
   const soundRef = useRef(sound)
   const clientRef = useRef(null)
   const membersRef = useRef([])
+  const alerts = useRef(null)
   const previous = useRef(null)
   const statsTimer = useRef(null)
   const pushed = useRef('')
@@ -110,18 +131,45 @@ export function useSquad(state, date) {
     setSquad(value)
   }
 
+  const alertFriend = useCallback(async (row) => {
+    if (row.user_id === userRef.current) return
+    const text = activityText(row, membersRef.current)
+    setToast({ id: row.id, text })
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        await notifyDevice(text, `squad-event-${row.id}`)
+        return
+      } catch (problem) {
+        setError(`Could not show a device notification: ${friendly(problem)}`)
+      }
+    }
+    if (soundRef.current) playChime(row.kind)
+  }, [])
+
   const load = useCallback(async (client, id) => {
+    const seen = alerts.current
     const [memberRows, eventRows] = await Promise.all([
       client.from('squad_members').select(MEMBER_FIELDS).eq('squad_id', id),
       client.from('squad_events').select(EVENT_FIELDS).eq('squad_id', id).order('created_at', { ascending: false }).limit(FEED_LIMIT),
     ])
+    if (!seen || seen !== alerts.current) return []
     if (memberRows.error) throw memberRows.error
     if (eventRows.error) throw eventRows.error
     membersRef.current = memberRows.data
     setMembers(memberRows.data)
     setFeed(eventRows.data)
+    // The first snapshot is history. Later snapshots can include inserts missed by Realtime.
+    if (seen.through !== null) {
+      for (const row of [...eventRows.data].reverse()) {
+        if (row.id > seen.through && !seen.liveIds.has(row.id)) alertFriend(row)
+      }
+    }
+    seen.through = Math.max(seen.through ?? 0, ...eventRows.data.map((row) => row.id))
+    for (const key of seen.liveIds) {
+      if (key <= seen.through) seen.liveIds.delete(key)
+    }
     return memberRows.data
-  }, [])
+  }, [alertFriend])
 
   // Send queued completions. Upserts ignore duplicates, so a retry after a half-finished send is harmless.
   const flush = useCallback(async () => {
@@ -200,10 +248,31 @@ export function useSquad(state, date) {
   }, [])
 
   useEffect(() => {
+    if (!squadId || !('Notification' in window)) return
+    const syncPermission = () => {
+      if (Notification.permission === permission) return
+      setPermission(Notification.permission)
+      if (Notification.permission === 'granted') registerPush()
+      else if (pushSupported()) setPush('off')
+    }
+    window.addEventListener('focus', syncPermission)
+    return () => window.removeEventListener('focus', syncPermission)
+  }, [squadId, permission, registerPush])
+
+  useEffect(() => {
     if (!config || !squadId) return
     let live = true
     let client = null
     let channel = null
+    const refresh = () => {
+      if (!live || !channel || navigator.onLine === false) return
+      load(client, squadId).catch((problem) => {
+        if (live) setError(friendly(problem))
+      })
+    }
+    const resume = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
     const start = async () => {
       try {
         client = await connect(config)
@@ -212,6 +281,11 @@ export function useSquad(state, date) {
         clientRef.current = client
         userRef.current = user.id
         setUserId(user.id)
+        const prior = alerts.current
+        const seen = prior?.client === client && prior.id === squadId && prior.user === user.id
+          ? prior
+          : { client, id: squadId, user: user.id, through: null, liveIds: new Set() }
+        alerts.current = seen
         const rows = await load(client, squadId)
         if (!live) return
         if (!rows.some((row) => row.user_id === user.id)) {
@@ -222,19 +296,17 @@ export function useSquad(state, date) {
         channel = client
           .channel(`squad-${squadId}`)
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'squad_events', filter: `squad_id=eq.${squadId}` }, ({ new: row }) => {
+            if (!live || seen !== alerts.current) return
             setFeed((list) => [row, ...list.filter((item) => item.id !== row.id)].slice(0, FEED_LIMIT))
-            if (row.user_id === user.id) return
-            const name = membersRef.current.find((member) => member.user_id === row.user_id)?.display_name || 'A friend'
-            const text = `${name} ${row.title}`
-            setToast({ id: row.id, text })
-            // One notification per activity (same tag as the closed-app push, so it never shows twice).
-            const shownOnDevice = notifyDevice(text, `squad-event-${row.id}`)
-            if (soundRef.current && !shownOnDevice) playChime(row.kind)
+            if (row.id <= seen.through || seen.liveIds.has(row.id)) return
+            seen.liveIds.add(row.id)
+            alertFriend(row)
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'squad_members', filter: `squad_id=eq.${squadId}` }, () => {
-            load(client, squadId).catch(() => {})
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'squad_members', filter: `squad_id=eq.${squadId}` }, refresh)
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') refresh()
           })
-          .subscribe()
+        document.addEventListener('visibilitychange', resume)
         setLinked((count) => count + 1)
       } catch (problem) {
         if (live) setError(navigator.onLine === false ? OFFLINE : friendly(problem))
@@ -243,10 +315,11 @@ export function useSquad(state, date) {
     start()
     return () => {
       live = false
+      document.removeEventListener('visibilitychange', resume)
       if (channel) client.removeChannel(channel)
     }
     // `reconnect` re-runs this after the device comes back online, which also reloads missed friend updates.
-  }, [config, squadId, load, reconnect])
+  }, [config, squadId, load, reconnect, alertFriend])
 
   useEffect(() => {
     if (!linked || !sharing) return
@@ -380,9 +453,15 @@ export function useSquad(state, date) {
         }
         dropFromOutbox((item) => item.squad_id !== squadId)
         saveSquad(null)
+        alerts.current = null
         membersRef.current = []
         setMembers([])
         setFeed([])
+      }),
+    testNotification: () =>
+      run(async () => {
+        const latestFriend = feed.find((row) => row.user_id !== userId)
+        await notifyDevice(latestFriend ? activityText(latestFriend, members) : 'Test notification from your squad.', 'squad-test')
       }),
     async enableNotifications() {
       if (!('Notification' in window)) return
