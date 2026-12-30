@@ -9,10 +9,12 @@ import Dashboard from './Dashboard.jsx'
 import Simulator from './Simulator.jsx'
 import Incidents from './Incidents.jsx'
 import Cases from './Cases.jsx'
+import Behavioural from './Behavioural.jsx'
 
 const VIEWS = [
   ['dashboard', 'Readiness'],
   ['simulator', 'Mock panel'],
+  ['behavioural', 'Behavioural'],
   ['incidents', 'Incident labs'],
   ['cases', 'Case studio'],
   ['priorities', 'Priorities'],
@@ -58,6 +60,7 @@ export default function Interview({ state, setState, date, sub, navigate, manife
       {view === 'simulator' && <Simulator state={state} setState={setState} date={date} navigate={navigate} questionId={selectedId} />}
       {view === 'incidents' && <Incidents state={state} setState={setState} date={date} initialId={selectedId} navigate={navigate} />}
       {view === 'cases' && <Cases state={state} setState={setState} date={date} navigate={navigate} sub={sub} />}
+      {view === 'behavioural' && <Behavioural key={selectedId || 'any'} state={state} setState={setState} date={date} selectedId={selectedId} />}
       {view === 'priorities' && (
         <>
           <div className="summary-grid">

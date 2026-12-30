@@ -71,14 +71,23 @@ export function Resource({ id, manifest }) {
     </a>
   )
 }
-export function Dialog({ title, children, onClose, wide = false, className = '', describedBy, onKeyDown }) {
+// closable={false} is for decisions that must be made here: no close button, Escape and the backdrop do nothing,
+// and the dialog reopens if the browser force-closes it.
+export function Dialog({ title, children, onClose, wide = false, className = '', describedBy, onKeyDown, closable = true }) {
   const ref = useRef(null)
   const titleId = useId()
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
-    return () => dialog.close()
-  }, [])
+    // showModal focuses the first control; a dialog can name its main action instead.
+    dialog.querySelector('[data-autofocus]')?.focus()
+    const reopen = () => !closable && dialog.isConnected && dialog.showModal()
+    dialog.addEventListener('close', reopen)
+    return () => {
+      dialog.removeEventListener('close', reopen)
+      dialog.close()
+    }
+  }, [closable])
   return (
     <dialog
       ref={ref}
@@ -86,14 +95,17 @@ export function Dialog({ title, children, onClose, wide = false, className = '',
       aria-describedby={describedBy}
       className={wide ? 'wide-dialog' : className}
       onKeyDown={onKeyDown}
-      onCancel={onClose}
+      onCancel={(event) => {
+        if (closable) onClose()
+        else event.preventDefault()
+      }}
       onClick={(event) => {
-        if (event.target === ref.current) onClose()
+        if (closable && event.target === ref.current) onClose()
       }}
     >
       <div className="dialog-header">
         <h2 id={titleId}>{title}</h2>
-        <IconButton icon={X} label="Close dialog" onClick={onClose} />
+        {closable && <IconButton icon={X} label="Close dialog" onClick={onClose} />}
       </div>
       <div className="dialog-body">{children}</div>
     </dialog>

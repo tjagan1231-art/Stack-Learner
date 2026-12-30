@@ -583,8 +583,8 @@ function Mock({ state, setState, date, manifest, brief }) {
       ...questions.filter((question) => question.level >= 2 && !weak.includes(question)),
     ]
     const area = brief?.design ? 'System design' : brief?.skill === 'interview' ? 'Data engineering' : brief?.skill
-    const selected = area ? questions.filter((q) => q.area.toLowerCase() === area.toLowerCase())
-      .slice(0, length === 20 ? 2 : 4).map((q) => q.id) : []
+    const focusIds = brief?.questionIds || questions.filter((q) => q.area.toLowerCase() === area?.toLowerCase()).map((q) => q.id)
+    const selected = focusIds.slice(0, length === 20 ? 2 : 4)
     const areas = new Set()
     for (const question of candidates)
       if (!areas.has(question.area) && !selected.includes(question.id) && selected.length < (length === 20 ? 4 : 8)) {

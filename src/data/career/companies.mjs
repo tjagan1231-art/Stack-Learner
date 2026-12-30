@@ -86,6 +86,7 @@ export const companies = [
   c('qualcomm', 'Qualcomm', 'gcc', 'https://careers.qualcomm.com/'),
   c('cisco', 'Cisco', 'gcc', 'https://jobs.cisco.com/'),
   c('dell', 'Dell Technologies', 'gcc', 'https://jobs.dell.com/'),
+  c('comcast', 'Comcast', 'gcc', 'https://jobs.comcast.com/'),
   c('accenture', 'Accenture', 'consulting', 'https://www.accenture.com/in-en/careers'),
   c('deloitte', 'Deloitte', 'consulting', 'https://www.deloitte.com/in/en/careers.html'),
   c('ey', 'EY', 'consulting', 'https://www.ey.com/en_in/careers'),

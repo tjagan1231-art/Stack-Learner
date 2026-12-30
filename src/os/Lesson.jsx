@@ -199,7 +199,7 @@ function LessonView({ unit, state, setState, date, navigate, focus, setFocus }) 
                   </div>
                 </div>
               )}
-              {!graded.length && <p className="hint">Use a local project or a written design for this exercise. It is self-assessed; Stack does not run this platform.</p>}
+              {(!graded.length || unit.skill === 'platform' || unit.skill === 'ai') && <p className="hint">The mini project is self-assessed. Stack can grade related coding exercises, not an external platform or model deployment.</p>}
               <Check checked={has('practice')} onChange={(on) => actions.unit(unit.id, 'practice', on)}>
                 I wrote the code and finished the mini project
               </Check>

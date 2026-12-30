@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { putOffSignIn } from './workspace.mjs'
 import { sqlProblems } from '../src/data/lab/sqlProblems.mjs'
 import { pyProblems } from '../src/data/lab/pyProblems.mjs'
 
@@ -7,6 +8,7 @@ const PY = pyProblems.find((problem) => problem.id === 'py-f01')
 const saved = (page) => expect(page.locator('.storage-status')).toContainText('Saved on device')
 
 test.beforeEach(async ({ page }) => {
+  await putOffSignIn(page)
   await page.clock.setFixedTime(new Date('2026-11-05T12:00:00+05:30'))
 })
 

@@ -296,6 +296,7 @@ export default function Home({ state, setState, date, navigate, openSettings, fo
             </select>
           </label>
           <p className="hint">Prerequisites still apply: a lesson is never planned before the one it builds on. Skips and focus apply to today only and never change your evidence.</p>
+          {goal.project && <p className="hint">Your goal prioritises {goal.project === 'retrieval' ? 'P4: Governed RAG service' : 'P5: Reliable orders platform'}. Choose 30 minutes for a lesson or 60+ for project work once its prerequisites are met.</p>}
           {(skipped.length > 0 || focusSkill || mode !== 'balanced') && (
             <button className="secondary" onClick={actions.resetToday}>
               <RotateCcw size={16} /> Undo today's changes

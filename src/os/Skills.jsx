@@ -61,7 +61,7 @@ export default function Skills({ state, setState, date, sub, navigate }) {
       </div>
       <details className="details-block walkthroughs">
         <summary>Interactive walkthroughs · joins, skew, retries and more</summary>
-        <Trace key={skillId} unit={skillId === 'python' ? 'py-01' : skillId === 'spark' ? 'sp-08' : skillId === 'airflow' ? 'af-02' : skillId === 'aws' ? 'aws-10' : 'dm-02'} navigate={navigate} />
+        <Trace key={skillId} unit={{ python: 'py-01', spark: 'sp-08', airflow: 'af-02', aws: 'aws-10', platform: 'plat-01', ai: 'ai-02' }[skillId] || 'dm-02'} navigate={navigate} />
       </details>
       <section className={`skill-head tile-${skill.value ? skill.band.id : 'none'}`}>
         <div>

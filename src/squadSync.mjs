@@ -61,7 +61,7 @@ function friendly(problem) {
 }
 
 function notifyDevice(text, tag) {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible') return false
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false
   const options = { body: text, tag, icon: `${import.meta.env.BASE_URL}icon-192.png`, badge: `${import.meta.env.BASE_URL}badge-96.png` }
   // Android Chrome only allows notifications through the service worker.
   Promise.resolve(navigator.serviceWorker?.getRegistration())
@@ -227,8 +227,8 @@ export function useSquad(state, date) {
             const name = membersRef.current.find((member) => member.user_id === row.user_id)?.display_name || 'A friend'
             const text = `${name} ${row.title}`
             setToast({ id: row.id, text })
-            // One notification slot per friend, so a burst (or a spammy member) replaces instead of stacking.
-            const shownOnDevice = notifyDevice(text, `squad-${row.user_id}`)
+            // One notification per activity (same tag as the closed-app push, so it never shows twice).
+            const shownOnDevice = notifyDevice(text, `squad-event-${row.id}`)
             if (soundRef.current && !shownOnDevice) playChime(row.kind)
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'squad_members', filter: `squad_id=eq.${squadId}` }, () => {

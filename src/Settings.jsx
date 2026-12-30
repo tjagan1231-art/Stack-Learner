@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, Monitor, Moon, RotateCcw, ShieldCheck, Sun, Upload } from 'lucide-react'
-import { BACKUP_BYTES, checkBackupSize, initialState, validateBackup } from './engine.mjs'
+import { BACKUP_BYTES, checkBackupSize, initialState, localDate, validateBackup } from './engine.mjs'
 import { summary } from './account/sync.mjs'
 import { GOALS, LEVELS } from './os/engine.mjs'
+import { SprintSetup, SprintStatus } from './os/Sprint.jsx'
 import { acknowledge, baselineBadges } from './os/achievements.mjs'
 import { downloadBackup } from './store.mjs'
 import { Dialog } from './UI.jsx'
@@ -187,10 +188,13 @@ export default function Settings({ state, setState, status, onClose, notify, acc
         Play a soft chime when a badge appears
       </label>
       <p className="hint">Badges stay in Progress even when celebrations are off.</p>
+      <h3>Learning plan</h3>
+      <p>By default your plan rolls forward with no end date. A sprint gives it a deadline and weekly milestones; turning it off never removes progress.</p>
+      {state.settings.sprint ? <SprintStatus state={state} setState={setState} date={localDate()} /> : <SprintSetup state={state} setState={setState} date={localDate()} compact />}
       <h3>Typical study time</h3>
       <p>
-        Used to forecast future days on Path. Each day you still choose the real minutes on Today. There is no
-        deadline; this only shapes the plan.
+        Used to forecast future days on Path. Each day you still choose the real minutes on Today. Without a sprint
+        there is no deadline; this only shapes the plan.
       </p>
       <div className="form-grid">
         {[

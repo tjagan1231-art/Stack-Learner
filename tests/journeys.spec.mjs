@@ -8,7 +8,7 @@ import { projectMeta, projectTasks } from '../src/data/os/projectTasks.mjs'
 import { incidents } from '../src/data/incidents.mjs'
 import { questions } from '../src/data/questions.mjs'
 import { questionById } from '../src/data/simulator.mjs'
-import { button, navigate, saved, importBackup, exportState } from './workspace.mjs'
+import { button, navigate, saved, importBackup, exportState, putOffSignIn } from './workspace.mjs'
 
 const DAY = '2026-12-24'
 const noon = (date) => new Date(`${date}T12:00:00+05:30`)
@@ -40,6 +40,7 @@ async function checkTime(page, label, minutes) {
 
 test.beforeEach(async ({ page }) => {
   test.setTimeout(240_000)
+  await putOffSignIn(page)
   const errors = []
   pageErrors.set(page, errors)
   page.on('pageerror', (error) => errors.push(error.message))
@@ -353,6 +354,26 @@ test('UAT 8: returning learner replaces a pending import, restores v1 and contin
   expect(restored.settings.place).toBe('Study table')
 })
 
+test('Specialist goals fit a short day and expose the corresponding interactive lesson and mock', async ({ page }) => {
+  page.setDefaultTimeout(10000)
+  await profile(page, 'Intermediate', 'ai')
+  await checkTime(page, '30m', 30)
+  await button(page, 'Start learning').click()
+  await expect(page.getByRole('heading', { name: 'Versioned documents, chunks and deletion' })).toBeVisible()
+  await navigate(page, 'Learn')
+  await tab(page, 'Data platforms').click()
+  await page.locator('.walkthroughs summary').click()
+  await expect(page.getByRole('combobox', { name: 'Walkthrough' })).toHaveValue('capture')
+  await navigate(page, 'Today')
+  await button(page, 'Change').click()
+  await checkTime(page, '1h', 60)
+  await page.getByLabel('Session style').selectOption('interview')
+  await button(page, 'Start learning').click()
+  await expect(page.getByRole('heading', { name: /AI data engineering and RAG review/ })).toBeVisible()
+  await button(page, 'Start timed mock').click()
+  await expect(page.getByText('How do you validate a faster approximate vector index?')).toBeVisible()
+})
+
 test('Project prerequisites gate new ticks, CSVs download and proof stays separate from progress', async ({ page }) => {
   await profile(page, 'Expert', 'projects')
   await checkTime(page, '3h', 180)
@@ -382,9 +403,9 @@ test('Project prerequisites gate new ticks, CSVs download and proof stays separa
   await page.reload()
   await expect(page.locator('.project-panel').first()).toContainText('1 proof')
   await navigate(page, 'Interview')
-  await expect(page.locator('.ready-tile').filter({ hasText: 'Project evidence' })).toContainText('1 of 30')
+  await expect(page.locator('.ready-tile').filter({ hasText: 'Project evidence' })).toContainText(`1 of ${projectTasks.length}`)
   const state = await exportState(page)
-  const tasks = ['warehouse', 'stream'].map((project) => projectTasks.find((task) => task.project === project))
+  const tasks = ['warehouse', 'stream', 'retrieval', 'platform'].map((project) => projectTasks.find((task) => task.project === project))
   for (const task of tasks) for (const id of task.after) state.os.events.push({ k: `u:${id}:learn`, d: DAY })
   await importBackup(page, state)
   await navigate(page, 'Projects')
@@ -396,8 +417,9 @@ test('Project prerequisites gate new ticks, CSVs download and proof stays separa
   await saved(page)
   await page.reload()
   await navigate(page, 'Interview')
-  await expect(page.locator('.ready-tile').filter({ hasText: 'Project evidence' })).toContainText('3 of 30')
-  await expect(page.locator('.ready-tile').filter({ hasText: 'Project evidence' })).toContainText('10%')
+  const proven = 1 + tasks.length
+  await expect(page.locator('.ready-tile').filter({ hasText: 'Project evidence' })).toContainText(`${proven} of ${projectTasks.length}`)
+  await expect(page.locator('.ready-tile').filter({ hasText: 'Project evidence' })).toContainText(`${Math.round(100 * proven / projectTasks.length)}%`)
 })
 
 test('simultaneous tabs cannot replace a newer note; the stale edit remains exportable', async ({ page, context }) => {

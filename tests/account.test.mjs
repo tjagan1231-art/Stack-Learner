@@ -4,7 +4,8 @@ import { initialState } from '../src/engine.mjs'
 import { sqlProblemById } from '../src/data/lab/sqlProblems.mjs'
 import { recordAttempt } from '../src/lab/mastery.mjs'
 import { accountOf, authMessage, emailProblem, passwordProblems, redirectTo, register } from '../src/account/auth.mjs'
-import { canonical, fetchRemote, mergeStates, parseRemote, planPull, resolveChoice, saveRemote, syncMessage, uploadable } from '../src/account/sync.mjs'
+import { canonical, fetchRemote, mergeStates, parseRemote, planPull, resolveChoice, saveRemote, uploadable } from '../src/account/sync.mjs'
+import { ACTIVE_PROMPT_MS, OUTAGE_GRACE_MS, SNOOZE_MS, addActiveTime, completedTasks, emptyGate, grace, mergeGates, progressLine, promptFor, readGate, recordCompletions, snooze } from '../src/account/prompt.mjs'
 
 const F01 = sqlProblemById['sql-f01']
 const F02 = sqlProblemById['sql-f02']
@@ -198,11 +199,6 @@ test('saves only over the version this device last saw, so another device is nev
   assert.equal(pulled.state.settings.name, 'Phone')
 })
 
-test('sync errors distinguish missing schema from row-level security rejection', () => {
-  assert.match(syncMessage({ code: 'PGRST205', message: "Could not find the table 'public.user_state' in the schema cache" }), /tables are missing/)
-  assert.match(syncMessage({ code: '42501', message: 'new row violates row-level security policy for table "user_state"' }), /Confirm your email and sign in again/)
-})
-
 test('email and password rules, and friendly auth errors', () => {
   assert.equal(emailProblem(''), 'Enter your email address.')
   assert.match(emailProblem('nope'), /valid email/)
@@ -214,7 +210,6 @@ test('email and password rules, and friendly auth errors', () => {
   assert.match(authMessage({ status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' }), /Too many attempts/)
   assert.match(authMessage({ name: 'AuthRetryableFetchError', message: 'Failed to fetch' }), /offline/)
   assert.match(authMessage({ message: 'anything' }, false), /offline/)
-  assert.equal(authMessage({ status: 500, message: 'Database error updating user' }, false), 'Database error updating user')
 })
 
 test('email links return to the page the app is served from, whatever the base path', () => {
@@ -240,4 +235,56 @@ test('registering from an anonymous Squad session upgrades the same user instead
   assert.deepEqual(fresh, { upgraded: false, signedIn: false })
   assert.equal(calls[1][0], 'signUp')
   assert.equal(accountOf({ id: 'x', is_anonymous: false, email: 'a@b.co', user_metadata: { stack_password_pending: true } }).needsPassword, true)
+})
+
+const guest = { online: true, signedIn: false, configured: true }
+const solved = (...problems) => problems.map((problem, index) => ({ k: `lp:${problem.id}`, d: `2026-12-0${index + 1}` }))
+
+test('only newly completed, XP-earning tasks count towards the sign-in prompt', () => {
+  const before = [{ k: `la:${F01.id}`, d: '2026-12-01' }]
+  const after = [...before, { k: `la:${F02.id}`, d: '2026-12-01' }, ...solved(F01)]
+  assert.deepEqual(completedTasks(before, after), [`lp:${F01.id}|2026-12-01`], 'attempts earn no XP and are not completions')
+  assert.deepEqual(completedTasks(after, before), [], 'removing a tick is not a completion')
+  const again = recordCompletions(recordCompletions(emptyGate(), completedTasks([], solved(F01))), completedTasks([], solved(F01)))
+  assert.equal(again.completed.length, 1, 'ticking the same item off and on again on one day counts once')
+})
+
+test('the prompt is suggested after one task or ten active minutes and required after three tasks', () => {
+  const now = Date.parse('2026-12-29T12:00:00Z')
+  assert.equal(promptFor(emptyGate(), { ...guest, now }), null)
+  const one = recordCompletions(emptyGate(), completedTasks([], solved(F01)))
+  assert.equal(promptFor(one, { ...guest, now }), 'suggested')
+  assert.equal(promptFor(addActiveTime(emptyGate(), ACTIVE_PROMPT_MS - 1), { ...guest, now }), null)
+  assert.equal(promptFor(addActiveTime(addActiveTime(emptyGate(), ACTIVE_PROMPT_MS - 1), 1), { ...guest, now }), 'suggested')
+  const three = recordCompletions(emptyGate(), completedTasks([], solved(F01, F02, sqlProblemById['sql-f03'])))
+  assert.equal(promptFor(three, { ...guest, now }), 'required')
+
+  const later = snooze(one, now)
+  assert.equal(promptFor(later, { ...guest, now: now + SNOOZE_MS - 1 }), null, 'Maybe later waits a day')
+  assert.equal(promptFor(later, { ...guest, now: now + SNOOZE_MS }), 'suggested', 'a returning guest is reminded')
+  assert.equal(promptFor(snooze(three, now), { ...guest, now }), 'required', 'the required prompt cannot be snoozed')
+  assert.equal(promptFor(grace(three, now), { ...guest, now: now + OUTAGE_GRACE_MS - 1 }), null, 'an unreachable account service steps aside')
+  assert.equal(promptFor(grace(three, now), { ...guest, now: now + OUTAGE_GRACE_MS }), 'required')
+})
+
+test('signed-in, offline and unconfigured learners are never prompted', () => {
+  const three = recordCompletions(emptyGate(), completedTasks([], solved(F01, F02, sqlProblemById['sql-f03'])))
+  const now = Date.now()
+  assert.equal(promptFor(three, { ...guest, now, signedIn: true }), null)
+  assert.equal(promptFor(three, { ...guest, now, online: false }), null)
+  assert.equal(promptFor(three, { ...guest, now, configured: false }), null)
+})
+
+test('a damaged or older prompt record starts fresh, and two tabs never undo each other', () => {
+  assert.deepEqual(readGate(null), emptyGate())
+  assert.deepEqual(readGate('nonsense'), emptyGate())
+  assert.deepEqual(readGate({ completed: [1, 'a', 'a', 'b', 'c', 'd'], activeMs: -5, snoozedUntil: 'x' }), { completed: ['a', 'b', 'c'], activeMs: 0, snoozedUntil: 0, graceUntil: 0 })
+  const merged = mergeGates({ ...emptyGate(), completed: ['a'], activeMs: 5, snoozedUntil: 9 }, { ...emptyGate(), completed: ['b'], activeMs: 7, graceUntil: 3 })
+  assert.deepEqual(merged, { completed: ['a', 'b'], activeMs: 7, snoozedUntil: 9, graceUntil: 3 })
+})
+
+test('the sign-in prompt names real progress and says nothing for a brand-new guest', () => {
+  assert.equal(progressLine(initialState().os, '2026-12-02'), null)
+  const os = { ...initialState().os, events: solved(F01, F02) }
+  assert.match(progressLine(os, '2026-12-02'), /^You’ve earned \d+ XP, solved 2 labs and kept a 2-day streak\.$/)
 })

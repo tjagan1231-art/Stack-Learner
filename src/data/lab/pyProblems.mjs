@@ -9,6 +9,7 @@ import { pyStreams } from './pyStreams.mjs'
 import { pyAlgorithms } from './pyAlgorithms.mjs'
 import { pyEvents } from './pyEvents.mjs'
 import { pyReliability } from './pyReliability.mjs'
+import { pyPlatform } from './pyPlatform.mjs'
 
 const t = (name, expr, expected, options = {}) => ({ name, expr, expected, hidden: false, ...options })
 const h = (name, expr, expected, options = {}) => t(name, expr, expected, { hidden: true, ...options })
@@ -1181,7 +1182,7 @@ PAGES = {
     rubric: ['Bounded per-page retries', 'Loop detection', 'Newest-wins de-duplication', 'Incremental filter', 'Discusses checkpoints'],
   }),
 
-  ...[pyQuality, pyFiles, pyStreams, pyAlgorithms, pyEvents, pyReliability].flat().map((spec) => pyProblem(extension(spec))),
+  ...[pyQuality, pyFiles, pyStreams, pyAlgorithms, pyEvents, pyReliability, pyPlatform].flat().map((spec) => pyProblem(extension(spec))),
 ]
 
 export const pyProblemById = Object.fromEntries(pyProblems.map((problem) => [problem.id, problem]))

@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { initialState } from '../src/engine.mjs'
 import { today } from '../src/os/engine.mjs'
 import { unitById } from '../src/data/os/units.mjs'
+import { putOffSignIn } from './workspace.mjs'
 
 const DAY = '2026-11-05'
 const NEXT_DAY = '2026-11-06'
@@ -122,12 +123,13 @@ function mockSupabase() {
   return { users, rows, log, handle }
 }
 
-async function device(browser, server, testInfo, day = DAY) {
+async function device(browser, server, testInfo, day = DAY, { signInPrompt = false } = {}) {
   const { baseURL, viewport, timezoneId } = testInfo.project.use
   const context = await browser.newContext({ baseURL, viewport, timezoneId, serviceWorkers: 'block' })
   // Intercept baked-in deployment URLs too; account tests must never contact a live project.
   await context.route('https://*.supabase.co/**', server.handle)
   await context.addInitScript((config) => localStorage.setItem('stack-squad-config', JSON.stringify(config)), CONFIG)
+  if (!signInPrompt) await putOffSignIn(context)
   const page = await context.newPage()
   const problems = []
   page.on('pageerror', (error) => problems.push(error.message))
@@ -389,5 +391,83 @@ test('register, confirm, sign in, sync to a second profile, merge a third and de
   for (const profile of [a, b, c]) {
     expect(profile.problems.filter((text) => /Content Security Policy|refused to connect/i.test(text))).toEqual([])
     await profile.context.close()
+  }
+})
+
+test('a guest is invited to sign in after the first completed task and can put it off for a day', async ({ browser }, testInfo) => {
+  const server = mockSupabase()
+  const { page, context, problems } = await device(browser, server, testInfo, DAY, { signInPrompt: true })
+  const prompt = page.getByRole('dialog', { name: 'Great job! Your progress matters.' })
+  try {
+    await page.waitForTimeout(2_000)
+    await expect(prompt).toHaveCount(0)
+    await tickLearn(page, DAY)
+    await expect(prompt).toBeVisible()
+    await expect(prompt).toContainText('Continue across your phone and laptop')
+    await expect(prompt.locator('.signin-progress')).toContainText(/You’ve earned \d+ XP/)
+    await expect(prompt.getByRole('button', { name: 'Create free account' })).toBeFocused()
+    const box = await prompt.boundingBox()
+    const viewport = page.viewportSize()
+    if (viewport.width <= 600) {
+      expect(Math.round(box.width), 'a bottom sheet on phones').toBe(viewport.width)
+      expect(Math.round(box.y + box.height)).toBe(viewport.height)
+    } else {
+      expect(box.width).toBeLessThan(600)
+      expect(box.y + box.height).toBeLessThan(viewport.height - 20)
+    }
+    await prompt.getByRole('button', { name: 'Maybe later' }).click()
+    await expect(prompt).toHaveCount(0)
+    expect(await page.evaluate(() => document.activeElement !== document.body), 'focus returns to the page, not the document body').toBe(true)
+    await page.reload()
+    await saved(page)
+    await page.waitForTimeout(2_000)
+    await expect(prompt).toHaveCount(0)
+    expect(server.log, 'showing the prompt never contacts the account service').toEqual([])
+    expect(problems).toEqual([])
+  } finally {
+    await context.close()
+  }
+})
+
+test('after three completed tasks a guest must sign in, offline use is never blocked, and guest progress is kept', async ({ browser }, testInfo) => {
+  const server = mockSupabase()
+  const id = crypto.randomUUID()
+  server.users.set(EMAIL, { id, email: EMAIL, password: PASSWORD, confirmed: true })
+  const { page, context } = await device(browser, server, testInfo, DAY, { signInPrompt: true })
+  const unit = learnUnit(DAY)
+  try {
+    const block = await tickLearn(page, DAY)
+    await page.getByRole('dialog', { name: 'Great job! Your progress matters.' }).getByRole('button', { name: 'Maybe later' }).click()
+    await block.getByRole('checkbox', { name: /Code and mini project done/ }).check()
+    await saved(page)
+    await block.getByRole('checkbox', { name: /Mastery check passed/ }).check()
+    await saved(page)
+    const award = page.getByRole('dialog', { name: /Achievement Unlocked/i })
+    if (await award.isVisible()) await award.getByRole('button', { name: 'Continue Learning' }).click()
+
+    const required = page.getByRole('dialog', { name: 'Create a free account to keep going' })
+    await expect(required).toBeVisible()
+    await expect(required).toContainText('You have completed 3 tasks as a guest')
+    await expect(required.getByRole('button', { name: 'Close dialog' })).toHaveCount(0)
+    await expect(required.getByRole('button', { name: 'Maybe later' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(required).toBeVisible()
+
+    await context.setOffline(true)
+    await expect(required).toHaveCount(0)
+    await context.setOffline(false)
+    await expect(required).toBeVisible()
+
+    await required.getByRole('button', { name: 'Already have an account? Sign in' }).click()
+    const form = required.getByRole('form', { name: 'Sign in' })
+    await form.getByLabel('Email').fill(EMAIL)
+    await form.getByLabel('Password', { exact: true }).fill(PASSWORD)
+    await form.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await expect(required).toHaveCount(0)
+    await expect(page.locator('.storage-status')).toContainText('Synced')
+    const uploaded = server.rows.get(id).state.os.events.map((event) => event.k)
+    for (const part of ['learn', 'practice', 'check']) expect(uploaded).toContain(`u:${unit.id}:${part}`)
+  } finally {
+    await context.close()
   }
 })

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, ChevronDown } from 'lucide-react'
+import { CalendarDays, ChevronDown, CircleCheck, CircleDashed } from 'lucide-react'
 import { mondayOf } from '../engine.mjs'
-import { planFor, indexEvents, blockDone, minutesOn, HORIZON, TRACK_SHARE, SESSION_SHARE } from './engine.mjs'
+import { planFor, indexEvents, blockDone, minutesOn, daysBetween, HORIZON, TRACK_SHARE, SESSION_SHARE } from './engine.mjs'
+import { fmtDay, sprintMilestones, sprintStatus } from './sprint.mjs'
+import { SprintSetup, SprintStatus } from './Sprint.jsx'
 import { phaseOf } from './learn.mjs'
 import { describe, skillName } from './describe.mjs'
 import { unitById } from '../data/os/units.mjs'
@@ -13,16 +15,30 @@ const skillOf = (block) => block.skill || unitById[block.unitId]?.skill || (bloc
 
 export default function Path({ state, setState, date, navigate }) {
   const os = state.os
+  const sprint = state.settings.sprint
+  const status = sprintStatus(sprint, date)
+  const running = status && !status.ended && !status.paused
+  // An active sprint forecasts to its end date; otherwise the rolling window.
+  const horizon = running ? Math.min(120, Math.max(HORIZON, daysBetween(date, status.end) + 1)) : HORIZON
   const [openDay, setOpenDay] = useState(null)
   const ix = useMemo(() => indexEvents(os), [os])
-  const plan = useMemo(() => planFor(state, date), [state, date])
+  const plan = useMemo(() => planFor(state, date, { horizon }), [state, date, horizon])
   const actions = actionsFor(setState, date)
   const weeks = []
-  for (const day of plan.days) {
-    const monday = mondayOf(day.date)
-    if (weeks.at(-1)?.monday !== monday) weeks.push({ monday, days: [] })
-    weeks.at(-1).days.push(day)
-  }
+  if (running) {
+    const milestones = sprintMilestones(state, sprint, date)
+    const early = plan.days.filter((day) => day.date < milestones[0].from)
+    if (early.length) weeks.push({ key: 'before-sprint', title: 'Before your sprint', criteria: [], current: true, days: early })
+    for (const week of milestones) {
+      const days = plan.days.filter((day) => day.date >= week.from && day.date <= week.to)
+      if (days.length || week.to >= date) weeks.push({ key: `sprint-${week.week}`, title: `Week ${week.week} · ${week.phase}`, range: `${fmtDay(week.from)} – ${fmtDay(week.to)}`, criteria: week.criteria, current: week.current, days })
+    }
+  } else
+    for (const day of plan.days) {
+      const monday = mondayOf(day.date)
+      if (weeks.at(-1)?.key !== monday) weeks.push({ key: monday, title: `Week of ${fmt(monday)}`, criteria: [], days: [] })
+      weeks.at(-1).days.push(day)
+    }
   const totals = {}
   const sessions = {}
   for (const day of plan.days)
@@ -39,13 +55,19 @@ export default function Path({ state, setState, date, navigate }) {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">ROLLING FORECAST · NEXT {HORIZON} DAYS · NO END DATE</p>
+          <p className="eyebrow">{running ? `${sprint.days}-DAY SPRINT · DAY ${status.day} OF ${status.days} · ENDS ${fmtDay(status.end).toUpperCase()}` : `ROLLING FORECAST · NEXT ${HORIZON} DAYS · NO END DATE`}</p>
           <h1>
             Path<span className="mint">.</span>
           </h1>
           <p className="page-subtitle">Re-planned every day from your evidence, your weakest skills and the time you have. Future days assume your usual time (Settings); today uses what you chose.</p>
         </div>
       </div>
+      {status ? <SprintStatus state={state} setState={setState} date={date} /> : <SprintSetup state={state} setState={setState} date={date} compact />}
+      {running && plan.tasksUnscheduled.length > 0 && (
+        <p className="callout warn" role="status">
+          {plan.tasksUnscheduled.length} project task{plan.tasksUnscheduled.length === 1 ? ' does' : 's do'} not fit before the sprint ends at your current times. Add time in Settings or extend the sprint.
+        </p>
+      )}
       <section className="panel" aria-labelledby="split-title">
         <h2>Practice mix</h2>
         <p className="hint">Planned minutes, not time tracked. The advanced tracks start from a suggested mix, then adjust for available time, prerequisites and review needs. Each block counts once.</p>
@@ -58,7 +80,7 @@ export default function Path({ state, setState, date, navigate }) {
             </li>
           ))}
         </ul>
-        <p className="eyebrow">WHERE THE NEXT {HORIZON} DAYS GO</p>
+        <p className="eyebrow">WHERE THE NEXT {plan.days.length} DAYS GO</p>
         <h2 id="split-title">Time by skill</h2>
         <ul className="split-list">
           {Object.entries(totals)
@@ -93,12 +115,28 @@ export default function Path({ state, setState, date, navigate }) {
         </details>
       )}
       {weeks.map((week) => (
-        <details key={week.monday} className="week" open={week.days.some((day) => day.date === date) || undefined}>
+        <details key={week.key} className="week" open={(week.current ?? week.days.some((day) => day.date === date)) || undefined}>
           <summary>
-            <span>Week of {fmt(week.monday)}</span>
+            <span>
+              {week.title}
+              {week.range && <small className="week-range"> · {week.range}</small>}
+            </span>
             <small>{Math.round(week.days.reduce((sum, day) => sum + day.budget, 0) / 60)} h</small>
             <ChevronDown size={16} aria-hidden="true" />
           </summary>
+          {week.criteria.length > 0 && (
+            <div className="milestone">
+              <p className="eyebrow">Done when</p>
+              <ul className="plain-list">
+                {week.criteria.map((item) => (
+                  <li key={item.label} className={item.met ? 'met' : ''}>
+                    {item.met ? <CircleCheck size={15} aria-hidden="true" /> : <CircleDashed size={15} aria-hidden="true" />}
+                    {item.label} <small>({Math.min(item.have, item.need)} of {item.need})</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {week.days.map((day) => {
             const isOpen = openDay === day.date
             return (

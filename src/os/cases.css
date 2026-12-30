@@ -124,3 +124,321 @@
     }
   }
 }
+
+@layer components {
+  .behavioural .segments {
+    margin: 10px 0 14px;
+  }
+  .company-picker {
+    position: relative;
+    margin: 8px 0 4px;
+    max-width: 520px;
+  }
+  .picker-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .picker-trigger > span:nth-child(2),
+  .picker-option > span:nth-child(2) {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .picker-trigger small,
+  .picker-option small {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .picker-panel {
+    margin-top: 6px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    max-height: min(60vh, 460px);
+    overflow-y: auto;
+  }
+  .picker-panel .search-field {
+    margin-bottom: 8px;
+  }
+  .picker-panel .eyebrow {
+    margin: 10px 4px 4px;
+  }
+  .picker-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .picker-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 6px 8px;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+  }
+  .picker-option[aria-pressed='true'] {
+    border-color: var(--mint);
+  }
+  .picker-count {
+    font: 12px var(--mono);
+    color: var(--muted);
+  }
+  .company-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: hsl(var(--hue) 42% 36%);
+  }
+  .coverage-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 12px 0;
+  }
+  .coverage-head p {
+    margin: 0 0 4px;
+  }
+  .coverage-ring {
+    flex: none;
+  }
+  .coverage-ring circle {
+    fill: none;
+    stroke-width: 7;
+  }
+  .ring-track {
+    stroke: var(--border);
+  }
+  .ring-fill {
+    stroke: var(--mint);
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.3s ease;
+  }
+  .coverage-ring text {
+    font: 700 13px var(--mono, monospace);
+    fill: var(--text);
+  }
+  .value-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 10px;
+  }
+  .value-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    min-width: 0;
+  }
+  .value-card.status-story {
+    border-left-color: var(--mint);
+  }
+  .value-card.status-practised {
+    border-left-color: var(--mint);
+    background: color-mix(in srgb, var(--mint) 6%, var(--surface));
+  }
+  .value-card summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .value-card summary::-webkit-details-marker {
+    display: none;
+  }
+  .value-card .item-title {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .value-card .item-title small {
+    color: var(--muted);
+  }
+  .state-badge.chip-gap {
+    color: var(--peach);
+    border-color: var(--peach);
+  }
+  .state-badge.chip-story,
+  .state-badge.chip-practised {
+    color: var(--mint);
+    border-color: var(--mint);
+  }
+  .behavioural-detail {
+    display: grid;
+    gap: 8px;
+    padding: 0 14px 14px;
+  }
+  .behavioural-detail .text-button {
+    text-align: left;
+  }
+  .behavioural-form {
+    display: grid;
+    gap: 12px;
+  }
+  .behavioural-form textarea {
+    width: 100%;
+  }
+  .behavioural-form .field-label {
+    display: grid;
+    gap: 4px;
+  }
+  .behavioural-form .field-label > label {
+    font-weight: 600;
+  }
+  .competency-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 4px 12px;
+    border: 0;
+    padding: 6px 0 0;
+    margin: 0;
+  }
+  .stepper {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .stepper button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 2px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: none;
+  }
+  .stepper button > span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    font: 11px var(--mono, monospace);
+  }
+  .stepper button.filled > span {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: var(--surface);
+  }
+  .stepper button[aria-current='step'] {
+    border-color: var(--mint);
+    font-weight: 700;
+  }
+  .story-hint {
+    display: block;
+    color: var(--peach);
+  }
+  .story-quality {
+    padding: 10px 14px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+  .story-quality p {
+    margin: 0 0 4px;
+  }
+  .empty-guide {
+    display: grid;
+    gap: 10px;
+  }
+  .example-story p {
+    margin: 4px 0;
+  }
+  .practice-start,
+  .practice-card {
+    display: grid;
+    gap: 12px;
+  }
+  .practice-timer {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .behavioural-clock {
+    font: 700 44px/1 var(--mono, monospace);
+    letter-spacing: 0.02em;
+  }
+  .timer-track {
+    position: relative;
+    height: 10px;
+    margin: 6px 0 18px;
+    border-radius: 999px;
+    background: var(--border);
+  }
+  .timer-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: var(--mint);
+    transition: width 1s linear;
+  }
+  .practice-timer.over .timer-fill {
+    background: var(--peach);
+  }
+  .timer-track i {
+    position: absolute;
+    top: -4px;
+    height: 18px;
+    border-left: 2px solid var(--text);
+    font: normal 11px var(--mono, monospace);
+    padding: 20px 0 0 0;
+    transform: translateX(-1px);
+    color: var(--muted);
+  }
+  .practice-timer .hint {
+    margin: 0;
+  }
+}
+
+@layer responsive {
+  @media (max-width: 420px) {
+    .stepper {
+      grid-template-columns: repeat(5, minmax(44px, 1fr));
+    }
+    .stepper button {
+      font-size: 0;
+    }
+    .stepper button > span {
+      font-size: 11px;
+    }
+    .behavioural-clock {
+      font-size: 36px;
+    }
+  }
+}

@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/engine.test.mjs tests/content.test.mjs tests/os.test.mjs tests/learn.test.mjs tests/mastery.test.mjs tests/interview.test.mjs tests/lab-sql.test.mjs tests/lab-python.test.mjs tests/account.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/content.test.mjs tests/os.test.mjs tests/learn.test.mjs tests/mastery.test.mjs tests/interview.test.mjs tests/lab-sql.test.mjs tests/lab-python.test.mjs tests/account.test.mjs tests/behavioural.test.mjs tests/sprint.test.mjs",
     "test:browser": "playwright test",
     "lab:expected": "node scripts/lab-expected.mjs",
     "export:curriculum": "node scripts/export-curriculum.mjs",
